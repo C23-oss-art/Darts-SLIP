@@ -516,7 +516,7 @@
   }
   .numpad {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     gap: 6px;
     margin-bottom: 8px;
   }
@@ -599,6 +599,17 @@
   .nav-item.active {
     color: var(--accent);
   }
+  .tournament-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; }
+  .tourney-roster { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; max-height:320px; overflow:auto; padding:4px 0; }
+  .tourney-player { display:flex; gap:8px; align-items:center; padding:10px; border:1px solid var(--border); border-radius:10px; background:var(--surface-2); }
+  .tourney-rounds { display:flex; gap:12px; overflow-x:auto; padding:8px 2px 14px; align-items:flex-start; }
+  .tourney-round { flex:0 0 210px; }
+  .tourney-match { border:1px solid var(--border); border-radius:12px; background:var(--surface-2); padding:10px; margin:9px 0; }
+  .tourney-match button { width:100%; min-height:42px; font-weight:800; }
+  .tourney-player-line { padding:7px 5px; border-bottom:1px solid var(--border); }
+  .tourney-winner { color:var(--accent-2); font-weight:900; }
+  .tourney-banner { text-align:center; padding:16px; border:1px solid var(--border); border-radius:12px; background:var(--surface-2); margin:12px 0; font-size:18px; font-weight:900; }
+  @media(max-width:420px){ .nav-item {font-size:9px;} .nav-icon {font-size:15px;} }
   .nav-icon {
     font-size: 16px;
     line-height: 1;
@@ -971,6 +982,26 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
       </div>
     </section>
 
+    <!-- ONGLET COMPÉTITION : tableau à élimination directe -->
+    <section id="tab-tournament" class="tab-panel" style="display:none;">
+      <div class="card">
+        <div class="section-label">🏆 Tournoi à élimination directe</div>
+        <p class="muted">Créez un tableau, jouez chaque rencontre avec le jeu de fléchettes habituel et suivez les qualifications.</p>
+        <div id="tournamentSetup">
+          <div class="tournament-grid">
+            <div><label class="section-label" for="tournamentName">Nom du tournoi</label><input id="tournamentName" maxlength="48" placeholder="Ex. Coupe du vendredi"></div>
+            <div><label class="section-label" for="tournamentGame">Jeu du tournoi</label><select id="tournamentGame" onchange="toggleTournamentX01()"><option value="X01">X01</option><option value="CRICKET">Cricket</option><option value="KILLER">Killer</option><option value="HIGH_SCORE">High Score</option><option value="AROUND_CLOCK">Tour de l’horloge</option><option value="SHANGHAI">Shanghai</option><option value="BOBS27">Bob’s 27</option><option value="HALVE_IT">Halve It</option></select></div>
+          </div>
+          <div id="tournamentX01Options" class="tournament-grid mt-2"><div><label class="section-label" for="tournamentPoints">Départ X01</label><select id="tournamentPoints"><option>301</option><option selected>501</option><option>701</option></select></div><div><label class="section-label" for="tournamentOut">Sortie</label><select id="tournamentOut"><option value="Double" selected>Double Out</option><option value="Straight">Straight Out</option></select></div><label class="tourney-player"><input type="checkbox" id="tournamentDoubleIn"> Entrée en double (Double In)</label></div>
+          <label class="section-label mt-2" for="tournamentPlayerCount">Nombre de joueurs</label><select id="tournamentPlayerCount" style="max-width:180px;"><option value="2">2 joueurs</option><option value="3">3 joueurs</option><option value="4" selected>4 joueurs</option><option value="5">5 joueurs</option><option value="6">6 joueurs</option><option value="7">7 joueurs</option><option value="8">8 joueurs</option><option value="9">9 joueurs</option><option value="10">10 joueurs</option><option value="11">11 joueurs</option><option value="12">12 joueurs</option><option value="13">13 joueurs</option><option value="14">14 joueurs</option><option value="15">15 joueurs</option><option value="16">16 joueurs</option><option value="17">17 joueurs</option><option value="18">18 joueurs</option><option value="19">19 joueurs</option><option value="20">20 joueurs</option><option value="21">21 joueurs</option><option value="22">22 joueurs</option><option value="23">23 joueurs</option><option value="24">24 joueurs</option><option value="25">25 joueurs</option><option value="26">26 joueurs</option><option value="27">27 joueurs</option><option value="28">28 joueurs</option><option value="29">29 joueurs</option><option value="30">30 joueurs</option><option value="31">31 joueurs</option><option value="32">32 joueurs</option></select>
+          <div class="section-label mt-2">Sélectionnez les joueurs enregistrés</div><div id="tournamentRoster" class="tourney-roster"></div>
+          <button type="button" class="btn btn-primary mt-2" style="min-height:48px;" onclick="createTournament()">Tirer au sort et créer le tableau</button>
+        </div>
+        <div id="tournamentBoard"></div>
+      </div>
+      <div class="card"><div class="section-label">Historique des tournois</div><div id="tournamentHistory" class="selected-list"></div></div>
+    </section>
+
     <!-- ONGLET 5 : RÉGLAGES -->
     <section id="tab-settings" class="tab-panel" style="display:none;">
       <div class="card">
@@ -1092,6 +1123,9 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
     </button>
     <button type="button" id="nav-history" class="nav-item" onclick="switchTab('history')">
       <span class="nav-icon">🕒</span><span>Tous les jeux</span>
+    </button>
+    <button type="button" id="nav-tournament" class="nav-item" onclick="switchTab('tournament')">
+      <span class="nav-icon">🏆</span><span>Compétition</span>
     </button>
     <button type="button" id="nav-settings" class="nav-item" onclick="switchTab('settings')">
       <span class="nav-icon">⚙️</span><span>Réglages</span>
@@ -1402,6 +1436,8 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
         stats: parsed.stats && typeof parsed.stats === 'object' ? parsed.stats : {},
         history: Array.isArray(parsed.history) ? parsed.history : [],
         championship: parsed.championship && typeof parsed.championship === 'object' ? parsed.championship : null,
+        tournament: parsed.tournament && typeof parsed.tournament === 'object' ? parsed.tournament : null,
+        tournamentHistory: Array.isArray(parsed.tournamentHistory) ? parsed.tournamentHistory : [],
         activeMatch: parsed.activeMatch ? Object.assign({}, parsed.activeMatch, {
           undoStack: Array.isArray(parsed.activeMatch.undoStack) ? parsed.activeMatch.undoStack : [],
           turnDarts: Array.isArray(parsed.activeMatch.turnDarts) ? parsed.activeMatch.turnDarts : []
@@ -1433,6 +1469,7 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
         tv: store.tv,
         roster: store.roster,
         stats: store.stats,
+        tournament: store.tournament,
         activeMatch: store.activeMatch
       });
     } catch (e) {}
@@ -1451,6 +1488,7 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
           store.tv = ev.data.tv || store.tv;
           if (Array.isArray(ev.data.roster)) { store.roster = ev.data.roster; }
           if (ev.data.stats && typeof ev.data.stats === 'object') { store.stats = ev.data.stats; }
+          if (ev.data.tournament) { store.tournament = ev.data.tournament; }
           store.activeMatch = ev.data.activeMatch || null;
           renderTvView();
         }
@@ -1666,6 +1704,67 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
     });
   }
 
+  // TOURNOI À ÉLIMINATION DIRECTE — les matchs délèguent au moteur habituel via startMatchFromHome().
+  function tournamentPlayersInRound() { return store.roster || []; }
+  window.toggleTournamentX01 = function () { var el=document.getElementById('tournamentX01Options'); if(el) el.style.display=document.getElementById('tournamentGame').value==='X01'?'':'none'; };
+  function renderTournamentSetup() {
+    var el=document.getElementById('tournamentRoster'); if(!el) return;
+    var chosen=(store.tournament&&store.tournament.status==='playing')?store.tournament.players.map(function(p){return p.id;}):[];
+    var roster=tournamentPlayersInRound();
+    el.innerHTML=roster.length?roster.map(function(p){return '<label class="tourney-player"><input type="checkbox" class="tourney-player-check" value="'+escapeHtml(p.id)+'" '+(chosen.indexOf(p.id)>=0?'checked':'')+'><span>'+escapeHtml(p.name)+'</span></label>';}).join(''):'<div class="muted">Aucun joueur enregistré. Ajoutez des joueurs dans l’onglet Joueurs.</div>';
+  }
+  function tournamentMatch(ch,id) { for(var r=0;r<ch.rounds.length;r++) for(var m=0;m<ch.rounds[r].matches.length;m++) if(ch.rounds[r].matches[m].id===id) return ch.rounds[r].matches[m]; return null; }
+  function propagateTournament(ch, roundIndex, matchIndex) {
+    var match=ch.rounds[roundIndex].matches[matchIndex];
+    if(match.status!=='done'||!match.winnerId||roundIndex>=ch.rounds.length-1) return;
+    var next=ch.rounds[roundIndex+1].matches[Math.floor(matchIndex/2)];
+    var side=matchIndex%2===0?'player1Id':'player2Id';
+    if(!next[side]) next[side]=match.winnerId;
+    next.status=next.player1Id&&next.player2Id?'pending':'waiting';
+  }
+  function buildTournamentRounds(players) {
+    var size=1; while(size<players.length) size*=2;
+    var byes=size-players.length, ordered=players.slice();
+    for(var i=ordered.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=ordered[i];ordered[i]=ordered[j];ordered[j]=t;}
+    var slots=new Array(size).fill(null), k=0;
+    // A bye occupies one first-round slot alone; the remaining entrants are paired normally.
+    for(var b=0;b<byes;b++) slots[b*2]=ordered[k++];
+    for(var q=byes*2;q<size;q++) slots[q]=ordered[k++];
+    var rounds=[], matchCount=size/2;
+    for(var r=0;r<Math.log2(size);r++){
+      var matches=[];
+      for(var m=0;m<matchCount;m++){
+        var a=r===0?slots[2*m].id:null,bp=r===0&&slots[2*m+1]?slots[2*m+1].id:null;
+        var obj={id:'tm_'+Date.now()+'_'+r+'_'+m,player1Id:a,player2Id:bp,status:'pending',winnerId:null,bye:false};
+        if(r===0&&!!a!==!!bp){obj.status='done';obj.winnerId=a||bp;obj.bye=true;}
+        matches.push(obj);
+      }
+      rounds.push({number:r+1,matches:matches}); matchCount=Math.floor(matchCount/2);
+    }
+    var ch={rounds:rounds};
+    // Carry opening byes through successive rounds, including chains of auto-advances.
+    for(var rr=0;rr<rounds.length-1;rr++) for(var mm=0;mm<rounds[rr].matches.length;mm++) if(rounds[rr].matches[mm].bye) propagateTournament(ch,rr,mm);
+    return rounds;
+  }
+  window.createTournament = function(){
+    var checks=Array.prototype.slice.call(document.querySelectorAll('.tourney-player-check:checked'));
+    var players=checks.map(function(box){return (store.roster||[]).filter(function(p){return String(p.id)===box.value;})[0];}).filter(Boolean);
+    var wanted=parseInt(document.getElementById('tournamentPlayerCount').value,10)||2;
+    if(players.length!==wanted){alert('Sélectionnez exactement '+wanted+' joueurs enregistrés.');return;}
+    var game=document.getElementById('tournamentGame').value;
+    store.tournament={id:'tournament_'+Date.now(),name:(document.getElementById('tournamentName').value||'').trim()||'Tournoi de fléchettes',createdAt:new Date().toISOString(),status:'playing',game:game,points:game==='X01'?document.getElementById('tournamentPoints').value:null,checkout:game==='X01'?document.getElementById('tournamentOut').value:'Straight',doubleIn:game==='X01'&&document.getElementById('tournamentDoubleIn').checked,players:players.map(function(p){return{id:p.id,name:p.name,isBot:!!p.isBot};}),rounds:buildTournamentRounds(players),winnerId:null};
+    var start=document.getElementById('tournamentSetup'); if(start)start.style.display='none'; saveStore(); renderTournament();
+  };
+  function tournamentNextMatch(ch){for(var r=0;r<ch.rounds.length;r++)for(var m=0;m<ch.rounds[r].matches.length;m++){var x=ch.rounds[r].matches[m];if(x.status==='pending'&&x.player1Id&&x.player2Id)return x;}return null;}
+  function finishTournamentIfReady(ch){var last=ch.rounds[ch.rounds.length-1],final=last&&last.matches[0];if(final&&final.status==='done'&&final.winnerId){ch.status='done';ch.winnerId=final.winnerId;var champ=ch.players.filter(function(p){return p.id===ch.winnerId;})[0];ch.winnerName=champ?champ.name:'—';if(!ch._historySaved){store.tournamentHistory.unshift({id:ch.id,name:ch.name,winnerName:ch.winnerName,date:new Date().toISOString(),game:ch.game,players:ch.players.length});store.tournamentHistory=store.tournamentHistory.slice(0,50);ch._historySaved=true;}}}
+  function recordTournamentResult(match){var ch=store.tournament;if(!ch||ch.status!=='playing'||match.tournamentId!==ch.id)return;var pair=tournamentMatch(ch,match.tournamentMatchId);if(!pair||pair.status==='done')return;var winner=match.players.filter(function(p){return p.rank===1;})[0];if(!winner)return;pair.status='done';pair.winnerId=winner.id;pair.winnerName=winner.name;pair.score=match.players.map(function(p){return Number(p.legsWon)||0;});pair.date=new Date().toISOString();var r=-1,idx=-1;for(var ri=0;ri<ch.rounds.length;ri++){var mi=ch.rounds[ri].matches.indexOf(pair);if(mi>=0){r=ri;idx=mi;break;}}propagateTournament(ch,r,idx);finishTournamentIfReady(ch);saveStore();renderTournament();}
+  window.startTournamentMatch=function(id){var ch=store.tournament,pair=ch&&tournamentMatch(ch,id);if(!ch||ch.status!=='playing'||!pair||pair.status!=='pending'||!pair.player1Id||!pair.player2Id)return;var p1=ch.players.filter(function(p){return p.id===pair.player1Id;})[0],p2=ch.players.filter(function(p){return p.id===pair.player2Id;})[0];if(!p1||!p2)return;var cfg=store.startConfig;cfg.playMode='competition';cfg.gameGroup=ch.game==='CRICKET'?'CRICKET':(['X01'].indexOf(ch.game)>=0?'X01':'OTHER');cfg.subMode=ch.game==='X01'?ch.points:ch.game;cfg.checkout=ch.checkout;cfg.doubleIn=ch.doubleIn;cfg.sets=1;cfg.legs=1;cfg.randomOrder=false;cfg.selectedPlayers=[p1,p2].map(function(p){return{id:p.id,name:p.name,isBot:!!p.isBot};});window.startMatchFromHome();store.activeMatch.tournamentId=ch.id;store.activeMatch.tournamentMatchId=pair.id;pair.status='playing';saveStore();renderActiveMatch();};
+  function renderTournament(){var out=document.getElementById('tournamentBoard');if(!out)return;var ch=store.tournament;if(!ch){out.innerHTML='';return;}var names={};ch.players.forEach(function(p){names[p.id]=p.name;});var next=tournamentNextMatch(ch);var html='<div class="tourney-banner">'+(ch.status==='done'?'🏆 GAGNANT DU TOURNOI : '+escapeHtml(ch.winnerName):next?'Prochain match : '+escapeHtml(names[next.player1Id]||'—')+' vs '+escapeHtml(names[next.player2Id]||'—'):'Tournoi en cours — match suivant à déterminer')+'</div><div class="muted">'+escapeHtml(ch.name)+' · '+escapeHtml(ch.game==='X01'?'X01 '+ch.points+' · '+(ch.doubleIn?'Double In · ':'')+(ch.checkout==='Double'?'Double Out':'Straight Out'):(OTHER_MODE_LABELS[ch.game]||ch.game))+' · '+ch.players.length+' joueurs</div><div class="tourney-rounds">';
+    ch.rounds.forEach(function(round,ri){html+='<div class="tourney-round"><div class="section-label">'+(ri===ch.rounds.length-1?'Finale':ri===ch.rounds.length-2?'Demi-finales':('Tour '+(ri+1)))+'</div>';round.matches.forEach(function(m,mi){var a=names[m.player1Id]||'À déterminer',b=names[m.player2Id]||'À déterminer';html+='<div class="tourney-match"><div class="tourney-player-line '+(m.winnerId===m.player1Id?'tourney-winner':'')+'">'+escapeHtml(a)+'</div><div class="tourney-player-line '+(m.winnerId===m.player2Id?'tourney-winner':'')+'">'+escapeHtml(b)+'</div>'+(m.bye?'<div class="muted">Exempt — qualifié automatiquement</div>':m.status==='done'?'<div class="muted">Terminé</div>':m.status==='playing'?'<div class="muted">Partie en cours</div>':m.player1Id&&m.player2Id?'<button class="btn btn-primary mt-1" onclick="startTournamentMatch(\''+m.id+'\')">Jouer ce match</button>':'<div class="muted">En attente des qualifications</div>')+'</div>';});html+='</div>';});html+='</div><div class="row-gap mt-2">'+(ch.status==='playing'?'<button class="btn btn-danger" onclick="cancelTournament()">Annuler le tournoi</button>':'<button class="btn btn-primary" onclick="newTournament()">Nouveau tournoi</button>')+'</div>';out.innerHTML=html;var setup=document.getElementById('tournamentSetup');if(setup)setup.style.display=ch.status==='playing'?'none':'';}
+  function renderTournamentHistory(){var el=document.getElementById('tournamentHistory');if(!el)return;var h=store.tournamentHistory||[];el.innerHTML=h.length?h.map(function(t){return '<div class="selected-item"><span>🏆 <strong>'+escapeHtml(t.name)+'</strong> — '+escapeHtml(t.winnerName)+' <span class="muted">('+new Date(t.date).toLocaleDateString('fr-FR')+')</span></span></div>';}).join(''):'<div class="muted">Aucun tournoi terminé pour le moment.</div>';}
+  window.cancelTournament=function(){if(!confirm('Annuler ce tournoi ?'))return;store.tournament=null;saveStore();renderTournamentSetup();renderTournament();};
+  window.newTournament=function(){store.tournament=null;var s=document.getElementById('tournamentName');if(s)s.value='';saveStore();renderTournamentSetup();renderTournament();};
+
   window.switchTab = function (tabName) {
     var panels = document.querySelectorAll('.tab-panel');
     for (var i = 0; i < panels.length; i++) {
@@ -1685,6 +1784,7 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
     if (tabName === 'stats') { renderStats(); }
     if (tabName === 'history') { renderHistory(); }
     if (tabName === 'settings') { syncSettingsForm(); }
+    if (tabName === 'tournament') { renderTournamentSetup(); renderTournament(); renderTournamentHistory(); }
   };
 
   var statsEloSortDescending = true;
@@ -2179,6 +2279,8 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
       store.activeMatch.status = 'aborted';
       recordHistoryIfNeeded(store.activeMatch);
     }
+    var wasTournamentMatch=store.activeMatch&&store.activeMatch.tournamentId;
+    if(wasTournamentMatch&&store.tournament){var abandoned=tournamentMatch(store.tournament,store.activeMatch.tournamentMatchId);if(abandoned&&abandoned.status==='playing')abandoned.status='pending';}
     if (wasChampionshipMatch && store.championship) {
       store.championship.rounds.forEach(function(r){r.matches.forEach(function(mm){if(mm.id===store.activeMatch.championshipPairId && mm.status==='playing') mm.status='pending';});});
     }
@@ -2874,6 +2976,7 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
       }
     }
     if (match.status === 'done' && match.championshipId) { recordChampionshipResult(match); }
+    if (match.status === 'done' && match.tournamentId) { recordTournamentResult(match); }
   }
 
   function renderActiveMatch() {
@@ -3264,6 +3367,9 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
     var ambientPlayers = '';
     var format = 'La prochaine rencontre va bientôt commencer';
     var showAmbient = !m;
+    var tour=store.tournament;
+    if(tour&&tour.status==='done'){title='🏆 '+tour.winnerName+' GAGNE LE TOURNOI';kicker='GAGNANT DU TOURNOI';ambientPlayers=tour.name;format='Félicitations !';showAmbient=true;liveBoard.style.display='none';ambient.style.display='flex';ambient.innerHTML='<div class="tv-ambient-kicker">'+escapeHtml(kicker)+'</div><div class="tv-ambient-title tv-ambient-winner">'+escapeHtml(title)+'</div><div class="tv-ambient-players">'+escapeHtml(ambientPlayers)+'</div><div class="tv-ambient-format">'+escapeHtml(format)+'</div>';return;}
+    if(tour&&tour.status==='playing'&&!m){var upcoming=tournamentNextMatch(tour);if(upcoming){var who={};tour.players.forEach(function(p){who[p.id]=p.name;});title='PROCHAIN MATCH';kicker='COMPÉTITION · '+tour.name;ambientPlayers=(who[upcoming.player1Id]||'—')+'  VS  '+(who[upcoming.player2Id]||'—');format=tour.game==='X01'?'X01 '+tour.points:(OTHER_MODE_LABELS[tour.game]||tour.game);showAmbient=true;}}
 
     if (!m || !m.players || m.players.length === 0) {
       grid.innerHTML = '<div class="card"><div class="muted">Aucune partie en cours sur la salle « ' + escapeHtml(roomName) + ' ».</div></div>';
