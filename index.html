@@ -761,6 +761,16 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
 .tv-ambient-winner { color:#ffd166; }
 @keyframes tv-orbit { to { transform:rotate(360deg); } }
 @keyframes tv-enter { from { opacity:0; transform:translateY(22px) scale(.97); } to { opacity:1; transform:translateY(0) scale(1); } }
+.evening-card { border:1px solid var(--border); }
+.evening-podium { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; align-items:end; margin:12px 0; }
+.evening-rank { text-align:center; padding:10px 6px; border-radius:12px; background:var(--surface-2); min-width:0; }
+.evening-rank:first-child { border:1px solid rgba(255,209,102,.55); }
+.evening-rank strong { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.evening-points { font-weight:900; color:var(--accent); font-size:20px; }
+.tv-evening { margin-top:14px; padding:14px 18px; border:1px solid rgba(180,207,235,.18); border-radius:14px; background:#111d2c; color:#f5f7fb; }
+.tv-evening h2 { margin:0 0 10px; font-size:clamp(18px,2vw,28px); }
+.tv-evening .evening-rank { background:#0a1420; }
+@media(max-width:560px) { .evening-podium { gap:5px; } .evening-rank { padding:8px 3px; font-size:13px; } }
 @media(max-width:900px) { .tv-live-board { grid-template-columns:1fr; } .tv-live-rail { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); } .tv-stats-panel { grid-column:1/-1; } .tv-last-turn { grid-column:1/-1; } }
 @media(max-width:560px) { .tv-live-rail { display:flex; } body.tv-mode .player-card { min-height:165px; } }
 </style>
@@ -852,6 +862,7 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
       </section>
 
       <button type="button" id="homeStartButton" class="btn-start" onclick="startMatchFromHome()">DÉBUT</button>
+      <section class="card evening-card"><div class="section-label">🏆 Classement du soir</div><div id="eveningRanking"></div><button type="button" class="btn btn-sm btn-primary" onclick="shareResult('evening')">Partager le résultat</button></section>
 
       <div class="card">
         <div class="players-toolbar">
@@ -904,10 +915,12 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
         </div>
       </div>
 
+      <section class="card evening-card"><div class="section-label">🏆 Classement du soir</div><div id="gameEveningRanking"></div></section>
       <div id="gamePlayersBoard" class="players-board layout-grid"></div>
       <div id="cricketBoard" class="card" style="display:none;overflow-x:auto;"></div>
       <div id="finishSuggestion" class="card" style="display:none;padding:10px 14px;"></div>
       <div id="gameReplayAction" class="card" style="display:none;"><button type="button" class="btn btn-primary" onclick="replayMostRecentGame()">Rejouer</button></div>
+      <div id="gameShareAction" class="card" style="display:none;"><button type="button" class="btn btn-primary" onclick="shareResult('game')">Partager le résultat</button></div>
       <div id="championshipReturn" class="card" style="display:none;"><div class="muted">Résultat ajouté au classement du championnat.</div><button type="button" class="btn btn-primary mt-1" onclick="returnToChampionship()">Retour au championnat</button></div>
 
       <div class="card">
@@ -993,11 +1006,13 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
             <div><label class="section-label" for="tournamentGame">Jeu du tournoi</label><select id="tournamentGame" onchange="toggleTournamentX01()"><option value="X01">X01</option><option value="CRICKET">Cricket</option><option value="KILLER">Killer</option><option value="HIGH_SCORE">High Score</option><option value="AROUND_CLOCK">Tour de l’horloge</option><option value="SHANGHAI">Shanghai</option><option value="BOBS27">Bob’s 27</option><option value="HALVE_IT">Halve It</option></select></div>
           </div>
           <div id="tournamentX01Options" class="tournament-grid mt-2"><div><label class="section-label" for="tournamentPoints">Départ X01</label><select id="tournamentPoints"><option>301</option><option selected>501</option><option>701</option></select></div><div><label class="section-label" for="tournamentOut">Sortie</label><select id="tournamentOut"><option value="Double" selected>Double Out</option><option value="Straight">Straight Out</option></select></div><label class="tourney-player"><input type="checkbox" id="tournamentDoubleIn"> Entrée en double (Double In)</label></div>
+          <label class="tourney-player mt-2"><input type="checkbox" id="tournamentMultiBoards"> Mode multi-cibles : saisir seulement les vainqueurs</label>
+          <p class="muted">Dans ce mode, toutes les rencontres disponibles du tour sont visibles ensemble ; touchez le nom du vainqueur. Le score détaillé reste facultatif via « Jouer quand même ».</p>
           <label class="section-label mt-2" for="tournamentPlayerCount">Nombre de joueurs</label><select id="tournamentPlayerCount" style="max-width:180px;"><option value="2">2 joueurs</option><option value="3">3 joueurs</option><option value="4" selected>4 joueurs</option><option value="5">5 joueurs</option><option value="6">6 joueurs</option><option value="7">7 joueurs</option><option value="8">8 joueurs</option><option value="9">9 joueurs</option><option value="10">10 joueurs</option><option value="11">11 joueurs</option><option value="12">12 joueurs</option><option value="13">13 joueurs</option><option value="14">14 joueurs</option><option value="15">15 joueurs</option><option value="16">16 joueurs</option><option value="17">17 joueurs</option><option value="18">18 joueurs</option><option value="19">19 joueurs</option><option value="20">20 joueurs</option><option value="21">21 joueurs</option><option value="22">22 joueurs</option><option value="23">23 joueurs</option><option value="24">24 joueurs</option><option value="25">25 joueurs</option><option value="26">26 joueurs</option><option value="27">27 joueurs</option><option value="28">28 joueurs</option><option value="29">29 joueurs</option><option value="30">30 joueurs</option><option value="31">31 joueurs</option><option value="32">32 joueurs</option></select>
           <div class="section-label mt-2">Sélectionnez les joueurs enregistrés</div><div id="tournamentRoster" class="tourney-roster"></div>
           <button type="button" class="btn btn-primary mt-2" style="min-height:48px;" onclick="createTournament()">Tirer au sort et créer le tableau</button>
         </div>
-        <div id="tournamentBoard"></div>
+        <div id="tournamentBoard"></div><button type="button" id="tournamentShareButton" class="btn btn-primary mt-2" style="display:none;" onclick="shareResult('tournament')">Partager le résultat du tournoi</button>
       </div>
       <div class="card"><div class="section-label">Historique des tournois</div><div id="tournamentHistory" class="selected-list"></div></div>
     </section>
@@ -1018,6 +1033,8 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
         </div>
         <button type="button" class="btn btn-primary mt-2" onclick="saveBrandFromSettings()">Enregistrer l&apos;identité</button>
       </div>
+
+      <div class="card evening-card"><div class="section-label">Classement du soir</div><p class="muted">Une victoire rapporte 3 points ; le vainqueur d’un tournoi reçoit 5 points bonus.</p><button type="button" class="btn btn-danger" onclick="resetEvening()">Nouvelle soirée</button></div>
 
       <div class="card">
         <div class="section-label">Sons</div>
@@ -1160,6 +1177,7 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
         <div id="tvLastTurnBox" class="tv-last-turn"></div>
       </aside>
     </section>
+    <section id="tvEveningRanking" class="tv-evening" aria-live="polite"></section>
   </main>
 </div>
 
@@ -1354,6 +1372,7 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
       ],
       stats: {},
       history: [],
+      evening: { id: 'evening_' + Date.now(), startedAt: new Date().toISOString(), scores: {}, results: [], lastResult: null },
       championship: null,
       activeMatch: null
     };
@@ -1438,6 +1457,7 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
         championship: parsed.championship && typeof parsed.championship === 'object' ? parsed.championship : null,
         tournament: parsed.tournament && typeof parsed.tournament === 'object' ? parsed.tournament : null,
         tournamentHistory: Array.isArray(parsed.tournamentHistory) ? parsed.tournamentHistory : [],
+        evening: parsed.evening && typeof parsed.evening === 'object' ? parsed.evening : { id: 'evening_' + Date.now(), startedAt: new Date().toISOString(), scores: {}, results: [], lastResult: null },
         activeMatch: parsed.activeMatch ? Object.assign({}, parsed.activeMatch, {
           undoStack: Array.isArray(parsed.activeMatch.undoStack) ? parsed.activeMatch.undoStack : [],
           turnDarts: Array.isArray(parsed.activeMatch.turnDarts) ? parsed.activeMatch.turnDarts : []
@@ -1449,6 +1469,52 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
   }
 
   var store = loadStore();
+
+  function eveningState() {
+    if (!store.evening || typeof store.evening !== 'object') store.evening = { id: 'evening_' + Date.now(), startedAt: new Date().toISOString(), scores: {}, results: [], lastResult: null };
+    store.evening.scores = store.evening.scores || {};
+    store.evening.results = Array.isArray(store.evening.results) ? store.evening.results : [];
+    return store.evening;
+  }
+  function eveningPlayerKey(player) { return String((player && player.id) || (player && player.name) || 'joueur').trim(); }
+  function eveningRows() {
+    var e = eveningState(), byKey = e.scores;
+    return Object.keys(byKey).map(function(key) { return Object.assign({key:key}, byKey[key]); }).sort(function(a,b) { return (Number(b.points)||0)-(Number(a.points)||0) || (Number(b.wins)||0)-(Number(a.wins)||0) || String(a.name).localeCompare(String(b.name),'fr'); });
+  }
+  function recordEveningWin(player, points, label, detail) {
+    if (!player || player.isBot) return;
+    var e=eveningState(), key=eveningPlayerKey(player), row=e.scores[key] || {id:player.id||key,name:player.name||'Joueur',points:0,wins:0,bonuses:0};
+    row.name=player.name||row.name; row.points=(Number(row.points)||0)+points; row.wins=(Number(row.wins)||0)+(label==='Victoire' ? 1:0); row.bonuses=(Number(row.bonuses)||0)+(label==='Bonus tournoi' ? 1:0); e.scores[key]=row;
+    var result={type:label==='Bonus tournoi'?'tournament':'game',label:label,name:row.name,points:points,detail:detail||'',date:new Date().toISOString()};
+    e.results.unshift(result); e.results=e.results.slice(0,100); e.lastResult=result;
+  }
+  function renderEveningRanking(targetId) {
+    var el=document.getElementById(targetId); if(!el)return;
+    var rows=eveningRows();
+    if(!rows.length){el.innerHTML='<div class="muted">Aucun point pour cette soirée. La première victoire vaut 3 points !</div>';return;}
+    var podium=rows.slice(0,3).map(function(r,i){return '<div class="evening-rank"><span>'+(i===0?'🥇':i===1?'🥈':'🥉')+'</span><strong>'+escapeHtml(r.name)+'</strong><span class="evening-points">'+(Number(r.points)||0)+' pts</span></div>';}).join('');
+    var rest=rows.slice(3).map(function(r,i){return '<div class="muted" style="padding:3px 2px;">'+(i+4)+'. '+escapeHtml(r.name)+' — '+(Number(r.points)||0)+' pts</div>';}).join('');
+    el.innerHTML='<h2>🏆 Classement du soir</h2><div class="evening-podium">'+podium+'</div>'+(rest?'<div>'+rest+'</div>':'');
+  }
+  function buildShareText(kind) {
+    var ch=store.tournament, m=store.activeMatch, rows=eveningRows();
+    if(kind==='tournament' || (!kind && ch && ch.status==='done')) {
+      if(ch && ch.status==='done') return '🏆 '+(ch.winnerName||'Un champion')+' remporte le tournoi « '+(ch.name||'Tournoi de fléchettes')+' » !\nBien joué à toute la bande 🎯';
+    }
+    if(kind==='game' || (!kind && m && m.status==='done')) {
+      if(m && m.status==='done') { var w=m.players.filter(function(pl){return pl.rank===1;})[0] || m.players.slice().sort(function(a,b){return (Number(b.score)||0)-(Number(a.score)||0);})[0]; return '🎯 Résultat de la partie — '+(m.modeType==='X01'?'X01 '+m.startPoints:(OTHER_MODE_LABELS[m.modeType]||m.modeType))+'\n🏆 '+(w?w.name:'Partie terminée')+' remporte la partie !\nMerci pour cette belle partie entre amis.'; }
+    }
+    if(kind==='tournament' && ch && ch.status==='playing') return '🏆 Tournoi « '+(ch.name||'Tournoi de fléchettes')+' » en cours !\nLe classement de la soirée : '+(rows.length?rows.map(function(r,i){return (i+1)+'. '+r.name+' ('+r.points+' pts)';}).join(' · '):'aucun point pour le moment')+'\nÀ vous de jouer 🎯';
+    var lead=rows.length?'🏆 '+rows[0].name+' mène avec '+rows[0].points+' points !':'La soirée de fléchettes commence !';
+    return '🎯 Classement du soir\n'+lead+'\n'+(rows.length?rows.map(function(r,i){return (i+1)+'. '+r.name+' — '+r.points+' pts';}).join('\n'):'Aucun point pour le moment.')+'\n\nÀ qui le tour ?';
+  }
+  window.shareResult = async function(kind) {
+    var text=buildShareText(kind);
+    try { if(navigator.share){await navigator.share({title:'Résultat fléchettes',text:text});return;} } catch(err) { if(err&&err.name==='AbortError')return; }
+    try { if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text);window.alert('Résultat copié. Vous pouvez le coller dans un SMS ou WhatsApp.');return;} } catch(err) {}
+    var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');window.alert('Résultat copié. Vous pouvez le coller dans un SMS ou WhatsApp.');}catch(err){window.alert(text);}document.body.removeChild(ta);
+  };
+  window.resetEvening = function() { if(!window.confirm('Commencer une nouvelle soirée et remettre le classement à zéro ?'))return; store.evening={id:'evening_'+Date.now(),startedAt:new Date().toISOString(),scores:{},results:[],lastResult:null};saveStore();renderEveningRanking('eveningRanking');renderEveningRanking('gameEveningRanking');renderEveningRanking('tvEveningRanking'); };
 
   function saveStore() {
     try {
@@ -1470,6 +1536,7 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
         roster: store.roster,
         stats: store.stats,
         tournament: store.tournament,
+        evening: store.evening,
         activeMatch: store.activeMatch
       });
     } catch (e) {}
@@ -1489,6 +1556,7 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
           if (Array.isArray(ev.data.roster)) { store.roster = ev.data.roster; }
           if (ev.data.stats && typeof ev.data.stats === 'object') { store.stats = ev.data.stats; }
           if (ev.data.tournament) { store.tournament = ev.data.tournament; }
+          if (ev.data.evening && typeof ev.data.evening === 'object') { store.evening = ev.data.evening; }
           store.activeMatch = ev.data.activeMatch || null;
           renderTvView();
         }
@@ -1715,35 +1783,45 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
   }
   function tournamentMatch(ch,id) { for(var r=0;r<ch.rounds.length;r++) for(var m=0;m<ch.rounds[r].matches.length;m++) if(ch.rounds[r].matches[m].id===id) return ch.rounds[r].matches[m]; return null; }
   function propagateTournament(ch, roundIndex, matchIndex) {
-    var match=ch.rounds[roundIndex].matches[matchIndex];
-    if(match.status!=='done'||!match.winnerId||roundIndex>=ch.rounds.length-1) return;
-    var next=ch.rounds[roundIndex+1].matches[Math.floor(matchIndex/2)];
-    var side=matchIndex%2===0?'player1Id':'player2Id';
-    if(!next[side]) next[side]=match.winnerId;
+    var round=ch.rounds[roundIndex], match=round&&round.matches[matchIndex];
+    if(!match||match.status!=='done'||!match.winnerId||roundIndex>=ch.rounds.length-1) return;
+    var bracketIndex=Number.isInteger(match.bracketIndex)?match.bracketIndex:matchIndex;
+    var next=ch.rounds[roundIndex+1].matches[Math.floor(bracketIndex/2)];
+    if(!next) return;
+    var side=bracketIndex%2===0?'player1Id':'player2Id';
+    next[side]=match.winnerId;
     next.status=next.player1Id&&next.player2Id?'pending':'waiting';
   }
   function buildTournamentRounds(players) {
     var size=1; while(size<players.length) size*=2;
-    var byes=size-players.length, ordered=players.slice();
-    for(var i=ordered.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=ordered[i];ordered[i]=ordered[j];ordered[j]=t;}
-    var slots=new Array(size).fill(null), k=0;
-    // A bye occupies one first-round slot alone; the remaining entrants are paired normally.
-    for(var b=0;b<byes;b++) slots[b*2]=ordered[k++];
-    for(var q=byes*2;q<size;q++) slots[q]=ordered[k++];
-    var rounds=[], matchCount=size/2;
+    var byeCount=size-players.length, shuffled=players.slice();
+    for(var i=shuffled.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=shuffled[i];shuffled[i]=shuffled[j];shuffled[j]=t;}
+    var pairCount=size/2, byePairs=[];
+    for(var q=0;q<pairCount;q++) byePairs.push(q);
+    for(var bp=byePairs.length-1;bp>0;bp--){var bj=Math.floor(Math.random()*(bp+1));var bt=byePairs[bp];byePairs[bp]=byePairs[bj];byePairs[bj]=bt;}
+    byePairs=byePairs.slice(0,byeCount).sort(function(a,b){return a-b;});
+    var slots=new Array(size).fill(null), byeRecords=[], playerIndex=0, byeSet={};
+    byePairs.forEach(function(pairIndex){
+      byeSet[pairIndex]=true;
+      var player=shuffled[playerIndex++], side=Math.random()<0.5?0:1;
+      slots[pairIndex*2+side]=player;
+      byeRecords.push({playerId:player.id,playerName:player.name,bracketIndex:pairIndex});
+    });
+    for(var pair=0;pair<pairCount;pair++) if(!byeSet[pair]) { slots[pair*2]=shuffled[playerIndex++]; slots[pair*2+1]=shuffled[playerIndex++]; }
+    var rounds=[], slotCount=pairCount;
     for(var r=0;r<Math.log2(size);r++){
-      var matches=[];
-      for(var m=0;m<matchCount;m++){
-        var a=r===0?slots[2*m].id:null,bp=r===0&&slots[2*m+1]?slots[2*m+1].id:null;
-        var obj={id:'tm_'+Date.now()+'_'+r+'_'+m,player1Id:a,player2Id:bp,status:'pending',winnerId:null,bye:false};
-        if(r===0&&!!a!==!!bp){obj.status='done';obj.winnerId=a||bp;obj.bye=true;}
-        matches.push(obj);
+      var matches=[], thisByeRecords=r===0?byeRecords:[];
+      for(var m=0;m<slotCount;m++){
+        var a=r===0?slots[2*m]:null, b=r===0?slots[2*m+1]:null;
+        if(r===0&&(!a||!b)) continue; // Une exemption est une avance automatique, jamais un match.
+        matches.push({id:'tm_'+Date.now()+'_'+r+'_'+m+'_'+Math.random().toString(36).slice(2,7),bracketIndex:m,player1Id:a?a.id:null,player2Id:b?b.id:null,status:r===0?'pending':'waiting',winnerId:null,bye:false});
       }
-      rounds.push({number:r+1,matches:matches}); matchCount=Math.floor(matchCount/2);
+      rounds.push({number:r+1,slotCount:slotCount,matches:matches,byes:thisByeRecords});
+      slotCount=Math.floor(slotCount/2);
     }
     var ch={rounds:rounds};
-    // Carry opening byes through successive rounds, including chains of auto-advances.
-    for(var rr=0;rr<rounds.length-1;rr++) for(var mm=0;mm<rounds[rr].matches.length;mm++) if(rounds[rr].matches[mm].bye) propagateTournament(ch,rr,mm);
+    // Les exemptions sont placées directement au tour suivant, sans créer de faux match à un joueur.
+    byeRecords.forEach(function(bye){var next=rounds[1]&&rounds[1].matches[Math.floor(bye.bracketIndex/2)];if(next){next[bye.bracketIndex%2===0?'player1Id':'player2Id']=bye.playerId;next.status=next.player1Id&&next.player2Id?'pending':'waiting';}});
     return rounds;
   }
   window.createTournament = function(){
@@ -1752,15 +1830,61 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
     var wanted=parseInt(document.getElementById('tournamentPlayerCount').value,10)||2;
     if(players.length!==wanted){alert('Sélectionnez exactement '+wanted+' joueurs enregistrés.');return;}
     var game=document.getElementById('tournamentGame').value;
-    store.tournament={id:'tournament_'+Date.now(),name:(document.getElementById('tournamentName').value||'').trim()||'Tournoi de fléchettes',createdAt:new Date().toISOString(),status:'playing',game:game,points:game==='X01'?document.getElementById('tournamentPoints').value:null,checkout:game==='X01'?document.getElementById('tournamentOut').value:'Straight',doubleIn:game==='X01'&&document.getElementById('tournamentDoubleIn').checked,players:players.map(function(p){return{id:p.id,name:p.name,isBot:!!p.isBot};}),rounds:buildTournamentRounds(players),winnerId:null};
+    store.tournament={id:'tournament_'+Date.now(),name:(document.getElementById('tournamentName').value||'').trim()||'Tournoi de fléchettes',createdAt:new Date().toISOString(),status:'playing',game:game,points:game==='X01'?document.getElementById('tournamentPoints').value:null,checkout:game==='X01'?document.getElementById('tournamentOut').value:'Straight',doubleIn:game==='X01'&&document.getElementById('tournamentDoubleIn').checked,multiBoards:document.getElementById('tournamentMultiBoards').checked,players:players.map(function(p){return{id:p.id,name:p.name,isBot:!!p.isBot};}),rounds:buildTournamentRounds(players),winnerId:null};
     var start=document.getElementById('tournamentSetup'); if(start)start.style.display='none'; saveStore(); renderTournament();
   };
-  function tournamentNextMatch(ch){for(var r=0;r<ch.rounds.length;r++)for(var m=0;m<ch.rounds[r].matches.length;m++){var x=ch.rounds[r].matches[m];if(x.status==='pending'&&x.player1Id&&x.player2Id)return x;}return null;}
-  function finishTournamentIfReady(ch){var last=ch.rounds[ch.rounds.length-1],final=last&&last.matches[0];if(final&&final.status==='done'&&final.winnerId){ch.status='done';ch.winnerId=final.winnerId;var champ=ch.players.filter(function(p){return p.id===ch.winnerId;})[0];ch.winnerName=champ?champ.name:'—';if(!ch._historySaved){store.tournamentHistory.unshift({id:ch.id,name:ch.name,winnerName:ch.winnerName,date:new Date().toISOString(),game:ch.game,players:ch.players.length});store.tournamentHistory=store.tournamentHistory.slice(0,50);ch._historySaved=true;}}}
-  function recordTournamentResult(match){var ch=store.tournament;if(!ch||ch.status!=='playing'||match.tournamentId!==ch.id)return;var pair=tournamentMatch(ch,match.tournamentMatchId);if(!pair||pair.status==='done')return;var winner=match.players.filter(function(p){return p.rank===1;})[0];if(!winner)return;pair.status='done';pair.winnerId=winner.id;pair.winnerName=winner.name;pair.score=match.players.map(function(p){return Number(p.legsWon)||0;});pair.date=new Date().toISOString();var r=-1,idx=-1;for(var ri=0;ri<ch.rounds.length;ri++){var mi=ch.rounds[ri].matches.indexOf(pair);if(mi>=0){r=ri;idx=mi;break;}}propagateTournament(ch,r,idx);finishTournamentIfReady(ch);saveStore();renderTournament();}
+  function tournamentCurrentRoundIndex(ch){for(var r=0;r<ch.rounds.length;r++)if(ch.rounds[r].matches.some(function(m){return m.status!=='done';}))return r;return ch.rounds.length-1;}
+  function tournamentNextMatch(ch){var first=tournamentCurrentRoundIndex(ch);for(var r=first;r<ch.rounds.length;r++)for(var m=0;m<ch.rounds[r].matches.length;m++){var x=ch.rounds[r].matches[m];if(x.status==='pending'&&x.player1Id&&x.player2Id)return x;}return null;}
+  function finishTournamentIfReady(ch){var last=ch.rounds[ch.rounds.length-1],final=last&&last.matches[0];if(final&&final.status==='done'&&final.winnerId){ch.status='done';ch.winnerId=final.winnerId;var champ=ch.players.filter(function(p){return p.id===ch.winnerId;})[0];ch.winnerName=champ?champ.name:'—';if(!ch._historySaved){store.tournamentHistory.unshift({id:ch.id,name:ch.name,winnerName:ch.winnerName,date:new Date().toISOString(),game:ch.game,players:ch.players.length});store.tournamentHistory=store.tournamentHistory.slice(0,50);ch._historySaved=true;}if(!ch._eveningBonusRecorded){recordEveningWin(champ,5,'Bonus tournoi',ch.name||'Tournoi de fléchettes');ch._eveningBonusRecorded=true;}}}
+  window.chooseTournamentWinner=function(matchId,winnerId){
+    var ch=store.tournament,pair=ch&&tournamentMatch(ch,matchId);
+    if(!ch||ch.status!=='playing'||!ch.multiBoards||!pair||pair.status!=='pending'||!pair.player1Id||!pair.player2Id)return;
+    var pairRound=-1;for(var rr=0;rr<ch.rounds.length;rr++)if(ch.rounds[rr].matches.indexOf(pair)>=0){pairRound=rr;break;}
+    if(pairRound!==tournamentCurrentRoundIndex(ch))return;
+    if(winnerId!==pair.player1Id&&winnerId!==pair.player2Id)return;
+    pair.status='done';pair.winnerId=winnerId;
+    var winner=ch.players.filter(function(p){return p.id===winnerId;})[0];pair.winnerName=winner?winner.name:'—';pair.score=null;pair.date=new Date().toISOString();
+    var r=-1,idx=-1;for(var ri=0;ri<ch.rounds.length;ri++){var mi=ch.rounds[ri].matches.indexOf(pair);if(mi>=0){r=ri;idx=mi;break;}}
+    propagateTournament(ch,r,idx);finishTournamentIfReady(ch);saveStore();renderTournament();
+  };
+  function tournamentMatchWinner(match,pair){
+    var ids=[pair.player1Id,pair.player2Id];
+    if(!ids[0]||!ids[1]||ids[0]===ids[1]) return null;
+    var entrants=[];
+    ids.forEach(function(id){var p=(match.players||[]).filter(function(x){return x.id===id;})[0];if(p)entrants.push(p);});
+    if(entrants.length!==2||entrants[0].id===entrants[1].id) return null;
+    var ranked=entrants.filter(function(p){return Number(p.rank)>0;});
+    var winner=null;
+    if(match.modeType==='KILLER'&&ranked.length) winner=ranked.slice().sort(function(a,b){return Number(b.rank)-Number(a.rank);})[0];
+    else winner=ranked.filter(function(p){return Number(p.rank)===1;})[0]||null;
+    if(!winner){
+      var metric=function(p){if(match.modeType==='X01')return Number(p.score)||0;if(match.modeType==='AROUND_CLOCK')return Number(p.clockTarget)||1;return Number(p.score)||0;};
+      var av=metric(entrants[0]),bv=metric(entrants[1]);
+      if(av!==bv) winner=match.modeType==='X01'?(av<bv?entrants[0]:entrants[1]):(av>bv?entrants[0]:entrants[1]);
+      else winner=entrants.filter(function(p){return p.id===pair.player1Id;})[0];
+    }
+    return winner&&ids.indexOf(winner.id)>=0?winner:null;
+  }
+  function recordTournamentResult(match){var ch=store.tournament;if(!ch||ch.status!=='playing'||match.tournamentId!==ch.id)return;var pair=tournamentMatch(ch,match.tournamentMatchId);if(!pair||pair.status==='done')return;var winner=tournamentMatchWinner(match,pair);if(!winner)return;if(!(Number(winner.rank)>0))winner.rank=1;pair.status='done';pair.winnerId=winner.id;pair.winnerName=winner.name;pair.score=match.players.map(function(p){return Number(p.legsWon)||0;});pair.date=new Date().toISOString();var r=-1,idx=-1;for(var ri=0;ri<ch.rounds.length;ri++){var mi=ch.rounds[ri].matches.indexOf(pair);if(mi>=0){r=ri;idx=mi;break;}}propagateTournament(ch,r,idx);finishTournamentIfReady(ch);saveStore();renderTournament();}
   window.startTournamentMatch=function(id){var ch=store.tournament,pair=ch&&tournamentMatch(ch,id);if(!ch||ch.status!=='playing'||!pair||pair.status!=='pending'||!pair.player1Id||!pair.player2Id)return;var p1=ch.players.filter(function(p){return p.id===pair.player1Id;})[0],p2=ch.players.filter(function(p){return p.id===pair.player2Id;})[0];if(!p1||!p2)return;var cfg=store.startConfig;cfg.playMode='competition';cfg.gameGroup=ch.game==='CRICKET'?'CRICKET':(['X01'].indexOf(ch.game)>=0?'X01':'OTHER');cfg.subMode=ch.game==='X01'?ch.points:ch.game;cfg.checkout=ch.checkout;cfg.doubleIn=ch.doubleIn;cfg.sets=1;cfg.legs=1;cfg.randomOrder=false;cfg.selectedPlayers=[p1,p2].map(function(p){return{id:p.id,name:p.name,isBot:!!p.isBot};});window.startMatchFromHome();store.activeMatch.tournamentId=ch.id;store.activeMatch.tournamentMatchId=pair.id;pair.status='playing';saveStore();renderActiveMatch();};
-  function renderTournament(){var out=document.getElementById('tournamentBoard');if(!out)return;var ch=store.tournament;if(!ch){out.innerHTML='';return;}var names={};ch.players.forEach(function(p){names[p.id]=p.name;});var next=tournamentNextMatch(ch);var html='<div class="tourney-banner">'+(ch.status==='done'?'🏆 GAGNANT DU TOURNOI : '+escapeHtml(ch.winnerName):next?'Prochain match : '+escapeHtml(names[next.player1Id]||'—')+' vs '+escapeHtml(names[next.player2Id]||'—'):'Tournoi en cours — match suivant à déterminer')+'</div><div class="muted">'+escapeHtml(ch.name)+' · '+escapeHtml(ch.game==='X01'?'X01 '+ch.points+' · '+(ch.doubleIn?'Double In · ':'')+(ch.checkout==='Double'?'Double Out':'Straight Out'):(OTHER_MODE_LABELS[ch.game]||ch.game))+' · '+ch.players.length+' joueurs</div><div class="tourney-rounds">';
-    ch.rounds.forEach(function(round,ri){html+='<div class="tourney-round"><div class="section-label">'+(ri===ch.rounds.length-1?'Finale':ri===ch.rounds.length-2?'Demi-finales':('Tour '+(ri+1)))+'</div>';round.matches.forEach(function(m,mi){var a=names[m.player1Id]||'À déterminer',b=names[m.player2Id]||'À déterminer';html+='<div class="tourney-match"><div class="tourney-player-line '+(m.winnerId===m.player1Id?'tourney-winner':'')+'">'+escapeHtml(a)+'</div><div class="tourney-player-line '+(m.winnerId===m.player2Id?'tourney-winner':'')+'">'+escapeHtml(b)+'</div>'+(m.bye?'<div class="muted">Exempt — qualifié automatiquement</div>':m.status==='done'?'<div class="muted">Terminé</div>':m.status==='playing'?'<div class="muted">Partie en cours</div>':m.player1Id&&m.player2Id?'<button class="btn btn-primary mt-1" onclick="startTournamentMatch(\''+m.id+'\')">Jouer ce match</button>':'<div class="muted">En attente des qualifications</div>')+'</div>';});html+='</div>';});html+='</div><div class="row-gap mt-2">'+(ch.status==='playing'?'<button class="btn btn-danger" onclick="cancelTournament()">Annuler le tournoi</button>':'<button class="btn btn-primary" onclick="newTournament()">Nouveau tournoi</button>')+'</div>';out.innerHTML=html;var setup=document.getElementById('tournamentSetup');if(setup)setup.style.display=ch.status==='playing'?'none':'';}
+  function tournamentRoundLabel(round,ri,ch){
+    if(ri===ch.rounds.length-1) return 'Finale';
+    var count=Number(round.slotCount)||round.matches.length;
+    var labels={2:'Demi-finales',4:'Quarts de finale',8:'Huitièmes de finale',16:'Seizièmes de finale',32:'Trente-deuxièmes de finale',64:'Soixante-quatrièmes de finale'};
+    return labels[count]||('Tour '+(ri+1));
+  }
+  function renderTournament(){
+    var out=document.getElementById('tournamentBoard');if(!out)return;
+    var ch=store.tournament,shareBtn=document.getElementById('tournamentShareButton');if(shareBtn)shareBtn.style.display=ch?'':'none';if(!ch){out.innerHTML='';return;}
+    var names={};ch.players.forEach(function(p){names[p.id]=p.name;});var next=tournamentNextMatch(ch);
+    var html='<div class="tourney-banner">'+(ch.status==='done'?'🏆 CHAMPION DU TOURNOI : '+escapeHtml(ch.winnerName):ch.multiBoards?'Mode multi-cibles — choisissez le vainqueur de chaque duel':next?'Prochain match : '+escapeHtml(names[next.player1Id]||'—')+' vs '+escapeHtml(names[next.player2Id]||'—'):'Tournoi en cours — match suivant à déterminer')+'</div><div class="muted">'+escapeHtml(ch.name)+' · '+escapeHtml(ch.game==='X01'?'X01 '+ch.points+' · '+(ch.doubleIn?'Double In · ':'')+(ch.checkout==='Double'?'Double Out':'Straight Out'):(OTHER_MODE_LABELS[ch.game]||ch.game))+' · '+ch.players.length+' joueurs'+(ch.multiBoards?' · Multi-cibles (vainqueur seul)':'')+'</div><div class="tourney-rounds">';
+    ch.rounds.forEach(function(round,ri){html+='<div class="tourney-round"><div class="section-label">'+tournamentRoundLabel(round,ri,ch)+'</div>';
+      (round.byes||[]).forEach(function(by){html+='<div class="tourney-match"><div class="tourney-player-line tourney-winner">'+escapeHtml(by.playerName||names[by.playerId]||'Joueur')+'</div><div class="muted">Exempt · qualifié automatiquement</div></div>';});
+      round.matches.forEach(function(m){var a=names[m.player1Id]||'À déterminer',b=names[m.player2Id]||'À déterminer';var ready=m.player1Id&&m.player2Id;html+='<div class="tourney-match"><div class="tourney-player-line '+(m.winnerId===m.player1Id?'tourney-winner':'')+'">'+escapeHtml(a)+'</div><div class="muted tourney-versus">vs</div><div class="tourney-player-line '+(m.winnerId===m.player2Id?'tourney-winner':'')+'">'+escapeHtml(b)+'</div>'+(m.status==='done'?'<div class="muted">Terminé'+(m.score?' · '+m.score.join(' – '):'')+'</div>':m.status==='playing'?'<div class="muted">Partie en cours</div>':ready&&ch.multiBoards&&ri===tournamentCurrentRoundIndex(ch)?'<button type="button" class="btn btn-primary mt-1" onclick="chooseTournamentWinner(\''+m.id+'\',\''+m.player1Id+'\')">Vainqueur : '+escapeHtml(a)+'</button><button type="button" class="btn mt-1" onclick="chooseTournamentWinner(\''+m.id+'\',\''+m.player2Id+'\')">Vainqueur : '+escapeHtml(b)+'</button><button type="button" class="btn btn-sm mt-1" onclick="startTournamentMatch(\''+m.id+'\')">Jouer quand même (score détaillé)</button>':ready?'<button class="btn btn-primary mt-1" onclick="startTournamentMatch(\''+m.id+'\')">Jouer ce match</button>':'<div class="muted">En attente des qualifications</div>')+'</div>';});
+      html+='</div>';});
+    html+='</div><div class="row-gap mt-2">'+(ch.status==='playing'?'<button class="btn btn-danger" onclick="cancelTournament()">Annuler le tournoi</button>':'<button class="btn btn-primary" onclick="newTournament()">Nouveau tournoi</button>')+'</div>';out.innerHTML=html;
+    var setup=document.getElementById('tournamentSetup');if(setup)setup.style.display=ch.status==='playing'?'none':'';
+  }
   function renderTournamentHistory(){var el=document.getElementById('tournamentHistory');if(!el)return;var h=store.tournamentHistory||[];el.innerHTML=h.length?h.map(function(t){return '<div class="selected-item"><span>🏆 <strong>'+escapeHtml(t.name)+'</strong> — '+escapeHtml(t.winnerName)+' <span class="muted">('+new Date(t.date).toLocaleDateString('fr-FR')+')</span></span></div>';}).join(''):'<div class="muted">Aucun tournoi terminé pour le moment.</div>';}
   window.cancelTournament=function(){if(!confirm('Annuler ce tournoi ?'))return;store.tournament=null;saveStore();renderTournamentSetup();renderTournament();};
   window.newTournament=function(){store.tournament=null;var s=document.getElementById('tournamentName');if(s)s.value='';saveStore();renderTournamentSetup();renderTournament();};
@@ -2583,6 +2707,9 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
       legNumber: m.legNumber, setNumber: m.setNumber, startingPlayerIdx: m.startingPlayerIdx,
       roundNumber: m.roundNumber, turnsInRound: m.turnsInRound,
       turnDarts: Array.isArray(m.turnDarts) ? m.turnDarts : [],
+      evening: JSON.parse(JSON.stringify(eveningState())),
+      tournament: JSON.parse(JSON.stringify(store.tournament)), tournamentHistory: JSON.parse(JSON.stringify(store.tournamentHistory || [])),
+      eveningRecorded: !!m._eveningRecorded, eveningBonusRecorded: !!m._eveningBonusRecorded,
       recorded: !!m._recorded, eloUpdated: !!m._eloUpdated
     }));
   }
@@ -2838,6 +2965,11 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
     if (snap.roundNumber !== undefined) { m.roundNumber = snap.roundNumber; }
     if (snap.turnsInRound !== undefined) { m.turnsInRound = snap.turnsInRound; }
     m.turnDarts = Array.isArray(snap.turnDarts) ? snap.turnDarts : [];
+    if (snap.evening) { store.evening = snap.evening; }
+    if (snap.tournament !== undefined) { store.tournament = snap.tournament; }
+    if (snap.tournamentHistory) { store.tournamentHistory = snap.tournamentHistory; }
+    m._eveningRecorded = !!snap.eveningRecorded;
+    m._eveningBonusRecorded = !!snap.eveningBonusRecorded;
     if (m._recorded && !snap.recorded && m._recordUndo) {
       store.history = m._recordUndo.history;
       store.stats = m._recordUndo.stats;
@@ -2889,13 +3021,20 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
     match._recorded = true;
 
     var winner = null;
-    for (var i = 0; i < match.players.length; i++) {
-      if (match.players[i].rank === 1) { winner = match.players[i]; break; }
+    if (match.modeType === 'KILLER') {
+      var killerRanked = match.players.filter(function (pl) { return Number(pl.rank) > 0; }).sort(function (a, b) { return Number(b.rank) - Number(a.rank); });
+      if (killerRanked[0]) { winner = killerRanked[0]; }
+    } else {
+      for (var i = 0; i < match.players.length; i++) {
+        if (match.players[i].rank === 1) { winner = match.players[i]; break; }
+      }
     }
     if (!winner && match.modeType !== 'X01') {
       var sorted = match.players.slice().sort(function (a, b) { return b.score - a.score; });
       if (sorted[0]) { winner = sorted[0]; }
     }
+
+    if (match.status === 'done' && winner && !match._eveningRecorded) { recordEveningWin(winner, 3, 'Victoire', match.modeType === 'X01' ? 'X01 ' + match.startPoints : (OTHER_MODE_LABELS[match.modeType] || match.modeType)); match._eveningRecorded=true; }
 
     store.history.unshift({
       id: match.id,
@@ -2996,6 +3135,9 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
     document.getElementById('gameTurnInfo').textContent = (p ? 'Tour : ' + p.name : '') + ' • ' + (m.lastTurnText || '');
     var replayBox = document.getElementById('gameReplayAction');
     if (replayBox) replayBox.style.display = m.status === 'done' && m.replayConfig ? '' : 'none';
+    var shareBox=document.getElementById('gameShareAction'); if(shareBox)shareBox.style.display=m.status==='done'?'':'none';
+    renderEveningRanking('eveningRanking');
+    renderEveningRanking('gameEveningRanking');
     var dartEl = document.getElementById('turnDarts');
     if (dartEl) {
       var darts = Array.isArray(m.turnDarts) ? m.turnDarts : [];
@@ -3309,6 +3451,7 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
     );
     document.getElementById('tvSyncBadge').textContent = 'TV • ' + roomName;
     renderHomeConfig();
+    renderEveningRanking('eveningRanking');
     if (store.activeMatch && store.activeMatch.status === 'playing') {
       document.body.classList.add('game-playing');
       document.querySelectorAll('.tab-panel').forEach(function (panel) { panel.style.display = 'none'; });
@@ -3321,6 +3464,7 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
   }
 
   function renderTvView() {
+    renderEveningRanking('tvEveningRanking');
     // V3 TV look is deliberately fixed and never follows the player's personal theme.
     applyAmbiance(document.documentElement, 'tv_pro', null);
     document.documentElement.style.setProperty('--bg', '#070b12');
