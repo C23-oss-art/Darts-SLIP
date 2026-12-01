@@ -1,26 +1,32 @@
-# SLIP Darts
+# SLIP Darts — édition raffinée
 
-SLIP Darts est une application web pour jouer aux fléchettes. Elle peut être installée comme application et fonctionne hors ligne après son premier chargement.
+SLIP Darts est une application française de fléchettes, installable et utilisable hors ligne après le premier chargement. Cette édition améliore la lisibilité en jeu, les commandes tactiles et l’identité visuelle sans retirer les modes ni les outils existants.
 
-## Déploiement sur GitHub Pages
+## Installation et déploiement
 
-1. Ajoutez les fichiers de ce pack à la racine du dépôt GitHub `C23-oss-art/Darts`, puis poussez-les sur la branche `main`.
-2. Dans le dépôt, ouvrez **Settings > Pages** et choisissez **Deploy from a branch**, puis **main** et **/ (root)**. Enregistrez.
-3. Après publication, l’application sera accessible à l’adresse : `https://c23-oss-art.github.io/Darts/`.
+1. Déposez les six fichiers de cette archive à la racine du dépôt GitHub Pages.
+2. Dans **Settings > Pages**, choisissez **Deploy from a branch**, la branche `main` et le dossier `/ (root)`.
+3. L’application est alors publiée sur l’URL GitHub Pages du dépôt. Tous les chemins sont relatifs.
+4. Ouvrez une première fois le site en ligne puis, depuis le menu du navigateur, choisissez **Ajouter à l’écran d’accueil**. Le service worker met en cache l’application pour le jeu hors ligne.
 
-Les chemins des ressources sont relatifs pour permettre le déploiement dans le sous-chemin du dépôt. Le cache du service worker est passé en version v10 pour appliquer cette mise à jour. Si une ancienne version reste affichée, fermez puis rouvrez l’application ou vérifiez le site dans une fenêtre privée.
+Le cache du service worker est en **v12** afin de mettre à jour les fichiers de cette édition. En cas d’ancienne version persistante, fermez puis rouvrez l’application ou actualisez le site.
 
+## Jeux et parties
 
-## Thèmes et installation
+Jouez en **X01 (301, 501 ou 701)** avec options Double In, sortie libre, Double Out ou Master Out, ainsi qu’à **Cricket, Killer, Shanghai, Bob’s 27, Around the Clock, High Score** et **Halve It**. Les manches et sets sont indiqués sur l’écran de partie. En X01, la trajectoire de sortie apparaît au premier plan (par exemple `T20 → T20 → D16`) et chaque segment suggéré peut être saisi directement. Les scores, avertissements de bust, joueurs et résultats restent consultables dans les vues existantes. Le Killer attribue désormais des numéros distincts (jusqu’à 20 participants), gère correctement les éliminations et désigne le dernier survivant comme rang 1, y compris dans les vues TV, l’historique et les tournois. Le mode autokill ne peut pas éliminer le dernier survivant.
 
-Dans **Réglages**, quatre ambiances sont proposées : **Scène** (projecteurs magenta et tableau de score géant), **Arena** (noir et rouge), **Pub** (bois, vert bouteille et tons crème) et **Perso** (couleurs, taille des scores et arrondi des cartes personnalisables). Le choix et les réglages perso sont conservés sur l’appareil. Installez l’application depuis le menu de partage/du navigateur (« Ajouter à l’écran d’accueil ») après son premier chargement en ligne ; le service worker met ensuite les fichiers en cache pour un usage hors ligne.
+Le jeu conserve les tournois à élimination directe avec tableau, ainsi que le mode **multi-cibles** où l’on qualifie uniquement le vainqueur de chaque duel; les rencontres peuvent aussi être jouées avec score détaillé. Statistiques, historique, classement de la soirée et partage des résultats sont disponibles dans leurs onglets.
 
-## Mode Compétition
+## Interface, thèmes et vue TV
 
-L’onglet **Compétition** propose un tournoi à élimination directe : chaque rencontre oppose exactement deux joueurs, le perdant est éliminé et le vainqueur avance jusqu’à la **Finale**. Les exemptions du premier tour sont tirées au sort et réparties équitablement quand le nombre de joueurs n’est pas une puissance de deux. Les tours sont affichés avec leur nom français. Choisissez X01 (301/501/701, options d’entrée/sortie) ou un autre jeu ; les résultats, le champion et l’historique sont conservés sur cet appareil. À la création du tournoi, activez **Mode multi-cibles : saisir seulement les vainqueurs** pour afficher ensemble les duels du tour et qualifier chaque joueur en touchant son nom, sans saisir de score ; **Jouer quand même** ouvre facultativement la partie détaillée. Le mode classique avec score détaillé reste le choix par défaut. La vue TV `?tv=1` annonce le prochain match puis le champion.
+L’accueil propose des cartes tactiles dédiées à l’entraînement, au jeu entre amis et à la compétition, complétées par une barre de navigation à cinq sections : Début, Joueurs, Statistiques, Tous les jeux et Compétition. L’icône ⚙ persistante en haut à droite ouvre les réglages et les thèmes depuis les écrans principaux; un bouton de retour y ramène à l’écran précédent ou à la partie en cours. Les avatars à initiales et couleurs stables facilitent le repérage des joueurs dans la partie, le podium et le tableau. Les animations de score, de sortie, de bust et de victoire respectent le réglage de réduction des animations du système.
 
-## Classement du soir et partage
+Les thèmes **Scène, Arena, Pub et Perso** conservent leurs réglages et palettes propres; les anciens thèmes enregistrés restent pris en charge. L’interface prend en charge les zones de sécurité des téléphones et adapte l’écran de saisie à un usage tactile. Pour l’affichage public, ouvrez l’adresse avec `?tv=1` : le mode TV conserve son tableau en direct, les propositions de sortie et le classement de soirée.
 
-Le **Classement du soir** cumule les résultats sur cet appareil : une victoire rapporte 3 points et le vainqueur d’un tournoi reçoit 5 points bonus. Le podium se met à jour dans l’application et apparaît également sur la vue TV `?tv=1`. Dans **Réglages**, choisissez **Nouvelle soirée** pour remettre ce classement à zéro.
+## Classement du soir
 
-Le bouton **Partager le résultat** prépare un texte convivial pour la dernière partie, le tournoi ou le classement du soir. L’application ouvre le partage natif du téléphone si disponible, sinon copie le texte pour le coller dans un SMS ou WhatsApp.
+Une victoire rapporte 3 points et le champion du tournoi reçoit 5 points bonus. Le podium est local à l’appareil et peut être remis à zéro dans **Réglages > Nouvelle soirée**. Le bouton de partage utilise le partage natif si disponible, sinon copie le texte du résultat.
+
+## Corrections et navigation (édition v12)
+
+Le classement Killer suit maintenant une convention cohérente : le dernier survivant obtient le rang 1 et les éliminations précédentes des rangs inférieurs, afin que le vainqueur affiché par l’écran de jeu, l’écran TV, le tournoi et le classement du soir soit le même. Une partie Killer exige de 2 à 20 joueurs pour conserver un numéro unique par joueur. La navigation comporte cinq destinations principales et les réglages/thèmes sont accessibles par l’icône ⚙ persistante, avec un raccourci de retour (y compris vers une partie en cours). High Score se termine après 10 volées par joueur; High Score, Bob’s 27 et Halve It attribuent le rang 1 au meilleur score final, tandis que Shanghai conserve sa victoire instantanée si un joueur réalise un Shanghai; le compteur de réussites de double en X01 ne double plus les impacts.

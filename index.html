@@ -857,6 +857,81 @@ body.game-playing .player-card.active::after { content:"À VOUS"; position:absol
 }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; scroll-behavior:auto!important; } }
 
+
+/* Refined scorer — legibility, safe areas and touch-first interaction */
+:root { --font: ui-rounded, "Avenir Next", Avenir, "Trebuchet MS", system-ui, sans-serif; --radius: 16px; --card-padding: 15px; }
+html { scroll-behavior:smooth; }
+body { letter-spacing:-.01em; }
+body.has-bottom-nav { padding-bottom:calc(70px + env(safe-area-inset-bottom)); }
+.bottom-nav { height:calc(66px + env(safe-area-inset-bottom)); padding:5px 4px calc(5px + env(safe-area-inset-bottom)); grid-template-columns:repeat(5,minmax(0,1fr)); background:color-mix(in srgb,var(--surface) 90%,transparent); backdrop-filter:blur(18px); }
+.nav-item { min-width:0; border-radius:13px; font-size:10px; }
+.nav-item.active { background:color-mix(in srgb,var(--accent) 14%,transparent); color:var(--text); }
+.nav-icon { font-size:18px; }
+.topbar { padding-top:calc(9px + env(safe-area-inset-top)); }
+.container { padding-left:max(13px,env(safe-area-inset-left)); padding-right:max(13px,env(safe-area-inset-right)); }
+.tab-panel { animation:screen-enter .28s cubic-bezier(.2,.75,.25,1) both; }
+@keyframes screen-enter { from { opacity:.35; transform:translateY(8px); } to { opacity:1; transform:none; } }
+.card,.home-mode-card,.player-card,.tourney-match { border-radius:var(--radius); }
+.home-mode-card { min-height:142px; text-align:left; display:flex; flex-direction:column; justify-content:flex-end; gap:5px; background:radial-gradient(ellipse at 110% -10%,color-mix(in srgb,var(--accent) 35%,transparent),transparent 58%),linear-gradient(150deg,var(--surface-2),var(--surface)); }
+.home-mode-card:nth-child(2) { background:radial-gradient(ellipse at 110% -10%,color-mix(in srgb,#55c7ae 26%,transparent),transparent 58%),linear-gradient(150deg,var(--surface-2),var(--surface)); }
+.home-mode-card:nth-child(3) { background:radial-gradient(ellipse at 110% -10%,color-mix(in srgb,var(--accent-2) 28%,transparent),transparent 58%),linear-gradient(150deg,var(--surface-2),var(--surface)); }
+.home-mode-icon { position:absolute; right:16px; top:13px; font-size:37px; line-height:1; color:var(--accent); opacity:.88; text-shadow:0 7px 24px color-mix(in srgb,var(--accent) 35%,transparent); }
+.home-mode-card:nth-child(2) .home-mode-icon { color:#6ed8bd; }.home-mode-card:nth-child(3) .home-mode-icon { color:var(--accent-2); }
+.home-mode-kicker { font-size:10px; letter-spacing:.14em; color:var(--muted); }
+.home-mode-card strong { font-size:clamp(18px,4.8vw,22px); }
+.home-mode-card > span:last-child { font-size:12px; color:var(--muted); }
+.match-leg-set { display:inline-flex; margin-top:7px; padding:6px 10px; border-radius:999px; color:var(--accent-2); background:color-mix(in srgb,var(--accent-2) 12%,var(--surface)); border:1px solid color-mix(in srgb,var(--accent-2) 28%,transparent); font-size:10px; letter-spacing:.12em; font-weight:950; font-variant-numeric:tabular-nums; }
+.match-player-identity { display:flex; align-items:center; gap:7px; }
+.player-avatar { --avatar-color:var(--accent); width:30px; height:30px; flex:0 0 30px; display:inline-grid; place-items:center; border-radius:50%; color:#fff; font-size:11px; line-height:1; font-weight:900; letter-spacing:.02em; background:radial-gradient(circle at 35% 24%,color-mix(in srgb,var(--avatar-color) 70%,white),var(--avatar-color) 70%); box-shadow:inset 0 0 0 1px #ffffff38,0 4px 10px #0003; }
+.tourney-player-line { display:flex; align-items:center; gap:8px; min-height:37px; }
+.evening-rank .player-avatar { display:grid; margin:5px auto; }
+.score-pop { animation:score-pop .34s cubic-bezier(.2,.8,.25,1) both; }
+@keyframes score-pop { 0% { opacity:.72; transform:translateY(3px) scale(.94); } 70% { transform:translateY(-1px) scale(1.025); } 100% { opacity:1; transform:none; } }
+.checkout-head { display:flex; align-items:center; gap:12px; }
+.checkout-target { width:50px; height:50px; flex:0 0 50px; display:grid; place-items:center; color:var(--accent-2); border:2px solid color-mix(in srgb,var(--accent-2) 65%,transparent); border-radius:50%; font-size:39px; line-height:1; background:repeating-radial-gradient(circle,transparent 0 6px,color-mix(in srgb,var(--accent) 22%,transparent) 7px 8px),var(--surface-2); box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 10%,transparent),0 0 25px color-mix(in srgb,var(--accent) 18%,transparent); }
+.checkout-head > div { display:grid; gap:2px; min-width:0; }
+.checkout-kicker { color:var(--muted); font-size:9px; font-weight:900; letter-spacing:.17em; }
+.checkout-route-text { color:var(--accent-2); font-size:clamp(18px,5.3vw,27px); font-weight:1000; letter-spacing:.02em; line-height:1.15; font-variant-numeric:tabular-nums; }
+.checkout-caption { color:var(--muted); font-size:11px; }
+#finishSuggestion { border-color:color-mix(in srgb,var(--accent-2) 32%,var(--border)); background:linear-gradient(130deg,color-mix(in srgb,var(--accent-2) 8%,var(--surface)),var(--surface)); }
+.checkout-arrive .checkout-target { animation:target-glow 1.15s ease both; }
+@keyframes target-glow { 0%,100% { transform:scale(1); box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 10%,transparent); } 45% { transform:scale(1.1); box-shadow:0 0 0 8px color-mix(in srgb,var(--accent-2) 22%,transparent),0 0 32px color-mix(in srgb,var(--accent-2) 36%,transparent); } }
+.checkout-routes { gap:7px; }
+.checkout-dart { min-height:42px; min-width:52px; display:inline-grid; place-items:center; }
+.num-btn,.mult-btn,.action-row .btn { min-height:46px; touch-action:manipulation; }
+body.game-playing { min-height:0; padding-top:env(safe-area-inset-top); }
+body.game-playing .topbar { padding-top:max(4px,env(safe-area-inset-top)); }
+body.game-playing .container { padding-bottom:max(5px,env(safe-area-inset-bottom)); }
+body.game-playing #tab-game { gap:clamp(4px,.8dvh,8px); }
+body.game-playing #finishSuggestion { padding:8px 10px !important; }
+body.bust-state #gameTurnInfo { animation:bust-shake .38s ease both; color:#ff7c78; font-weight:850; }
+@keyframes bust-shake { 0%,100% { transform:translateX(0); } 25% { transform:translateX(-5px); } 55% { transform:translateX(4px); } 78% { transform:translateX(-2px); } }
+body.victory-state #gamePlayersBoard .player-card.active { animation:winner-pulse 1.5s ease-in-out infinite alternate; }
+@keyframes winner-pulse { from { box-shadow:0 0 0 1px var(--accent-2),0 5px 20px color-mix(in srgb,var(--accent-2) 12%,transparent); } to { box-shadow:0 0 0 2px var(--accent-2),0 0 32px color-mix(in srgb,var(--accent-2) 42%,transparent); } }
+[data-theme="scene"] { --accent:#f05ab7; --accent-2:#ffd166; --bg:#100d19; --surface:#1d1727; --surface-2:#2b2038; --text:#fff7fd; --muted:#c3aac2; --border:rgba(244,132,208,.22); }
+[data-theme="arena"] { --accent:#ff5364; --accent-2:#ffc857; --bg:#101114; --surface:#191a1e; --surface-2:#24262c; --text:#fff9f4; --muted:#b5b4bd; --border:rgba(255,120,120,.2); }
+[data-theme="pub"] { --accent:#9dbe72; --accent-2:#e6bd72; --bg:#17130e; --surface:#241c14; --surface-2:#34291c; --text:#fbf2df; --muted:#cabb9f; --border:rgba(230,189,114,.25); }
+[data-theme="perso"] { --text:#f4fff8; --muted:#a8c8b6; --border:color-mix(in srgb,var(--accent) 26%,transparent); }
+@media(max-width:600px) {
+  .home-mode-chooser { grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+  .home-mode-card { min-height:122px; padding:11px 9px; border-radius:14px; }
+  .home-mode-card strong { font-size:15px; line-height:1.1; }
+  .home-mode-icon { top:10px; right:10px; font-size:29px; }
+  .home-mode-card > span:last-child { font-size:10px; line-height:1.25; }
+  .bottom-nav { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .nav-item { font-size:9px; }
+  .nav-icon { font-size:16px; }
+  .player-avatar { width:26px; height:26px; flex-basis:26px; }
+}
+@media(max-width:365px) {
+  .home-mode-card strong { font-size:13px; }
+  .home-mode-icon { font-size:25px; }
+  .checkout-target { width:42px; height:42px; flex-basis:42px; font-size:33px; }
+  .nav-item { letter-spacing:-.04em; }
+}
+@media(max-height:760px) and (min-width:601px) { body.game-playing #tab-game { gap:4px; } }
+@media(prefers-reduced-motion:reduce) { .tab-panel,.score-pop,.checkout-arrive .checkout-target,body.bust-state #gameTurnInfo,body.victory-state #gamePlayersBoard .player-card.active { animation:none!important; } }
+
 </style>
 </head>
 <body class="has-bottom-nav">
@@ -908,6 +983,7 @@ body.game-playing .player-card.active::after { content:"À VOUS"; position:absol
     </div>
     <div class="topbar-actions">
       <span id="tvSyncBadge" class="badge">TV</span>
+      <button type="button" id="settingsGearButton" class="icon-btn" aria-label="Ouvrir les réglages et les thèmes" title="Réglages et thèmes" onclick="openSettings()"><span class="icon-btn-icon" aria-hidden="true">⚙</span></button>
       <button type="button" id="fullscreenToggle" class="icon-btn" aria-label="Passer en plein écran" title="Passer en plein écran">
         <span id="fullscreenToggleIcon" class="icon-btn-icon" aria-hidden="true">⛶</span>
       </button>
@@ -918,9 +994,9 @@ body.game-playing .player-card.active::after { content:"À VOUS"; position:absol
     <!-- ONGLET 1 : DÉBUT -->
     <section id="tab-home" class="tab-panel">
       <div class="home-mode-chooser" aria-label="Choisir un mode de jeu">
-        <button type="button" id="playMode-training" class="home-mode-card" onclick="selectPlayMode('training')"><span class="home-mode-kicker">01 · LIBRE</span><strong>Entraînement</strong><span>High Score · sans pression</span></button>
-        <button type="button" id="playMode-friends" class="home-mode-card" onclick="selectPlayMode('friends')"><span class="home-mode-kicker">02 · CONVIVIAL</span><strong>Entre amis</strong><span>X01 501 · Straight Out</span></button>
-        <button type="button" id="playMode-competition" class="home-mode-card" onclick="selectPlayMode('competition')"><span class="home-mode-kicker">03 · TOURNOI</span><strong>Compétition</strong><span>X01 501 · Double Out</span></button>
+        <button type="button" id="playMode-training" class="home-mode-card" onclick="selectPlayMode('training')"><span class="home-mode-kicker">01 · LIBRE</span><span class="home-mode-icon" aria-hidden="true">◎</span><strong>Entraînement</strong><span>High Score · sans pression</span></button>
+        <button type="button" id="playMode-friends" class="home-mode-card" onclick="selectPlayMode('friends')"><span class="home-mode-kicker">02 · CONVIVIAL</span><span class="home-mode-icon" aria-hidden="true">✳</span><strong>Entre amis</strong><span>X01 501 · Straight Out</span></button>
+        <button type="button" id="playMode-competition" class="home-mode-card" onclick="selectPlayMode('competition')"><span class="home-mode-kicker">03 · TOURNOI</span><span class="home-mode-icon" aria-hidden="true">♜</span><strong>Compétition</strong><span>X01 501 · Double Out</span></button>
       </div>
       <div class="mode-tabs">
         <button type="button" id="groupBtn-X01" class="mode-pill active" onclick="setGameGroup('X01')">X01</button>
@@ -970,6 +1046,7 @@ body.game-playing .player-card.active::after { content:"À VOUS"; position:absol
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <div>
             <div id="gameModeTitle" style="font-weight:800;font-size:16px;">Partie</div>
+            <div id="matchLegSet" class="match-leg-set" aria-live="polite">MATCH · PRÊT</div>
             <div id="gameTurnInfo" class="muted">En attente</div>
             <div id="turnDarts" class="turn-darts" aria-label="Détails du tour en cours ou terminé"></div>
           </div>
@@ -1103,6 +1180,7 @@ body.game-playing .player-card.active::after { content:"À VOUS"; position:absol
 
     <!-- ONGLET 5 : RÉGLAGES -->
     <section id="tab-settings" class="tab-panel" style="display:none;">
+      <div class="card"><button type="button" id="settingsBackButton" class="btn" onclick="backFromSettings()">← Retour</button><span class="muted" style="margin-left:10px;">Vos réglages restent accessibles depuis ⚙.</span></div>
       <div class="card">
         <div class="section-label">Identité (Nom, Sous-titre, Logo)</div>
         <label class="muted">Nom (obligatoire)</label>
@@ -1229,9 +1307,6 @@ body.game-playing .player-card.active::after { content:"À VOUS"; position:absol
     </button>
     <button type="button" id="nav-tournament" class="nav-item" onclick="switchTab('tournament')">
       <span class="nav-icon">🏆</span><span>Compétition</span>
-    </button>
-    <button type="button" id="nav-settings" class="nav-item" onclick="switchTab('settings')">
-      <span class="nav-icon">⚙️</span><span>Réglages</span>
     </button>
   </nav>
 </div>
@@ -1496,11 +1571,19 @@ body.game-playing .player-card.active::after { content:"À VOUS"; position:absol
     var result={type:label==='Bonus tournoi'?'tournament':'game',label:label,name:row.name,points:points,detail:detail||'',date:new Date().toISOString()};
     e.results.unshift(result); e.results=e.results.slice(0,100); e.lastResult=result;
   }
+  function avatarMarkup(name) {
+    var label = String(name || 'Joueur').trim();
+    var initials = label.split(/\s+/).filter(Boolean).slice(0, 2).map(function (part) { return Array.from(part)[0] || ''; }).join('').toLocaleUpperCase('fr');
+    var hash = 0; for (var i = 0; i < label.length; i++) { hash = ((hash << 5) - hash + label.charCodeAt(i)) | 0; }
+    var palette = ['#df6a52','#378d86','#6d75c7','#bd7b35','#9870ac','#4082b4'];
+    return '<span class="player-avatar" style="--avatar-color:' + palette[Math.abs(hash) % palette.length] + '" aria-hidden="true">' + escapeHtml(initials || 'J') + '</span>';
+  }
+
   function renderEveningRanking(targetId) {
     var el=document.getElementById(targetId); if(!el)return;
     var rows=eveningRows();
     if(!rows.length){el.innerHTML='<div class="muted">Aucun point pour cette soirée. La première victoire vaut 3 points !</div>';return;}
-    var podium=rows.slice(0,3).map(function(r,i){return '<div class="evening-rank"><span>'+(i===0?'🥇':i===1?'🥈':'🥉')+'</span><strong>'+escapeHtml(r.name)+'</strong><span class="evening-points">'+(Number(r.points)||0)+' pts</span></div>';}).join('');
+    var podium=rows.slice(0,3).map(function(r,i){return '<div class="evening-rank"><span>'+(i===0?'🥇':i===1?'🥈':'🥉')+'</span>'+avatarMarkup(r.name)+'<strong>'+escapeHtml(r.name)+'</strong><span class="evening-points">'+(Number(r.points)||0)+' pts</span></div>';}).join('');
     var rest=rows.slice(3).map(function(r,i){return '<div class="muted" style="padding:3px 2px;">'+(i+4)+'. '+escapeHtml(r.name)+' — '+(Number(r.points)||0)+' pts</div>';}).join('');
     el.innerHTML='<h2>🏆 Classement du soir</h2><div class="evening-podium">'+podium+'</div>'+(rest?'<div>'+rest+'</div>':'');
   }
@@ -1869,7 +1952,7 @@ body.game-playing .player-card.active::after { content:"À VOUS"; position:absol
     if(entrants.length!==2||entrants[0].id===entrants[1].id) return null;
     var ranked=entrants.filter(function(p){return Number(p.rank)>0;});
     var winner=null;
-    if(match.modeType==='KILLER'&&ranked.length) winner=ranked.slice().sort(function(a,b){return Number(b.rank)-Number(a.rank);})[0];
+    if(match.modeType==='KILLER'&&ranked.length) winner=ranked.filter(function(p){return Number(p.rank)===1;})[0]||ranked.slice().sort(function(a,b){return Number(b.rank)-Number(a.rank);})[0];
     else winner=ranked.filter(function(p){return Number(p.rank)===1;})[0]||null;
     if(!winner){
       var metric=function(p){if(match.modeType==='X01')return Number(p.score)||0;if(match.modeType==='AROUND_CLOCK')return Number(p.clockTarget)||1;return Number(p.score)||0;};
@@ -1893,8 +1976,8 @@ body.game-playing .player-card.active::after { content:"À VOUS"; position:absol
     var names={};ch.players.forEach(function(p){names[p.id]=p.name;});var next=tournamentNextMatch(ch);
     var html='<div class="tourney-banner">'+(ch.status==='done'?'🏆 CHAMPION DU TOURNOI : '+escapeHtml(ch.winnerName):ch.multiBoards?'Mode multi-cibles — choisissez le vainqueur de chaque duel':next?'Prochain match : '+escapeHtml(names[next.player1Id]||'—')+' vs '+escapeHtml(names[next.player2Id]||'—'):'Tournoi en cours — match suivant à déterminer')+'</div><div class="muted">'+escapeHtml(ch.name)+' · '+escapeHtml(ch.game==='X01'?'X01 '+ch.points+' · '+(ch.doubleIn?'Double In · ':'')+(ch.checkout==='Double'?'Double Out':'Straight Out'):(OTHER_MODE_LABELS[ch.game]||ch.game))+' · '+ch.players.length+' joueurs'+(ch.multiBoards?' · Multi-cibles (vainqueur seul)':'')+'</div><div class="tourney-rounds">';
     ch.rounds.forEach(function(round,ri){html+='<div class="tourney-round"><div class="section-label">'+tournamentRoundLabel(round,ri,ch)+'</div>';
-      (round.byes||[]).forEach(function(by){html+='<div class="tourney-match"><div class="tourney-player-line tourney-winner">'+escapeHtml(by.playerName||names[by.playerId]||'Joueur')+'</div><div class="muted">Exempt · qualifié automatiquement</div></div>';});
-      round.matches.forEach(function(m){var a=names[m.player1Id]||'À déterminer',b=names[m.player2Id]||'À déterminer';var ready=m.player1Id&&m.player2Id;html+='<div class="tourney-match"><div class="tourney-player-line '+(m.winnerId===m.player1Id?'tourney-winner':'')+'">'+escapeHtml(a)+'</div><div class="muted tourney-versus">vs</div><div class="tourney-player-line '+(m.winnerId===m.player2Id?'tourney-winner':'')+'">'+escapeHtml(b)+'</div>'+(m.status==='done'?'<div class="muted">Terminé'+(m.score?' · '+m.score.join(' – '):'')+'</div>':m.status==='playing'?'<div class="muted">Partie en cours</div>':ready&&ch.multiBoards&&ri===tournamentCurrentRoundIndex(ch)?'<button type="button" class="btn btn-primary mt-1" onclick="chooseTournamentWinner(\''+m.id+'\',\''+m.player1Id+'\')">Vainqueur : '+escapeHtml(a)+'</button><button type="button" class="btn mt-1" onclick="chooseTournamentWinner(\''+m.id+'\',\''+m.player2Id+'\')">Vainqueur : '+escapeHtml(b)+'</button><button type="button" class="btn btn-sm mt-1" onclick="startTournamentMatch(\''+m.id+'\')">Jouer quand même (score détaillé)</button>':ready?'<button class="btn btn-primary mt-1" onclick="startTournamentMatch(\''+m.id+'\')">Jouer ce match</button>':'<div class="muted">En attente des qualifications</div>')+'</div>';});
+      (round.byes||[]).forEach(function(by){html+='<div class="tourney-match"><div class="tourney-player-line tourney-winner">'+avatarMarkup(by.playerName||names[by.playerId]||'Joueur')+escapeHtml(by.playerName||names[by.playerId]||'Joueur')+'</div><div class="muted">Exempt · qualifié automatiquement</div></div>';});
+      round.matches.forEach(function(m){var a=names[m.player1Id]||'À déterminer',b=names[m.player2Id]||'À déterminer';var ready=m.player1Id&&m.player2Id;html+='<div class="tourney-match"><div class="tourney-player-line '+(m.winnerId===m.player1Id?'tourney-winner':'')+'">'+avatarMarkup(a)+escapeHtml(a)+'</div><div class="muted tourney-versus">vs</div><div class="tourney-player-line '+(m.winnerId===m.player2Id?'tourney-winner':'')+'">'+avatarMarkup(b)+escapeHtml(b)+'</div>'+(m.status==='done'?'<div class="muted">Terminé'+(m.score?' · '+m.score.join(' – '):'')+'</div>':m.status==='playing'?'<div class="muted">Partie en cours</div>':ready&&ch.multiBoards&&ri===tournamentCurrentRoundIndex(ch)?'<button type="button" class="btn btn-primary mt-1" onclick="chooseTournamentWinner(\''+m.id+'\',\''+m.player1Id+'\')">Vainqueur : '+escapeHtml(a)+'</button><button type="button" class="btn mt-1" onclick="chooseTournamentWinner(\''+m.id+'\',\''+m.player2Id+'\')">Vainqueur : '+escapeHtml(b)+'</button><button type="button" class="btn btn-sm mt-1" onclick="startTournamentMatch(\''+m.id+'\')">Jouer quand même (score détaillé)</button>':ready?'<button class="btn btn-primary mt-1" onclick="startTournamentMatch(\''+m.id+'\')">Jouer ce match</button>':'<div class="muted">En attente des qualifications</div>')+'</div>';});
       html+='</div>';});
     html+='</div><div class="row-gap mt-2">'+(ch.status==='playing'?'<button class="btn btn-danger" onclick="cancelTournament()">Annuler le tournoi</button>':'<button class="btn btn-primary" onclick="newTournament()">Nouveau tournoi</button>')+'</div>';out.innerHTML=html;
     var setup=document.getElementById('tournamentSetup');if(setup)setup.style.display=ch.status==='playing'?'none':'';
@@ -1903,7 +1986,17 @@ body.game-playing .player-card.active::after { content:"À VOUS"; position:absol
   window.cancelTournament=function(){if(!confirm('Annuler ce tournoi ?'))return;store.tournament=null;saveStore();renderTournamentSetup();renderTournament();};
   window.newTournament=function(){store.tournament=null;var s=document.getElementById('tournamentName');if(s)s.value='';saveStore();renderTournamentSetup();renderTournament();};
 
+  var currentTabName = 'home';
+  window.openSettings = function () {
+    if (currentTabName !== 'settings') { window.switchTab('settings'); }
+  };
+  window.backFromSettings = function () {
+    var destination = currentTabName === 'settings' ? 'home' : currentTabName;
+    window.switchTab(destination);
+    if (destination === 'game' && store.activeMatch) { renderActiveMatch(); }
+  };
   window.switchTab = function (tabName) {
+    if (tabName !== 'settings') { currentTabName = tabName; }
     var panels = document.querySelectorAll('.tab-panel');
     for (var i = 0; i < panels.length; i++) {
       panels[i].style.display = 'none';
@@ -1916,6 +2009,8 @@ body.game-playing .player-card.active::after { content:"À VOUS"; position:absol
     if (target) { target.style.display = ''; }
     var navEl = document.getElementById('nav-' + tabName);
     if (navEl) { navEl.classList.add('active'); }
+    var settingsBack = document.getElementById('settingsBackButton');
+    if (settingsBack) { settingsBack.textContent = currentTabName === 'game' ? '← Retour à la partie' : '← Retour'; }
 
     document.body.classList.toggle('game-playing', tabName === 'game');
     if (tabName === 'players') { renderRoster(); }
@@ -2322,6 +2417,8 @@ body.game-playing .player-card.active::after { content:"À VOUS"; position:absol
     var cfg = store.startConfig;
     var modeType = cfg.gameGroup === 'X01' ? 'X01' : (cfg.gameGroup === 'CRICKET' ? 'CRICKET' : cfg.subMode);
     var startPts = modeType === 'X01' ? parseInt(cfg.subMode, 10) || 501 : 0;
+    if (modeType === 'KILLER' && selected.length < 2) { alert('Le Killer nécessite au moins 2 joueurs.'); return; }
+    if (modeType === 'KILLER' && selected.length > 20) { alert('Le Killer accepte au maximum 20 joueurs pour attribuer un numéro unique à chacun.'); return; }
 
     var availNums = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20];
     for (var a = availNums.length - 1; a > 0; a--) {
@@ -2338,6 +2435,7 @@ body.game-playing .player-card.active::after { content:"À VOUS"; position:absol
         hasStarted: !(modeType === 'X01' && cfg.doubleIn),
         killerNum: availNums[idx % availNums.length],
         killerMeter: 0,
+        killerSelfHit: false,
         clockTarget: 1,
         elim: false,
         finished: false,
@@ -2399,6 +2497,7 @@ body.game-playing .player-card.active::after { content:"À VOUS"; position:absol
   };
 
   function showActiveMatchScreen() {
+    currentTabName = 'game';
     document.body.classList.add('game-playing');
     var panels = document.querySelectorAll('.tab-panel');
     for (var i = 0; i < panels.length; i++) {
@@ -2461,9 +2560,9 @@ body.game-playing .player-card.active::after { content:"À VOUS"; position:absol
       return { seg: 20, mult: 1 };
     }
     if (m.modeType === 'KILLER') {
-      if (p.killerMeter < 3) { return { seg: p.killerNum, mult: 1 }; }
+      if (p.killerMeter < 3 && !p.killerSelfHit) { return { seg: p.killerNum, mult: 1 }; }
       var autokill = !!(store.killerOpts && store.killerOpts.autokill);
-      if (autokill) {
+      if (autokill && (p.killerMeter >= 3 || p.killerSelfHit)) {
         var opp = m.players.filter(function (op) { return op !== p && !op.elim; })[0];
         if (opp) { return { seg: opp.killerNum, mult: 1 }; }
       }
@@ -2526,6 +2625,7 @@ body.game-playing .player-card.active::after { content:"À VOUS"; position:absol
   var HALVE_IT_TARGETS = [20, 19, 18, 17, 16, 15, 'D', 'T', 'B'];
 
   function roundModeMaxRounds(modeType) {
+    if (modeType === 'HIGH_SCORE') { return 10; }
     if (modeType === 'SHANGHAI') { return 7; }
     if (modeType === 'BOBS27') { return 10; }
     if (modeType === 'HALVE_IT') { return 9; }
@@ -2568,19 +2668,22 @@ body.game-playing .player-card.active::after { content:"À VOUS"; position:absol
     var sayMsg = '';
 
     if (seg === activePlayer.killerNum) {
-      if (activePlayer.killerMeter < 3) {
+      if (activePlayer.killerMeter < 3 && !activePlayer.killerSelfHit) {
         var prev = activePlayer.killerMeter;
         activePlayer.killerMeter = Math.min(3, activePlayer.killerMeter + mult);
         if (activePlayer.killerMeter >= 3 && prev < 3) {
           sayMsg = activePlayer.name + ' est Killer.';
         }
-      } else if (autokill) {
+      } else if (autokill && match.players.some(function (pl) { return pl !== activePlayer && !pl.elim; })) {
+        activePlayer.killerSelfHit = true;
         activePlayer.killerMeter -= mult;
         if (activePlayer.killerMeter <= -3) {
           activePlayer.killerMeter = -3;
           activePlayer.elim = true;
           activePlayer.finished = true;
-          activePlayer.rank = ++match.finCounter;
+          activePlayer.killerSelfHit = false;
+          match.finCounter += 1;
+          activePlayer.rank = match.players.length - match.finCounter + 1;
           sayMsg = activePlayer.name + ' éliminé.';
         }
       }
@@ -2593,7 +2696,9 @@ body.game-playing .player-card.active::after { content:"À VOUS"; position:absol
             opp.killerMeter = -3;
             opp.elim = true;
             opp.finished = true;
-            opp.rank = ++match.finCounter;
+            opp.killerSelfHit = false;
+            match.finCounter += 1;
+            opp.rank = match.players.length - match.finCounter + 1;
             sayMsg = opp.name + ' éliminé.';
           }
           break;
@@ -2605,7 +2710,7 @@ body.game-playing .player-card.active::after { content:"À VOUS"; position:absol
     if (alive.length === 1 && match.players.length > 1) {
       var winPl = alive[0];
       winPl.finished = true;
-      winPl.rank = ++match.finCounter;
+      winPl.rank = 1;
       match.status = 'done';
       sayMsg = 'Victoire de ' + winPl.name + '.';
     }
@@ -2665,7 +2770,8 @@ body.game-playing .player-card.active::after { content:"À VOUS"; position:absol
     var combo = getFinishSuggestion(p.score, m.checkout, dartsLeft);
     if (!combo) { el.style.display = 'none'; return; }
     el.style.display = '';
-    el.innerHTML = '<span class="muted">Finish conseillé pour ' + escapeHtml(p.name) + ' · reste ' + p.score + ' : </span><div class="checkout-routes">' + combo.map(function(label, index) { return '<button type="button" class="checkout-dart" aria-label="Jouer ' + escapeHtml(label) + '" onclick="enterSuggestedDart(' + JSON.stringify(label) + ')">' + escapeHtml(label) + (index === combo.length - 1 ? ' · sortie' : '') + '</button>'; }).join('') + '</div>';
+    el.innerHTML = '<div class="checkout-head"><span class="checkout-target" aria-hidden="true">◎</span><div><span class="checkout-kicker">TRAJECTOIRE DE SORTIE</span><strong class="checkout-route-text">' + combo.map(escapeHtml).join('  →  ') + '</strong><span class="checkout-caption">' + escapeHtml(p.name) + ' · ' + p.score + ' points · ' + (m.checkout === 'Double' ? 'double obligatoire' : 'sortie libre') + '</span></div></div><div class="checkout-routes">' + combo.map(function(label, index) { return '<button type="button" class="checkout-dart" aria-label="Jouer ' + escapeHtml(label) + '" onclick="enterSuggestedDart(' + JSON.stringify(label) + ')">' + escapeHtml(label) + (index === combo.length - 1 ? ' · sortie' : '') + '</button>'; }).join('') + '</div>';
+el.classList.remove('checkout-arrive'); void el.offsetWidth; el.classList.add('checkout-arrive');
   }
 
   window.enterSuggestedDart = function(label) {
@@ -2926,7 +3032,13 @@ body.game-playing .player-card.active::after { content:"À VOUS"; position:absol
             if (m.turnsInRound >= m.players.length) {
               m.turnsInRound = 0;
               m.roundNumber += 1;
-              if (m.roundNumber > m.maxRounds) { m.status = 'done'; }
+              if (m.roundNumber > m.maxRounds) {
+                m.status = 'done';
+                if (['HIGH_SCORE', 'BOBS27', 'HALVE_IT', 'SHANGHAI'].indexOf(m.modeType) >= 0) {
+                  var roundWinner = m.players.slice().sort(function (a, b) { return Number(b.score) - Number(a.score); })[0];
+                  if (roundWinner) { roundWinner.finished = true; roundWinner.rank = 1; }
+                }
+              }
             }
           }
           if (m.status !== 'playing') { recordHistoryIfNeeded(m); }
@@ -3036,8 +3148,8 @@ body.game-playing .player-card.active::after { content:"À VOUS"; position:absol
 
     var winner = null;
     if (match.modeType === 'KILLER') {
-      var killerRanked = match.players.filter(function (pl) { return Number(pl.rank) > 0; }).sort(function (a, b) { return Number(b.rank) - Number(a.rank); });
-      if (killerRanked[0]) { winner = killerRanked[0]; }
+      var killerRanked = match.players.filter(function (pl) { return Number(pl.rank) > 0; });
+      winner = killerRanked.filter(function (pl) { return Number(pl.rank) === 1; })[0] || killerRanked.sort(function (a, b) { return Number(b.rank) - Number(a.rank); })[0] || null;
     } else {
       for (var i = 0; i < match.players.length; i++) {
         if (match.players[i].rank === 1) { winner = match.players[i]; break; }
@@ -3144,6 +3256,10 @@ body.game-playing .player-card.active::after { content:"À VOUS"; position:absol
       legSetInfo = ' • Manche ' + Math.min(m.roundNumber, m.maxRounds) + '/' + m.maxRounds + ' (cible ' + roundTargetLabel(m) + ')';
     }
     document.getElementById('gameModeTitle').textContent = modeLabel + legSetInfo + (m.status === 'done' ? ' — Terminée' : '');
+    var legSetEl = document.getElementById('matchLegSet');
+    if (legSetEl) { legSetEl.textContent = m.modeType === 'X01' ? ('SET ' + (m.setNumber || 1) + ' / ' + (m.sets || 1) + '   ·   MANCHE ' + (m.legNumber || 1) + ' / ' + (m.legs || 1)) : (m.maxRounds ? ('MANCHE ' + Math.min(m.roundNumber, m.maxRounds) + ' / ' + m.maxRounds) : (m.status === 'done' ? 'PARTIE TERMINÉE' : 'MATCH EN COURS')); }
+    document.body.classList.toggle('victory-state', m.status === 'done');
+    document.body.classList.toggle('bust-state', /\bBust\b/i.test(m.lastTurnText || ''));
     var champReturn = document.getElementById('championshipReturn');
     if (champReturn) { champReturn.style.display = m.championshipId && m.status === 'done' ? '' : 'none'; }
     document.getElementById('gameTurnInfo').textContent = (p ? 'Tour : ' + p.name : '') + ' • ' + (m.lastTurnText || '');
@@ -3179,8 +3295,8 @@ body.game-playing .player-card.active::after { content:"À VOUS"; position:absol
         subVal = (m.setsToWin > 1 ? 'Sets ' + pl.setsWon + ' • ' : '') + (m.legsToWin > 1 ? 'Manches ' + pl.legsWon + ' • ' : '') + 'Moy. 3 flèch. ' + avg3;
       }
       return '<div class="player-card ' + (isAct ? 'active' : '') + ' ' + (pl.elim ? 'elim' : '') + '">' +
-        '<div class="player-name"><span>' + escapeHtml(pl.name) + ' <span class="elo-badge">ELO ' + getPlayerElo(pl) + '</span></span>' + (pl.rank === 1 ? '<span class="badge">1er</span>' : '') + '</div>' +
-        '<div class="player-score">' + mainVal + '</div>' +
+        '<div class="player-name"><span class="match-player-identity">' + avatarMarkup(pl.name) + '<span>' + escapeHtml(pl.name) + ' <span class="elo-badge">ELO ' + getPlayerElo(pl) + '</span></span></span>' + (pl.rank === 1 ? '<span class="badge">1er</span>' : '') + '</div>' +
+        '<div class="player-score score-pop">' + mainVal + '</div>' +
         '<div class="player-meta">' + subVal + '</div>' +
         '</div>';
     }).join('');
