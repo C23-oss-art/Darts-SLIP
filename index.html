@@ -701,6 +701,57 @@
   .row-gap { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .mt-1 { margin-top: 8px; }
   .mt-2 { margin-top: 14px; }
+
+/* Mode TV V3 — tableau de score lisible à distance, indépendant du thème joueur. */
+body.tv-mode { min-height:100vh; padding:0; background:#070b12; color:#f5f7fb; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+body.tv-mode #tvShell { min-height:100vh; background:radial-gradient(ellipse at 50% -20%,#19304a 0%,#0b1420 48%,#070b12 100%); }
+body.tv-mode .tv-header { min-height:78px; padding:14px clamp(18px,3vw,48px); background:rgba(7,11,18,.92); border-bottom:1px solid rgba(255,255,255,.12); }
+body.tv-mode .tv-header .brand-title { color:#f8fafc; font-weight:900; letter-spacing:.04em; }
+body.tv-mode .tv-header .brand-sub, body.tv-mode #tvClockLabel { color:#9bb0c7; }
+body.tv-mode .tv-main { max-width:none; padding:clamp(14px,2.5vw,36px) clamp(16px,3vw,48px) 30px; }
+.tv-scoreboard-top { display:flex; justify-content:space-between; align-items:center; margin:0 0 16px; }
+.tv-leg-set { color:#a8bed7; font-size:clamp(14px,1.5vw,22px); font-weight:850; letter-spacing:.16em; text-transform:uppercase; }
+.tv-fullscreen { border:1px solid rgba(186,210,234,.3); border-radius:9px; background:#142235; color:#f5f7fb; padding:10px 15px; font-size:16px; font-weight:750; cursor:pointer; }
+.tv-fullscreen:hover { background:#203853; border-color:#65c9ff; }
+.tv-live-board { display:grid; grid-template-columns:minmax(0,1.75fr) minmax(290px,.85fr); gap:clamp(14px,2vw,28px); align-items:start; }
+body.tv-mode .tv-grid { grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr)); gap:16px; }
+body.tv-mode .player-card { position:relative; padding:clamp(18px,2.2vw,32px); min-height:220px; border:1px solid rgba(180,207,235,.18); border-radius:17px; background:linear-gradient(145deg,rgba(26,43,63,.96),rgba(14,23,35,.98)); box-shadow:0 18px 45px rgba(0,0,0,.28); }
+body.tv-mode .player-card.active { border-color:#54d4ff; box-shadow:0 0 0 2px rgba(84,212,255,.25),0 0 38px rgba(38,185,255,.13); }
+body.tv-mode .player-name { color:#f7fbff; font-size:clamp(22px,2.2vw,34px)!important; font-weight:850; }
+body.tv-mode .player-name .elo-badge { display:none; }
+body.tv-mode .tv-score { margin:12px 0 0; color:#fff; font-size:clamp(76px,10vw,150px); font-variant-numeric:tabular-nums; font-weight:950; line-height:.95; letter-spacing:-.06em; }
+body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!important; }
+.tv-live-rail { display:flex; flex-direction:column; gap:13px; }
+.tv-panel { padding:17px 19px; border:1px solid rgba(180,207,235,.16); border-radius:14px; background:rgba(17,29,44,.92); box-shadow:0 12px 30px rgba(0,0,0,.22); }
+.tv-panel-label { color:#8faac5; font-size:12px; font-weight:850; letter-spacing:.18em; }
+.tv-visit-player { margin-top:8px; color:#f6fbff; font-size:clamp(20px,2vw,29px); font-weight:850; }
+.tv-visit-darts { display:flex; gap:8px; margin-top:10px; }
+.tv-visit-darts span { flex:1; text-align:center; padding:9px 4px; border-radius:8px; border:1px solid rgba(165,190,216,.17); background:#0a1420; color:#e5edf6; font-size:clamp(15px,1.4vw,20px); font-weight:800; }
+.tv-visit-darts span.pending { color:#60758b; }
+.tv-visit-points { margin-top:10px; color:#5dd7ff; font-size:clamp(28px,3vw,42px); font-weight:950; font-variant-numeric:tabular-nums; }
+.tv-visit-points small { color:#91a7bd; font-size:14px; font-weight:700; }
+.tv-checkout-big { margin-top:9px; min-height:48px; color:#ffd166; font-size:clamp(25px,3vw,43px); font-weight:950; letter-spacing:.035em; }
+.tv-checkout-meta { color:#a5bad1; font-size:14px; }
+.tv-live-stats { display:grid; grid-template-columns:1fr; gap:8px; margin-top:11px; }
+.tv-stat-row { display:grid; grid-template-columns:minmax(80px,1fr) repeat(3,minmax(48px,auto)); align-items:center; gap:7px; padding:8px 9px; border-radius:8px; background:rgba(5,13,22,.55); color:#dce8f5; font-size:13px; }
+.tv-stat-row.active { outline:1px solid rgba(84,212,255,.58); }
+.tv-stat-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14px; font-weight:800; }
+.tv-stat-value { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.tv-stat-value b { display:block; color:#f5f8fc; font-size:16px; }
+.tv-stat-head { color:#7892ab; font-size:10px; letter-spacing:.08em; }
+.tv-last-turn { color:#a8bed3; font-size:14px; padding:3px 4px; }
+.tv-ambient { min-height:65vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; overflow:hidden; position:relative; border:1px solid rgba(133,196,240,.22); border-radius:22px; background:radial-gradient(ellipse at center,rgba(33,77,112,.5),rgba(9,17,27,.93) 67%); }
+.tv-ambient::before,.tv-ambient::after { content:""; position:absolute; width:42vw; height:42vw; border:1px solid rgba(99,199,255,.12); border-radius:50%; animation:tv-orbit 22s linear infinite; }
+.tv-ambient::after { width:60vw;height:60vw;animation-duration:34s; }
+.tv-ambient-kicker { z-index:1; color:#5dd7ff; font-size:clamp(14px,1.6vw,22px); font-weight:850; letter-spacing:.24em; }
+.tv-ambient-title { z-index:1; margin:15px 16px; color:#fff; font-size:clamp(46px,9vw,120px); font-weight:950; line-height:.98; letter-spacing:-.045em; text-shadow:0 8px 40px rgba(48,189,255,.22); animation:tv-enter .7s cubic-bezier(.2,.8,.2,1) both; }
+.tv-ambient-players { z-index:1; margin-top:15px; color:#dae9f8; font-size:clamp(20px,3vw,38px); font-weight:750; }
+.tv-ambient-format { z-index:1; margin-top:16px; color:#8faac5; font-size:clamp(14px,1.5vw,20px); letter-spacing:.11em; text-transform:uppercase; }
+.tv-ambient-winner { color:#ffd166; }
+@keyframes tv-orbit { to { transform:rotate(360deg); } }
+@keyframes tv-enter { from { opacity:0; transform:translateY(22px) scale(.97); } to { opacity:1; transform:translateY(0) scale(1); } }
+@media(max-width:900px) { .tv-live-board { grid-template-columns:1fr; } .tv-live-rail { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); } .tv-stats-panel { grid-column:1/-1; } .tv-last-turn { grid-column:1/-1; } }
+@media(max-width:560px) { .tv-live-rail { display:flex; } body.tv-mode .player-card { min-height:165px; } }
 </style>
 </head>
 <body class="has-bottom-nav">
@@ -1064,8 +1115,17 @@
     </div>
   </header>
   <main class="tv-main">
-    <div id="tvPlayersGrid" class="tv-grid layout-grid"></div>
-    <div id="tvLastTurnBox" class="card mt-2" style="font-size:16px;"></div>
+    <div class="tv-scoreboard-top"><div id="tvLegSet" class="tv-leg-set">EN ATTENTE</div><button type="button" id="tvFullscreenButton" class="tv-fullscreen" aria-label="Passer en plein écran" title="Passer en plein écran">⛶ <span>Plein écran</span></button></div>
+    <section id="tvAmbient" class="tv-ambient" style="display:none;" aria-live="polite"></section>
+    <section id="tvLiveBoard" class="tv-live-board">
+      <div id="tvPlayersGrid" class="tv-grid layout-grid"></div>
+      <aside class="tv-live-rail">
+        <section class="tv-panel tv-visit-panel"><div class="tv-panel-label">VISITE EN COURS</div><div id="tvVisitPlayer" class="tv-visit-player">—</div><div id="tvVisitDarts" class="tv-visit-darts"><span>—</span><span>—</span><span>—</span></div><div id="tvVisitPoints" class="tv-visit-points">0 <small>points</small></div></section>
+        <section class="tv-panel tv-checkout-panel"><div class="tv-panel-label">CHECKOUT</div><div id="tvCheckoutBig" class="tv-checkout-big">—</div><div id="tvCheckoutMeta" class="tv-checkout-meta">En attente d’une partie</div></section>
+        <section class="tv-panel tv-stats-panel"><div class="tv-panel-label">STATISTIQUES EN DIRECT</div><div id="tvLiveStats" class="tv-live-stats"></div></section>
+        <div id="tvLastTurnBox" class="tv-last-turn"></div>
+      </aside>
+    </section>
   </main>
 </div>
 
@@ -1084,6 +1144,12 @@
     button.setAttribute('aria-label', label);
     button.setAttribute('title', label);
     icon.textContent = active ? '⤢' : '⛶';
+    var tvButton = document.getElementById('tvFullscreenButton');
+    if (tvButton) {
+      tvButton.setAttribute('aria-label', label);
+      tvButton.setAttribute('title', label);
+      tvButton.innerHTML = (active ? '⤢' : '⛶') + ' <span>' + (active ? 'Quitter le plein écran' : 'Plein écran') + '</span>';
+    }
   }
 
   function toggleFullscreen() {
@@ -1108,6 +1174,8 @@
 
   var fullscreenButton = document.getElementById('fullscreenToggle');
   if (fullscreenButton) { fullscreenButton.addEventListener('click', toggleFullscreen); }
+  var tvFullscreenButton = document.getElementById('tvFullscreenButton');
+  if (tvFullscreenButton) { tvFullscreenButton.addEventListener('click', toggleFullscreen); }
   document.addEventListener('fullscreenchange', syncFullscreenButton);
   document.addEventListener('webkitfullscreenchange', syncFullscreenButton);
   syncFullscreenButton();
@@ -1284,6 +1352,9 @@
   var camStream = null;
   var bc = null;
   var isTvView = false;
+  var tvAmbientKey = '';
+  var tvAmbientUntil = 0;
+  var tvCelebrationKey = '';
   var roomName = 'pommiers';
 
   try {
@@ -3147,9 +3218,15 @@
   }
 
   function renderTvView() {
-    var tvAmb = store.tv.followPhoneTheme ? store.ambiance : (store.tv.tvTheme || 'tv_pro');
-    var overrides = store.tv.followPhoneTheme ? store.customColors : null;
-    applyAmbiance(document.documentElement, tvAmb, overrides);
+    // V3 TV look is deliberately fixed and never follows the player's personal theme.
+    applyAmbiance(document.documentElement, 'tv_pro', null);
+    document.documentElement.style.setProperty('--bg', '#070b12');
+    document.documentElement.style.setProperty('--surface', '#111d2c');
+    document.documentElement.style.setProperty('--surface-2', '#142235');
+    document.documentElement.style.setProperty('--text', '#f5f7fb');
+    document.documentElement.style.setProperty('--muted', '#9bb0c7');
+    document.documentElement.style.setProperty('--accent', '#5dd7ff');
+    document.documentElement.style.setProperty('--border', 'rgba(180,207,235,.18)');
 
     renderBrandIntoDom(
       document.getElementById('tvBrandLogo'),
@@ -3160,28 +3237,68 @@
 
     var m = store.activeMatch;
     var rulesEl = document.getElementById('tvRulesBanner');
-    if (store.tv.showRules === false) {
-      rulesEl.textContent = '';
-    } else if (m) {
-      var tvModeLabel = (m.modeType === 'X01') ? ('X01 ' + m.startPoints + ' • ' + (m.checkout === 'Double' ? 'Double Out' : 'Straight Out')) : (OTHER_MODE_LABELS[m.modeType] || m.modeType);
-      rulesEl.textContent = tvModeLabel + (m.maxRounds ? (' • Manche ' + Math.min(m.roundNumber, m.maxRounds) + '/' + m.maxRounds) : '');
-    } else {
-      rulesEl.textContent = 'En attente de partie';
-    }
+    var rulesLabel = m ? ((m.modeType === 'X01') ? ('X01 ' + m.startPoints + ' • ' + (m.doubleIn ? 'Double In · ' : '') + (m.checkout === 'Double' ? 'Double Out' : 'Straight Out')) : (OTHER_MODE_LABELS[m.modeType] || m.modeType)) : 'En attente de partie';
+    if (m && m.status === 'playing' && m.modeType === 'X01') {
+      rulesLabel += ' • Set ' + (m.setNumber || 1) + '/' + (m.sets || 1) + ' • Manche ' + (m.legNumber || 1) + '/' + (m.legs || 1);
+    } else if (m && m.maxRounds) { rulesLabel += ' • Manche ' + Math.min(m.roundNumber, m.maxRounds) + '/' + m.maxRounds; }
+    rulesEl.textContent = store.tv.showRules === false ? '' : rulesLabel;
 
     var clockEl = document.getElementById('tvClockLabel');
-    if (store.tv.showClock === false) {
-      clockEl.textContent = '';
-    } else {
-      var now = new Date();
-      clockEl.textContent = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-    }
+    clockEl.textContent = store.tv.showClock === false ? '' : new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 
     var grid = document.getElementById('tvPlayersGrid');
-    grid.className = 'tv-grid layout-' + (store.tv.layout || 'grid');
+    grid.className = 'tv-grid layout-grid';
+    var visit = document.getElementById('tvVisitDarts');
+    var visitName = document.getElementById('tvVisitPlayer');
+    var visitPoints = document.getElementById('tvVisitPoints');
+    var checkout = document.getElementById('tvCheckoutBig');
+    var checkoutMeta = document.getElementById('tvCheckoutMeta');
+    var statsEl = document.getElementById('tvLiveStats');
+    var lastEl = document.getElementById('tvLastTurnBox');
+    var legSetEl = document.getElementById('tvLegSet');
+    var ambient = document.getElementById('tvAmbient');
+    var liveBoard = document.getElementById('tvLiveBoard');
+    var nowMs = Date.now();
+    var title = 'PRÊTS À JOUER';
+    var kicker = 'S.L.I.P. · FLÉCHETTES';
+    var ambientPlayers = '';
+    var format = 'La prochaine rencontre va bientôt commencer';
+    var showAmbient = !m;
+
     if (!m || !m.players || m.players.length === 0) {
-      grid.innerHTML = '<div class="card"><div class="muted">Aucune partie en cours sur la salle "' + escapeHtml(roomName) + '".</div></div>';
+      grid.innerHTML = '<div class="card"><div class="muted">Aucune partie en cours sur la salle « ' + escapeHtml(roomName) + ' ».</div></div>';
+      legSetEl.textContent = 'EN ATTENTE';
+      visitName.textContent = '—'; visit.innerHTML = '<span class="pending">—</span><span class="pending">—</span><span class="pending">—</span>'; visitPoints.innerHTML = '0 <small>points</small>';
+      checkout.textContent = '—'; checkoutMeta.textContent = 'En attente d’une partie';
+      statsEl.innerHTML = '<div class="tv-stat-row"><span class="tv-stat-name">Aucune statistique live</span></div>';
+      lastEl.style.display = 'none';
     } else {
+      var isX01 = m.modeType === 'X01';
+      var current = m.players[m.turnIndex];
+      var vDarts = Array.isArray(m.turnDarts) ? m.turnDarts : [];
+      var visitSum = vDarts.reduce(function(sum,d){ return sum + (Number(d.points)||0); },0);
+      var matchTitle = isX01 ? ('X01 · ' + m.startPoints) : (OTHER_MODE_LABELS[m.modeType] || m.modeType);
+      var playersLine = m.players.map(function(pl){ return pl.name; }).join('  ·  ');
+      var formatLine = (m.sets > 1 || m.legs > 1) ? ('AU MEILLEUR DES ' + (m.sets > 1 ? m.sets + ' SETS' : m.legs + ' MANCHES')) : matchTitle;
+      if (m.status === 'done') {
+        var winner = m.players.filter(function(pl){return pl.rank === 1;})[0] || m.players[0];
+        title = winner ? winner.name + ' REMPORTE LA PARTIE' : 'PARTIE TERMINÉE';
+        kicker = 'VICTOIRE'; format = formatLine + (winner && isX01 ? ' · ' + (winner.setsWon||0) + ' SET(S) / ' + (winner.legsWon||0) + ' MANCHE(S)' : '');
+        ambientPlayers = playersLine; showAmbient = true;
+        tvCelebrationKey = m.id + ':' + (winner ? winner.id : 'done');
+      } else {
+        var transition = (m.lastTurnText === 'Partie démarrée') || /^Manche remportée par |^Set remporté par /.test(m.lastTurnText || '');
+        var key = m.id + ':' + (m.legNumber||1) + ':' + (m.setNumber||1) + ':' + (m.lastTurnText||'');
+        if (transition && key !== tvAmbientKey) {
+          tvAmbientKey = key; tvAmbientUntil = nowMs + 4200;
+        }
+        if (transition && nowMs < tvAmbientUntil) {
+          title = (m.lastTurnText === 'Partie démarrée') ? 'QUE LA PARTIE COMMENCE' : m.lastTurnText.toUpperCase();
+          kicker = m.lastTurnText === 'Partie démarrée' ? 'NOUVEAU MATCH' : 'PROCHAINE MANCHE';
+          ambientPlayers = playersLine; format = formatLine; showAmbient = true;
+        }
+      }
+      legSetEl.textContent = isX01 ? ('SET ' + (m.setNumber||1) + ' / ' + (m.sets||1) + '   ·   MANCHE ' + (m.legNumber||1) + ' / ' + (m.legs||1)) : (m.maxRounds ? 'MANCHE ' + Math.min(m.roundNumber,m.maxRounds) + ' / ' + m.maxRounds : matchTitle);
       grid.innerHTML = m.players.map(function (pl, idx) {
         var isAct = idx === m.turnIndex && m.status === 'playing';
         var val = m.modeType === 'KILLER' ? ((pl.killerMeter > 0 ? '+' : '') + pl.killerMeter) : (m.modeType === 'AROUND_CLOCK' ? 'Cible ' + Math.min(20, pl.clockTarget) : pl.score);
@@ -3189,23 +3306,30 @@
         if (m.modeType === 'CRICKET') {
           var cricketMarks = CRICKET_NUMS.map(function (num) { return (pl.marks && pl.marks[num] >= 3) ? (num === 25 ? 'Bull' : num) : ''; }).filter(Boolean);
           meta = 'Fermés : ' + (cricketMarks.length ? cricketMarks.join(' · ') : 'aucun');
-        } else if (m.modeType === 'X01' && (m.setsToWin > 1 || m.legsToWin > 1)) {
-          meta = (m.setsToWin > 1 ? 'Sets ' + pl.setsWon + ' · ' : '') + 'Manches ' + pl.legsWon;
+        } else if (isX01) {
+          meta = 'Sets ' + (pl.setsWon||0) + '  ·  Manches ' + (pl.legsWon||0) + (pl.rank === 1 ? '  ·  VAINQUEUR' : '');
         }
-        return '<div class="player-card ' + (isAct ? 'active' : '') + ' ' + (pl.elim ? 'elim' : '') + '">' +
-          '<div class="player-name" style="font-size:20px;"><span>' + escapeHtml(pl.name) + ' <span class="elo-badge">ELO ' + getPlayerElo(pl) + '</span></span>' + (pl.rank === 1 ? '<span class="badge">1er</span>' : '') + '</div>' +
-          '<div class="tv-score">' + val + '</div>' +
-          '<div class="player-meta" style="font-size:15px;">' + meta + '</div>' +
-          '</div>';
+        return '<div class="player-card ' + (isAct ? 'active' : '') + ' ' + (pl.elim ? 'elim' : '') + '"><div class="player-name"><span>' + escapeHtml(pl.name) + '</span>' + (pl.rank === 1 ? '<span class="badge">VAINQUEUR</span>' : '') + '</div><div class="tv-score">' + escapeHtml(val) + '</div><div class="player-meta">' + escapeHtml(meta) + '</div></div>';
       }).join('');
+      visitName.textContent = current ? current.name : '—';
+      visit.innerHTML = [0,1,2].map(function(i){var d=vDarts[i];return d?'<span>'+escapeHtml(d.label)+'<br>'+Number(d.points||0)+'</span>':'<span class="pending">—</span>';}).join('');
+      visitPoints.innerHTML = visitSum + ' <small>points · ' + vDarts.length + '/3 fléchettes</small>';
+      if (isX01 && current && current.score > 0 && current.score <= 170) {
+        var route = getFinishSuggestion(current.score, m.checkout, Math.max(1,3-(m.dartsInTurn||0)));
+        checkout.textContent = route && route.length ? route.join('  →  ') : '—';
+        checkoutMeta.textContent = route && route.length ? ('Sortie de ' + current.score + ' · ' + current.name) : ('Reste ' + current.score + ' · pas de sortie en ' + Math.max(1,3-(m.dartsInTurn||0)) + ' fléchette(s)');
+      } else { checkout.textContent = '—'; checkoutMeta.textContent = isX01 ? 'Checkout disponible sous 171' : 'Suggestion disponible en X01'; }
+      statsEl.innerHTML = '<div class="tv-stat-row tv-stat-heading"><span></span><span class="tv-stat-value tv-stat-head">MOY / 3</span><span class="tv-stat-value tv-stat-head">MEILLEURE</span><span class="tv-stat-value tv-stat-head">180</span></div>' + m.players.map(function(pl,idx){
+        var darts=Number(pl.dartsThrownTotal)||0, points=Number(pl.pointsScoredTotal)||0, avg=darts?points/darts*3:0;
+        return '<div class="tv-stat-row '+(idx===m.turnIndex&&m.status==='playing'?'active':'')+'"><span class="tv-stat-name">'+escapeHtml(pl.name)+'</span><span class="tv-stat-value"><b>'+avg.toFixed(1)+'</b></span><span class="tv-stat-value"><b>'+(Number(pl.bestTurn)||0)+'</b></span><span class="tv-stat-value"><b>'+(Number(pl.finish180)||0)+'</b></span></div>';
+      }).join('');
+      if (store.tv.showLastTurn === false || !m.lastTurnText) { lastEl.style.display='none'; }
+      else { lastEl.style.display=''; lastEl.textContent='Dernière fléchette : ' + m.lastTurnText; }
     }
-
-    var lastEl = document.getElementById('tvLastTurnBox');
-    if (store.tv.showLastTurn === false || !m || !m.lastTurnText) {
-      lastEl.style.display = 'none';
-    } else {
-      lastEl.style.display = '';
-      lastEl.textContent = 'Dernier coup : ' + m.lastTurnText;
+    ambient.style.display = showAmbient ? 'flex' : 'none';
+    liveBoard.style.display = showAmbient ? 'none' : 'grid';
+    if (showAmbient) {
+      ambient.innerHTML = '<div class="tv-ambient-kicker">'+escapeHtml(kicker)+'</div><div class="tv-ambient-title '+(m&&m.status==='done'?'tv-ambient-winner':'')+'">'+escapeHtml(title)+'</div><div class="tv-ambient-players">'+escapeHtml(ambientPlayers)+'</div><div class="tv-ambient-format">'+escapeHtml(format)+'</div>';
     }
   }
 
@@ -3223,7 +3347,7 @@
       if (appEl) { appEl.style.display = 'none'; }
       if (tvEl) { tvEl.style.display = 'block'; }
       renderTvView();
-      setInterval(renderTvView, 15000);
+      setInterval(renderTvView, 400);
     } else {
       document.body.className = 'has-bottom-nav';
       var appEl2 = document.getElementById('appShell');
@@ -3246,6 +3370,5 @@
   }
 })();
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"8607d2a720d14b038279025b2b5a82e5","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
