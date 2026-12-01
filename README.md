@@ -8,7 +8,12 @@ SLIP Darts est une application web pour jouer aux fléchettes. Elle peut être i
 2. Dans le dépôt, ouvrez **Settings > Pages** et choisissez **Deploy from a branch**, puis **main** et **/ (root)**. Enregistrez.
 3. Après publication, l’application sera accessible à l’adresse : `https://c23-oss-art.github.io/Darts/`.
 
-Les chemins des ressources sont relatifs pour permettre le déploiement dans le sous-chemin du dépôt. Le cache du service worker est passé en version v9 pour appliquer cette mise à jour. Si une ancienne version reste affichée, fermez puis rouvrez l’application ou vérifiez le site dans une fenêtre privée.
+Les chemins des ressources sont relatifs pour permettre le déploiement dans le sous-chemin du dépôt. Le cache du service worker est passé en version v10 pour appliquer cette mise à jour. Si une ancienne version reste affichée, fermez puis rouvrez l’application ou vérifiez le site dans une fenêtre privée.
+
+
+## Thèmes et installation
+
+Dans **Réglages**, quatre ambiances sont proposées : **Scène** (projecteurs magenta et tableau de score géant), **Arena** (noir et rouge), **Pub** (bois, vert bouteille et tons crème) et **Perso** (couleurs, taille des scores et arrondi des cartes personnalisables). Le choix et les réglages perso sont conservés sur l’appareil. Installez l’application depuis le menu de partage/du navigateur (« Ajouter à l’écran d’accueil ») après son premier chargement en ligne ; le service worker met ensuite les fichiers en cache pour un usage hors ligne.
 
 ## Mode Compétition
 
