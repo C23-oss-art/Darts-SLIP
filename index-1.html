@@ -1,0 +1,3251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0b101b">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>SLIP-Darts</title>
+<style>
+  :root {
+    --bg: #0b101b;
+    --surface: #131c2e;
+    --surface-2: #1a2740;
+    --text: #f3f7ff;
+    --muted: #8fa4c7;
+    --accent: #2563eb;
+    --accent-2: #eab308;
+    --border: rgba(148, 163, 184, 0.22);
+    --radius: 12px;
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --card-padding: 14px;
+    --active-glow: 0 0 0 2px #eab308;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body.has-bottom-nav {
+    padding-bottom: 76px;
+  }
+  body.game-playing { height:100vh; height:100dvh; overflow:hidden; padding-bottom:0; display:flex; flex-direction:column; }
+  body.game-playing #appShell { min-height:0; flex:1; display:flex; flex-direction:column; }
+  body.game-playing .topbar { flex:0 0 auto; padding:7px 12px; }
+  body.game-playing .container { width:100%; max-width:960px; flex:1; min-height:0; display:flex; flex-direction:column; padding:6px 10px 8px; overflow:hidden; }
+  body.game-playing #tab-game { flex:1; min-height:0; display:flex; flex-direction:column; gap:5px; }
+  body.game-playing #tab-game > .card { margin:0; padding:8px 10px; }
+  body.game-playing .bottom-nav { display:none; }
+
+  [data-ambiance="pub"] .card,
+  [data-ambiance="pub"] .player-card {
+    border-style: double;
+    border-width: 3px;
+  }
+  [data-ambiance="pub"] .brand-title {
+    letter-spacing: 0.06em;
+    font-style: italic;
+  }
+  [data-ambiance="tv_pro"] .topbar {
+    border-bottom: 2px solid var(--accent);
+  }
+  [data-ambiance="neon"] .btn-primary,
+  [data-ambiance="neon"] .mode-pill.active {
+    box-shadow: 0 0 12px rgba(6, 182, 212, 0.35);
+  }
+  [data-ambiance="carbone"] .card,
+  [data-ambiance="carbone"] .player-card {
+    box-shadow: none;
+  }
+  [data-ambiance="arene"] .card,
+  [data-ambiance="arene"] .player-card {
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .brand-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand-logo {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius);
+    object-fit: cover;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--accent-2);
+    flex-shrink: 0;
+  }
+  .brand-titles {
+    min-width: 0;
+  }
+  .brand-title {
+    font-size: 17px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand-sub {
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) * 0.75);
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    flex: 0 0 auto;
+  }
+  .icon-btn:hover { border-color: var(--accent); }
+  .icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .icon-btn:active { transform: scale(0.96); }
+  .icon-btn-icon { display: block; }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 14px 16px 24px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: var(--card-padding);
+    margin-bottom: 12px;
+  }
+  .section-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  input[type="text"], input[type="color"], select {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) * 0.75);
+    padding: 9px 11px;
+    font-size: 14px;
+    font-family: inherit;
+    width: 100%;
+  }
+  input[type="color"] {
+    padding: 3px 6px;
+    height: 38px;
+    cursor: pointer;
+  }
+  .btn {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) * 0.75);
+    padding: 9px 13px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-family: inherit;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary {
+    background: var(--accent);
+    border-color: transparent;
+    color: #ffffff;
+  }
+  .btn-start {
+    width: 100%;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    background: #dc2626;
+    color: #ffffff;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    margin: 12px 0 14px;
+  }
+  .btn-start:active { transform: scale(0.99); }
+  .btn-sm { padding: 6px 10px; font-size: 12px; }
+  .btn-danger {
+    background: rgba(220, 38, 38, 0.16);
+    border-color: rgba(220, 38, 38, 0.45);
+    color: #fca5a5;
+  }
+
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .mode-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) * 0.8);
+    padding: 10px 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    text-align: center;
+  }
+  .mode-pill.active {
+    background: #16a34a;
+    border-color: #16a34a;
+    color: #ffffff;
+  }
+  .config-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .config-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px;
+    text-align: center;
+  }
+  .config-box-title {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .config-val-btn {
+    width: 100%;
+    padding: 9px 8px;
+    border-radius: calc(var(--radius) * 0.7);
+    border: none;
+    font-size: 14px;
+    font-weight: 800;
+    color: #ffffff;
+    background: #16a34a;
+    cursor: pointer;
+  }
+  .config-val-btn.alt {
+    background: #dc2626;
+  }
+
+  .players-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .checkbox-row input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+  }
+  .selected-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .selected-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) * 0.75);
+    padding: 9px 12px;
+    font-weight: 700;
+  }
+
+  .players-board {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .players-board.layout-grid {
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  }
+  .players-board.layout-spotlight {
+    grid-template-columns: 1fr;
+  }
+  .players-board.layout-minimal {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  }
+  .player-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: var(--card-padding);
+    transition: transform 0.12s ease;
+  }
+  body.game-playing .players-board { flex:0 1 auto; min-height:0; max-height:24dvh; overflow-y:auto; gap:5px; margin:0; }
+  body.game-playing .player-card { padding:6px 8px; border-radius:9px; }
+  body.game-playing .player-name { font-size:12px; }
+  body.game-playing .player-score { font-size:clamp(19px, 3vh, 28px); margin:2px 0 0; }
+  body.game-playing .player-meta { font-size:10px; min-height:0; }
+  body.game-playing #cricketBoard { flex:0 1 auto; max-height:18dvh; overflow:auto !important; margin:0; padding:5px 8px; }
+  body.game-playing #cricketBoard table { font-size:11px; }
+  body.game-playing #cricketBoard th, body.game-playing #cricketBoard td { padding:2px 4px; }
+  body.game-playing #finishSuggestion { margin:0; padding:5px 8px !important; font-size:12px; }
+  .checkout-routes { display:flex; flex-wrap:wrap; gap:6px; margin-top:7px; }
+  .checkout-dart { border:1px solid var(--border); border-radius:var(--radius); padding:6px 10px; background:var(--surface-2); color:var(--text); font:inherit; font-weight:800; cursor:pointer; }
+  .checkout-dart:hover,.checkout-dart:focus-visible { border-color:var(--accent); box-shadow:var(--active-glow); }
+  .stats-extra { font-size:11px; color:var(--muted); }
+  .player-card.active {
+    box-shadow: var(--active-glow);
+    border-color: var(--accent-2);
+  }
+  .player-card.elim {
+    opacity: 0.45;
+  }
+  .home-mode-chooser { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:4px 0 18px; }
+  .home-mode-card { min-height:118px; padding:16px; border:1px solid var(--border); border-radius:var(--radius); background:linear-gradient(145deg,var(--surface-2),var(--surface)); color:var(--text); text-align:left; display:flex; flex-direction:column; justify-content:center; gap:5px; cursor:pointer; transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease; }
+  .home-mode-card:hover { transform:translateY(-2px); }
+  .home-mode-card.active { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent),0 8px 24px rgba(0,0,0,.16); }
+  .home-mode-card strong { font-size:18px; }
+  .home-mode-card span:last-child { color:var(--muted); font-size:12px; }
+  .home-mode-kicker { color:var(--accent); font-size:10px; font-weight:900; letter-spacing:.12em; }
+  .stats-sort-button { border:0; padding:0; background:none; color:inherit; font:inherit; font-weight:800; cursor:pointer; }
+  .elo-badge { display:inline-flex; align-items:center; padding:2px 6px; border-radius:999px; background:var(--surface-2); color:var(--accent); font-size:10px; font-weight:900; white-space:nowrap; }
+  @media (max-width:600px) { .home-mode-chooser { grid-template-columns:1fr; gap:8px; } .home-mode-card { min-height:84px; } }
+  @media (max-width:600px) and (max-height:760px) {
+    body.game-playing .topbar { padding:4px 9px; }
+    body.game-playing .brand-logo { width:30px; height:30px; }
+    body.game-playing .brand-title { font-size:15px; }
+    body.game-playing .container { padding:4px 7px; }
+    body.game-playing #tab-game { gap:4px; }
+    body.game-playing #tab-game > .card { padding:6px 8px; }
+    body.game-playing .players-board { max-height:18dvh; }
+    body.game-playing .numpad { grid-template-rows:repeat(5,minmax(28px,1fr)); }
+    body.game-playing .num-btn { min-height:28px; font-size:12px; }
+    body.game-playing .mult-btn { padding:5px 2px; font-size:11px; }
+    body.game-playing .turn-darts { gap:3px; }
+    body.game-playing .dart-detail { padding:2px 5px; font-size:10px; }
+  }
+  @media (max-height:620px) {
+    body.game-playing .topbar { padding-top:3px; padding-bottom:3px; }
+    body.game-playing .players-board { max-height:15dvh; }
+    body.game-playing .player-card { padding:4px 6px; }
+    body.game-playing .player-score { font-size:18px; }
+    body.game-playing #cricketBoard { max-height:13dvh; }
+  }
+  /* Partie : densité de tableau de score, jamais de défilement de page. */
+  body.game-playing #tab-game { overflow:hidden; }
+  body.game-playing #tab-game > .card:first-child { flex:0 0 auto; }
+  body.game-playing #tab-game > .card:first-child > div { align-items:center; }
+  body.game-playing #gameModeTitle { font-size:14px !important; line-height:1.15; }
+  body.game-playing #gameTurnInfo { font-size:11px; line-height:1.2; }
+  body.game-playing .turn-darts { margin-top:3px; gap:4px; }
+  body.game-playing .dart-detail { padding:2px 6px; font-variant-numeric:tabular-nums; }
+  body.game-playing .players-board { grid-template-columns:repeat(auto-fit,minmax(112px,1fr)); }
+  body.game-playing .player-card { min-width:0; }
+  body.game-playing .player-name > span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  body.game-playing .player-score { line-height:1; }
+  body.game-playing #tab-game > .card:last-child { flex:1 1 0; }
+  body.game-playing .numpad { min-height:0; grid-template-rows:repeat(5,minmax(30px,1fr)); }
+  body.game-playing .num-btn { min-height:0; }
+  body.game-playing #cameraPanel { max-height:20dvh; overflow:auto; }
+  body.game-playing #cameraPanel .camera-box { max-height:13dvh; aspect-ratio:auto; }
+  body.game-playing #cameraPanel video { height:13dvh; }
+  @media (max-width:600px) {
+    body.game-playing .players-board.layout-spotlight { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    body.game-playing .player-card { padding:5px 7px; }
+    body.game-playing .player-name { font-size:11px; }
+    body.game-playing .player-score { font-size:clamp(20px,3.2dvh,27px); }
+    body.game-playing .player-meta { font-size:9px; }
+    body.game-playing .badge, body.game-playing .elo-badge { font-size:8px; padding:1px 4px; }
+  }
+  @media (max-height:700px) {
+    body.game-playing .players-board { max-height:19dvh; }
+    body.game-playing #tab-game > .card { padding:5px 7px; }
+    body.game-playing .numpad { grid-template-rows:repeat(5,minmax(26px,1fr)); }
+    body.game-playing .num-btn { font-size:12px; }
+    body.game-playing .action-row .btn { padding:5px 3px; }
+  }
+
+  .competition-format { margin:10px 0 14px; padding:12px; border:1px solid var(--border); border-radius:var(--radius); background:linear-gradient(120deg,var(--surface-2),var(--surface)); }
+  .format-tabs { display:flex; gap:8px; flex-wrap:wrap; }
+  .format-tabs .active { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .championship-panel { margin:10px 0 16px; }
+  .champ-intro { padding:18px 18px 14px; border-left:3px solid var(--accent); background:linear-gradient(105deg,var(--surface-2),transparent); }
+  .champ-intro h2 { margin:4px 0 5px; font-size:23px; letter-spacing:-.03em; }
+  .champ-intro p { margin:0; color:var(--muted); font-size:13px; line-height:1.45; }
+  .champ-eyebrow { color:var(--accent-2); font-weight:900; letter-spacing:.16em; font-size:10px; }
+  .champ-card { margin-top:12px; }
+  .champ-config-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .champ-config-row select { width:100%; }
+  .champ-switch { margin:8px 0; }
+  .champ-head { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; flex-wrap:wrap; }
+  .champ-title { font-size:19px; font-weight:900; }
+  .champ-metric { border:1px solid var(--border); background:var(--surface-2); border-radius:9px; padding:8px 10px; font-size:12px; color:var(--muted); }
+  .champ-metric strong { color:var(--text); font-size:16px; display:block; }
+  .champ-round { margin-top:12px; padding:12px; border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); }
+  .champ-round h3 { margin:0 0 8px; font-size:14px; }
+  .champ-match { padding:9px 0; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .champ-match:first-of-type { border-top:0; }
+  .champ-result { font-variant-numeric:tabular-nums; font-weight:900; white-space:nowrap; }
+  .champ-table-wrap { overflow-x:auto; margin-top:10px; }
+  .champ-table { min-width:500px; }
+  .champ-table th, .champ-table td { text-align:right; }
+  .champ-table th:first-child, .champ-table td:first-child { text-align:left; }
+  .champ-table tbody tr:first-child td:first-child { color:var(--accent-2); font-weight:900; }
+  .champ-bye { color:var(--muted); font-style:italic; }
+  .champ-podium { margin:12px 0; padding:14px; border-radius:var(--radius); background:linear-gradient(125deg,rgba(234,179,8,.17),var(--surface)); border:1px solid rgba(234,179,8,.35); }
+  @media(max-width:600px) { .champ-config-row { grid-template-columns:1fr 1fr; } .champ-match { align-items:flex-start; } }
+
+  .player-name {
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .player-score {
+    font-size: 28px;
+    font-weight: 900;
+    margin: 6px 0 2px;
+    line-height: 1.1;
+  }
+  .player-meta {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .badge {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--accent-2);
+    font-weight: 800;
+  }
+
+  body.game-playing #tab-game > .card:last-child { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; justify-content:flex-end; }
+  body.game-playing .mult-row { gap:5px; margin-bottom:5px; }
+  body.game-playing .mult-btn { padding:6px 4px; font-size:12px; }
+  body.game-playing .numpad { gap:4px; margin-bottom:5px; grid-template-rows:repeat(5,minmax(32px,1fr)); }
+  body.game-playing .num-btn { min-height:32px; padding:4px 2px; font-size:13px; }
+  body.game-playing .action-row { gap:5px; }
+  body.game-playing .action-row .btn { padding:7px 4px; font-size:12px; }
+  .mult-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .mult-btn {
+    padding: 9px;
+    font-weight: 800;
+    border-radius: calc(var(--radius) * 0.7);
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .mult-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .numpad {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .num-btn {
+    padding: 11px 4px;
+    font-size: 14px;
+    font-weight: 800;
+    border-radius: calc(var(--radius) * 0.65);
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .num-btn:active {
+    background: var(--accent);
+    color: #fff;
+  }
+  .action-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .turn-darts { display:flex; gap:5px; margin-top:4px; flex-wrap:wrap; }
+  .dart-detail { display:inline-flex; align-items:center; gap:4px; padding:3px 7px; border:1px solid var(--border); border-radius:999px; background:var(--surface-2); color:var(--text); font-size:11px; font-weight:800; white-space:nowrap; }
+  .dart-detail.pending { color:var(--muted); border-style:dashed; }
+  .picker-warning { min-height:16px; margin-top:5px; color:var(--accent-2); font-size:11px; }
+  .camera-box {
+    position: relative;
+    background: #000;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    aspect-ratio: 4 / 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .camera-box video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform-origin: center center;
+  }
+  .crosshair {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    border: 2px solid rgba(255, 255, 255, 0.65);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 64px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    z-index: 30;
+  }
+  .nav-item {
+    background: none;
+    border: none;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 4px 2px;
+  }
+  .nav-item.active {
+    color: var(--accent);
+  }
+  .nav-icon {
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 60;
+  }
+  .modal-backdrop.open {
+    display: flex;
+  }
+  .modal-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    width: 100%;
+    max-width: 440px;
+    max-height: 88vh;
+    overflow-y: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    padding: 8px 6px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  th {
+    color: var(--muted);
+    font-size: 11px;
+    text-transform: uppercase;
+  }
+  .cricket-table td, .cricket-table th { text-align: center; }
+  .cricket-table td:first-child, .cricket-table th:first-child { text-align: left; }
+  .mark-cell { font-size: 18px; font-weight: 900; }
+  .mark-cell.closed { color: var(--accent-2); }
+  .mark-cell.open { color: var(--muted); }
+  .switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .switch-row:last-child { border-bottom: none; }
+  .switch-row input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+  }
+
+  body.tv-mode {
+    padding-bottom: 0;
+  }
+  .tv-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 28px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .tv-main {
+    padding: 24px 28px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .tv-grid {
+    display: grid;
+    gap: 18px;
+  }
+  .tv-grid.layout-grid {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+  .tv-grid.layout-spotlight {
+    grid-template-columns: 1fr;
+  }
+  .tv-grid.layout-minimal {
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  }
+  .tv-score {
+    font-size: 48px;
+    font-weight: 900;
+    margin: 8px 0;
+  }
+  .muted { color: var(--muted); font-size: 13px; }
+  .row-gap { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .mt-1 { margin-top: 8px; }
+  .mt-2 { margin-top: 14px; }
+</style>
+</head>
+<body class="has-bottom-nav">
+
+<!-- ONBOARDING PREMIER LANCEMENT -->
+<div id="onboardingModal" class="modal-backdrop">
+  <div class="modal-card">
+    <h2 style="margin:0 0 6px;">Bienvenue sur SLIP-Darts</h2>
+    <p class="muted" style="margin:0 0 14px;">Configurez votre identité une première fois. Vous pourrez la modifier à tout moment dans Réglages.</p>
+    <div class="section-label">Nom (obligatoire)</div>
+    <input type="text" id="obNameInput" placeholder="Ex. Club des Pommiers" maxlength="40">
+    <div class="section-label mt-2">Sous-titre (optionnel)</div>
+    <input type="text" id="obSubInput" placeholder="Ex. Pommiers-Moulons" maxlength="50">
+    <div class="section-label mt-2">Logo (optionnel)</div>
+    <div class="row-gap">
+      <div id="obLogoPreview" class="brand-logo" style="width:52px;height:52px;">SL</div>
+      <input type="file" id="obLogoFile" accept="image/*" style="flex:1;font-size:12px;">
+    </div>
+    <button id="obSaveBtn" class="btn btn-primary mt-2" style="width:100%;padding:12px;">Valider et démarrer</button>
+  </div>
+</div>
+
+<!-- MODALE AJOUT JOUEUR -->
+<div id="playerPickerModal" class="modal-backdrop">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="margin:0;">Ajouter un joueur</h3>
+      <button type="button" class="btn btn-sm" onclick="closePlayerPicker()">Fermer</button>
+    </div>
+    <div class="row-gap">
+      <input type="text" id="quickNewPlayerInput" placeholder="Nouveau joueur..." style="flex:1;">
+      <button type="button" class="btn btn-primary btn-sm" onclick="createAndPickPlayer()">Créer</button>
+    </div>
+    <div class="section-label mt-2">Carnet enregistré</div>
+    <div id="pickerWarning" class="picker-warning" role="status" aria-live="polite"></div>
+    <div id="pickerRosterList" class="selected-list"></div>
+  </div>
+</div>
+
+<!-- VUE APPLICATION MOBILE -->
+<div id="appShell">
+  <header class="topbar">
+    <div class="brand-left">
+      <div id="topBrandLogo" class="brand-logo">SL</div>
+      <div class="brand-titles">
+        <div id="topBrandTitle" class="brand-title">S.L.I.P.</div>
+        <div id="topBrandSub" class="brand-sub">Pommiers-Moulons</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="tvSyncBadge" class="badge">TV</span>
+      <button type="button" id="fullscreenToggle" class="icon-btn" aria-label="Passer en plein écran" title="Passer en plein écran">
+        <span id="fullscreenToggleIcon" class="icon-btn-icon" aria-hidden="true">⛶</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ONGLET 1 : DÉBUT -->
+    <section id="tab-home" class="tab-panel">
+      <div class="home-mode-chooser" aria-label="Choisir un mode de jeu">
+        <button type="button" id="playMode-training" class="home-mode-card" onclick="selectPlayMode('training')"><span class="home-mode-kicker">01 · LIBRE</span><strong>Entraînement</strong><span>High Score · sans pression</span></button>
+        <button type="button" id="playMode-friends" class="home-mode-card" onclick="selectPlayMode('friends')"><span class="home-mode-kicker">02 · CONVIVIAL</span><strong>Entre amis</strong><span>X01 501 · Straight Out</span></button>
+        <button type="button" id="playMode-competition" class="home-mode-card" onclick="selectPlayMode('competition')"><span class="home-mode-kicker">03 · TOURNOI</span><strong>Compétition</strong><span>X01 501 · Double Out</span></button>
+      </div>
+      <div class="mode-tabs">
+        <button type="button" id="groupBtn-X01" class="mode-pill active" onclick="setGameGroup('X01')">X01</button>
+        <button type="button" id="groupBtn-CRICKET" class="mode-pill" onclick="setGameGroup('CRICKET')">Cricket</button>
+        <button type="button" id="groupBtn-OTHER" class="mode-pill" onclick="setGameGroup('OTHER')">Autres jeux</button>
+      </div>
+
+      <div id="competitionFormat" class="competition-format" style="display:none;">
+        <div class="section-label">Format compétition</div>
+        <div class="format-tabs"><button type="button" id="formatBracketBtn" class="btn btn-sm" onclick="setCompetitionFormat('bracket')">Élimination directe</button><button type="button" id="formatLeagueBtn" class="btn btn-sm" onclick="setCompetitionFormat('league')">Championnat</button></div>
+      </div>
+      <div id="homeConfigGrid" class="config-grid"></div>
+      <section id="championshipPanel" class="championship-panel" style="display:none;">
+        <div class="champ-intro"><div class="champ-eyebrow">COMPÉTITION · ROUND-ROBIN</div><h2>Championnat</h2><p>Tout le monde rencontre tout le monde, une fois. Une seule partie à la fois sur ce téléphone.</p></div>
+        <div id="championshipSetup" class="card champ-card">
+          <label class="section-label" for="champNameInput">Nom du championnat</label><input id="champNameInput" type="text" maxlength="48" placeholder="Ex. Soirée du club">
+          <div class="champ-config-row"><div><label class="section-label" for="champGameSelect">Jeu X01</label><select id="champGameSelect"><option value="301">301</option><option value="501" selected>501</option><option value="701">701</option></select></div><div><label class="section-label" for="champOutSelect">Sortie</label><select id="champOutSelect"><option value="Straight">Straight Out</option><option value="Double" selected>Double Out</option></select></div></div>
+          <label class="switch-row champ-switch"><span>Entrée en double (Double In)</span><input type="checkbox" id="champDoubleIn"></label>
+          <div class="muted">Les joueurs sont repris du carnet via la sélection ci-dessous. 3 joueurs ou plus ; les nombres impairs reçoivent une exemption à chaque ronde.</div>
+          <button type="button" class="btn btn-primary mt-2" onclick="createChampionship()">Créer le championnat</button>
+        </div>
+        <div id="championshipBoard"></div>
+      </section>
+
+      <button type="button" id="homeStartButton" class="btn-start" onclick="startMatchFromHome()">DÉBUT</button>
+
+      <div class="card">
+        <div class="players-toolbar">
+          <label class="checkbox-row">
+            <input type="checkbox" id="randomOrderCheck" onchange="toggleRandomOrder(this.checked)">
+            <span>Ordre aléatoire</span>
+          </label>
+          <div class="row-gap">
+            <button type="button" class="btn btn-sm" onclick="addBotPlayer()">+ Bot</button>
+            <button type="button" class="btn btn-sm btn-primary" onclick="openPlayerPicker()">+ Ajouter</button>
+          </div>
+        </div>
+        <div class="section-label">Joueurs</div>
+        <div id="homeSelectedPlayers" class="selected-list"></div>
+      </div>
+    </section>
+
+    <!-- ONGLET 1B : PARTIE EN COURS -->
+    <section id="tab-game" class="tab-panel" style="display:none;">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div>
+            <div id="gameModeTitle" style="font-weight:800;font-size:16px;">Partie</div>
+            <div id="gameTurnInfo" class="muted">En attente</div>
+            <div id="turnDarts" class="turn-darts" aria-label="Détails du tour en cours ou terminé"></div>
+          </div>
+          <div class="row-gap">
+            <button type="button" class="btn btn-sm" onclick="toggleCameraPanel()">Caméra</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="quitMatchToHome()">Quitter</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="cameraPanel" class="card" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span class="section-label" style="margin:0;">Caméra cible (locale)</span>
+          <div class="row-gap">
+            <button type="button" class="btn btn-sm btn-primary" onclick="startLocalCamera()">Activer</button>
+            <button type="button" class="btn btn-sm" onclick="stopLocalCamera()">Couper</button>
+          </div>
+        </div>
+        <div class="camera-box">
+          <video id="targetVideo" autoplay playsinline muted></video>
+          <div class="crosshair"></div>
+        </div>
+        <div class="row-gap mt-1">
+          <span class="muted">Zoom</span>
+          <input type="range" id="camZoomRange" min="1" max="3" step="0.1" value="1" oninput="setCameraZoom(this.value)" style="flex:1;">
+          <span id="camZoomLabel" class="muted">1.0x</span>
+        </div>
+      </div>
+
+      <div id="gamePlayersBoard" class="players-board layout-grid"></div>
+      <div id="cricketBoard" class="card" style="display:none;overflow-x:auto;"></div>
+      <div id="finishSuggestion" class="card" style="display:none;padding:10px 14px;"></div>
+      <div id="gameReplayAction" class="card" style="display:none;"><button type="button" class="btn btn-primary" onclick="replayMostRecentGame()">Rejouer</button></div>
+      <div id="championshipReturn" class="card" style="display:none;"><div class="muted">Résultat ajouté au classement du championnat.</div><button type="button" class="btn btn-primary mt-1" onclick="returnToChampionship()">Retour au championnat</button></div>
+
+      <div class="card">
+        <div class="mult-row">
+          <button type="button" id="mult1" class="mult-btn active" onclick="setMultiplier(1)">Simple (x1)</button>
+          <button type="button" id="mult2" class="mult-btn" onclick="setMultiplier(2)">Double (x2)</button>
+          <button type="button" id="mult3" class="mult-btn" onclick="setMultiplier(3)">Triple (x3)</button>
+        </div>
+        <div id="numpadGrid" class="numpad"></div>
+        <div class="action-row">
+          <button type="button" class="btn" onclick="undoDart()">Annuler</button>
+          <button type="button" class="btn" onclick="missDart()">Manqué (0)</button>
+          <button type="button" class="btn btn-primary" onclick="nextPlayerTurn()">Joueur suiv.</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ONGLET 2 : JOUEURS -->
+    <section id="tab-players" class="tab-panel" style="display:none;">
+      <div class="card">
+        <div class="section-label">Nouveau joueur</div>
+        <div class="row-gap">
+          <input type="text" id="rosterNameInput" placeholder="Nom du joueur" style="flex:1;">
+          <button type="button" class="btn btn-primary" onclick="addRosterPlayer()">Ajouter</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-label">Carnet des joueurs</div>
+        <div id="rosterList" class="selected-list"></div>
+      </div>
+    </section>
+
+    <!-- ONGLET 3 : STATISTIQUES -->
+    <section id="tab-stats" class="tab-panel" style="display:none;">
+      <div class="card">
+        <div class="row-gap" style="justify-content:space-between;">
+          <span class="section-label" style="margin:0;">Statistiques</span>
+          <select id="statsFilterSelect" onchange="renderStats()" style="width:auto;">
+            <option value="ALL">Tous les jeux</option>
+            <option value="X01">X01</option>
+            <option value="CRICKET">Cricket</option>
+            <option value="KILLER">Killer (+3 / -3)</option>
+          </select>
+        </div>
+        <div class="mt-2" style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Joueur</th>
+                <th><button type="button" class="stats-sort-button" onclick="sortStatsByElo()">ELO <span id="statsEloSortMark">↓</span></button></th>
+                <th>Meilleur checkout</th>
+                <th>Parties</th>
+                <th>Victoires</th>
+                <th>%</th>
+                <th>Moy/3</th>
+                <th>Finish %</th>
+                <th>Meilleur tour</th>
+                <th>180</th><th>140+</th><th>100+</th><th>Réussite doubles</th><th>Forme (5 X01)</th>
+              </tr>
+            </thead>
+            <tbody id="statsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ONGLET 4 : TOUS LES JEUX (HISTORIQUE & MODES) -->
+    <section id="tab-history" class="tab-panel" style="display:none;">
+      <div class="card">
+        <div class="section-label">Historique des parties</div>
+        <div id="historyList" class="selected-list"></div>
+      </div>
+    </section>
+
+    <!-- ONGLET 5 : RÉGLAGES -->
+    <section id="tab-settings" class="tab-panel" style="display:none;">
+      <div class="card">
+        <div class="section-label">Identité (Nom, Sous-titre, Logo)</div>
+        <label class="muted">Nom (obligatoire)</label>
+        <input type="text" id="setBrandTitle" class="mt-1" maxlength="40">
+        <label class="muted mt-2" style="display:block;">Sous-titre (optionnel)</label>
+        <input type="text" id="setBrandSub" class="mt-1" maxlength="50">
+        <label class="muted mt-2" style="display:block;">Logo (optionnel)</label>
+        <div class="row-gap mt-1">
+          <div id="setLogoPreview" class="brand-logo" style="width:44px;height:44px;">SL</div>
+          <input type="file" id="setLogoFile" accept="image/*" style="flex:1;font-size:12px;">
+          <button type="button" class="btn btn-sm" onclick="clearBrandLogo()">Retirer</button>
+        </div>
+        <button type="button" class="btn btn-primary mt-2" onclick="saveBrandFromSettings()">Enregistrer l&apos;identité</button>
+      </div>
+
+      <div class="card">
+        <div class="section-label">Sons</div>
+        <label class="switch-row"><span>Effets sonores (impact, bust, victoire)</span><input type="checkbox" id="soundEnabledCheck" onchange="updateSoundSettings()"></label>
+      </div>
+
+      <div class="card">
+        <div class="section-label">Voix FR</div>
+        <div class="switch-row">
+          <span>Annonce vocale des scores</span>
+          <input type="checkbox" id="voiceEnabledCheck" onchange="updateVoiceSettings()">
+        </div>
+        <div class="mt-2">
+          <label class="muted">Voix disponible</label>
+          <select id="voiceSelect" class="mt-1" onchange="updateVoiceSettings()"></select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-label">Règles Killer (+3 / -3)</div>
+        <div class="switch-row">
+          <span>Option Autokill (à +3, toucher son propre numéro fait baisser son score)</span>
+          <input type="checkbox" id="killerAutokillCheck" onchange="updateKillerOpts()">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-label">Ambiance &amp; Personnalisation</div>
+        <label class="muted">Ambiance prédéfinie</label>
+        <select id="ambianceSelect" class="mt-1" onchange="changeAmbiance(this.value)">
+          <option value="pub">Pub Anglais (Bois &amp; Laiton)</option>
+          <option value="tv_pro">Tournoi TV Pro</option>
+          <option value="neon">Néon Arcade</option>
+          <option value="carbone">Minimaliste Carbone</option>
+          <option value="arene">Arène Classique</option>
+        </select>
+        <div class="config-grid mt-2">
+          <div>
+            <label class="muted">Fond</label>
+            <input type="color" id="customBgColor" onchange="updateCustomColors()">
+          </div>
+          <div>
+            <label class="muted">Accent principal</label>
+            <input type="color" id="customAccentColor" onchange="updateCustomColors()">
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm mt-2" onclick="resetCustomColors()">Réinitialiser les couleurs de l&apos;ambiance</button>
+      </div>
+
+      <div class="card">
+        <div class="section-label">Affichage TV</div>
+        <div class="switch-row">
+          <span>Suivre l&apos;ambiance du téléphone</span>
+          <input type="checkbox" id="tvFollowThemeCheck" onchange="updateTvSettings()">
+        </div>
+        <div class="mt-1" id="tvOwnThemeWrap">
+          <label class="muted">Ambiance dédiée TV</label>
+          <select id="tvThemeSelect" class="mt-1" onchange="updateTvSettings()">
+            <option value="pub">Pub Anglais</option>
+            <option value="tv_pro">Tournoi TV Pro</option>
+            <option value="neon">Néon Arcade</option>
+            <option value="carbone">Minimaliste Carbone</option>
+            <option value="arene">Arène Classique</option>
+          </select>
+        </div>
+        <div class="mt-2">
+          <label class="muted">Mise en page TV</label>
+          <select id="tvLayoutSelect" class="mt-1" onchange="updateTvSettings()">
+            <option value="grid">Grille classique</option>
+            <option value="spotlight">Mise en avant du joueur actif</option>
+            <option value="minimal">Tableau minimaliste</option>
+          </select>
+        </div>
+        <div class="switch-row mt-1">
+          <span>Afficher le logo</span>
+          <input type="checkbox" id="tvShowLogoCheck" onchange="updateTvSettings()">
+        </div>
+        <div class="switch-row">
+          <span>Afficher les règles de la partie</span>
+          <input type="checkbox" id="tvShowRulesCheck" onchange="updateTvSettings()">
+        </div>
+        <div class="switch-row">
+          <span>Afficher le dernier lancer</span>
+          <input type="checkbox" id="tvShowLastTurnCheck" onchange="updateTvSettings()">
+        </div>
+        <div class="switch-row">
+          <span>Afficher l&apos;horloge</span>
+          <input type="checkbox" id="tvShowClockCheck" onchange="updateTvSettings()">
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button type="button" id="nav-home" class="nav-item active" onclick="switchTab('home')">
+      <span class="nav-icon">🏠</span><span>Début</span>
+    </button>
+    <button type="button" id="nav-players" class="nav-item" onclick="switchTab('players')">
+      <span class="nav-icon">👥</span><span>Joueurs</span>
+    </button>
+    <button type="button" id="nav-stats" class="nav-item" onclick="switchTab('stats')">
+      <span class="nav-icon">📊</span><span>Statistiques</span>
+    </button>
+    <button type="button" id="nav-history" class="nav-item" onclick="switchTab('history')">
+      <span class="nav-icon">🕒</span><span>Tous les jeux</span>
+    </button>
+    <button type="button" id="nav-settings" class="nav-item" onclick="switchTab('settings')">
+      <span class="nav-icon">⚙️</span><span>Réglages</span>
+    </button>
+  </nav>
+</div>
+
+<!-- VUE TV DÉDIÉE (?tv=1) -->
+<div id="tvShell" style="display:none;">
+  <header class="tv-header">
+    <div class="brand-left">
+      <div id="tvBrandLogo" class="brand-logo" style="width:52px;height:52px;font-size:18px;">SL</div>
+      <div class="brand-titles">
+        <div id="tvBrandTitle" class="brand-title" style="font-size:26px;">S.L.I.P.</div>
+        <div id="tvBrandSub" class="brand-sub" style="font-size:14px;">Pommiers-Moulons</div>
+      </div>
+    </div>
+    <div style="text-align:right;">
+      <div id="tvRulesBanner" style="font-weight:700;font-size:15px;"></div>
+      <div id="tvClockLabel" class="muted" style="font-size:15px;margin-top:2px;"></div>
+    </div>
+  </header>
+  <main class="tv-main">
+    <div id="tvPlayersGrid" class="tv-grid layout-grid"></div>
+    <div id="tvLastTurnBox" class="card mt-2" style="font-size:16px;"></div>
+  </main>
+</div>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'slip_darts_v29_state';
+  var BROADCAST_CHANNEL = 'slip_darts_tv_sync_v1';
+
+  // Fullscreen works on HTTPS (including GitHub Pages); Safari's prefixed API is supported too.
+  function syncFullscreenButton() {
+    var button = document.getElementById('fullscreenToggle');
+    var icon = document.getElementById('fullscreenToggleIcon');
+    if (!button || !icon) { return; }
+    var active = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    var label = active ? 'Quitter le plein écran' : 'Passer en plein écran';
+    button.setAttribute('aria-label', label);
+    button.setAttribute('title', label);
+    icon.textContent = active ? '⤢' : '⛶';
+  }
+
+  function toggleFullscreen() {
+    var active = document.fullscreenElement || document.webkitFullscreenElement;
+    var operation;
+    if (active) {
+      operation = document.exitFullscreen || document.webkitExitFullscreen;
+      if (operation) {
+        var exitResult = operation.call(document);
+        if (exitResult && typeof exitResult.catch === 'function') { exitResult.catch(function () {}); }
+      }
+    } else {
+      var root = document.documentElement;
+      operation = root.requestFullscreen || root.webkitRequestFullscreen;
+      if (operation) {
+        var enterResult = operation.call(root);
+        if (enterResult && typeof enterResult.catch === 'function') { enterResult.catch(function () {}); }
+      }
+    }
+    syncFullscreenButton();
+  }
+
+  var fullscreenButton = document.getElementById('fullscreenToggle');
+  if (fullscreenButton) { fullscreenButton.addEventListener('click', toggleFullscreen); }
+  document.addEventListener('fullscreenchange', syncFullscreenButton);
+  document.addEventListener('webkitfullscreenchange', syncFullscreenButton);
+  syncFullscreenButton();
+
+  var AMBIANCES = {
+    pub: {
+      id: 'pub',
+      label: 'Pub Anglais',
+      vars: {
+        '--bg': '#17120e',
+        '--surface': '#241c15',
+        '--surface-2': '#2e241b',
+        '--text': '#f4ead8',
+        '--muted': '#b8a488',
+        '--accent': '#d4a24c',
+        '--accent-2': '#8c3b2b',
+        '--border': 'rgba(212, 162, 76, 0.34)',
+        '--radius': '8px',
+        '--font': 'Georgia, "Times New Roman", serif',
+        '--card-padding': '11px',
+        '--active-glow': '0 0 0 2px #d4a24c'
+      }
+    },
+    tv_pro: {
+      id: 'tv_pro',
+      label: 'Tournoi TV Pro',
+      vars: {
+        '--bg': '#0b101b',
+        '--surface': '#131c2e',
+        '--surface-2': '#1a2740',
+        '--text': '#f3f7ff',
+        '--muted': '#8fa4c7',
+        '--accent': '#2563eb',
+        '--accent-2': '#eab308',
+        '--border': 'rgba(148, 163, 184, 0.22)',
+        '--radius': '12px',
+        '--font': 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+        '--card-padding': '14px',
+        '--active-glow': '0 0 0 2px #eab308'
+      }
+    },
+    neon: {
+      id: 'neon',
+      label: 'Néon Arcade',
+      vars: {
+        '--bg': '#090912',
+        '--surface': '#131324',
+        '--surface-2': '#1b1b33',
+        '--text': '#f8fafc',
+        '--muted': '#9ca3af',
+        '--accent': '#06b6d4',
+        '--accent-2': '#ec4899',
+        '--border': 'rgba(6, 182, 212, 0.35)',
+        '--radius': '14px',
+        '--font': 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+        '--card-padding': '12px',
+        '--active-glow': '0 0 14px rgba(236, 72, 153, 0.45), 0 0 0 2px #ec4899'
+      }
+    },
+    carbone: {
+      id: 'carbone',
+      label: 'Minimaliste Carbone',
+      vars: {
+        '--bg': '#0a0a0a',
+        '--surface': '#121212',
+        '--surface-2': '#191919',
+        '--text': '#ededed',
+        '--muted': '#888888',
+        '--accent': '#22c55e',
+        '--accent-2': '#ef4444',
+        '--border': 'rgba(255, 255, 255, 0.10)',
+        '--radius': '6px',
+        '--font': 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+        '--card-padding': '16px',
+        '--active-glow': '0 0 0 2px #22c55e'
+      }
+    },
+    arene: {
+      id: 'arene',
+      label: 'Arène Classique',
+      vars: {
+        '--bg': '#eef2f6',
+        '--surface': '#ffffff',
+        '--surface-2': '#e2e8f0',
+        '--text': '#0f172a',
+        '--muted': '#475569',
+        '--accent': '#dc2626',
+        '--accent-2': '#16a34a',
+        '--border': 'rgba(15, 23, 42, 0.14)',
+        '--radius': '10px',
+        '--font': 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+        '--card-padding': '12px',
+        '--active-glow': '0 0 0 2px #dc2626'
+      }
+    }
+  };
+
+  function createDefaultStore() {
+    return {
+      brand: {
+        onboardingDone: false,
+        title: 'S.L.I.P.',
+        subtitle: 'Pommiers-Moulons',
+        logoDataUrl: ''
+      },
+      ambiance: 'tv_pro',
+      customColors: {
+        bg: '',
+        accent: ''
+      },
+      tv: {
+        followPhoneTheme: true,
+        tvTheme: 'tv_pro',
+        layout: 'grid',
+        showLogo: true,
+        showRules: true,
+        showLastTurn: true,
+        showClock: true
+      },
+      voice: {
+        enabled: true,
+        voiceURI: ''
+      },
+      sound: { enabled: true },
+      killerOpts: {
+        autokill: false
+      },
+      startConfig: {
+        gameGroup: 'X01',
+        subMode: '501',
+        checkout: 'Straight',
+        doubleIn: false,
+        playMode: 'friends',
+        sets: 1,
+        legs: 1,
+        randomOrder: false,
+        selectedPlayers: []
+      },
+      roster: [
+        { id: 'p_demo_1', name: 'Joueur 1', elo: 1000 },
+        { id: 'p_demo_2', name: 'Joueur 2', elo: 1000 }
+      ],
+      stats: {},
+      history: [],
+      championship: null,
+      activeMatch: null
+    };
+  }
+
+  var multiplier = 1;
+  var audioContext = null;
+  function playSfx(kind) {
+    if (!store.sound || !store.sound.enabled) { return; }
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) { return; }
+      audioContext = audioContext || new Ctx();
+      if (audioContext.state === 'suspended') { audioContext.resume(); }
+      var now = audioContext.currentTime;
+      function tone(freq, duration, type, volume, delay) {
+        var osc = audioContext.createOscillator(), gain = audioContext.createGain();
+        osc.type = type || 'sine'; osc.frequency.setValueAtTime(freq, now + delay);
+        gain.gain.setValueAtTime(0.0001, now + delay);
+        gain.gain.exponentialRampToValueAtTime(volume, now + delay + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + delay + duration);
+        osc.connect(gain); gain.connect(audioContext.destination);
+        osc.start(now + delay); osc.stop(now + delay + duration + 0.02);
+      }
+      if (kind === 'hit') { tone(175, .075, 'triangle', .11, 0); tone(780, .025, 'square', .035, 0); }
+      else if (kind === 'bust') { tone(105, .24, 'sawtooth', .12, 0); }
+      else { [523,659,784].forEach(function(f,i){tone(f,.13,'sine',.10,i*.11);}); }
+    } catch (e) {}
+  }
+  var camStream = null;
+  var bc = null;
+  var isTvView = false;
+  var roomName = 'pommiers';
+
+  try {
+    var urlParams = new URLSearchParams(window.location.search || '');
+    isTvView = urlParams.get('tv') === '1';
+    roomName = urlParams.get('room') || 'pommiers';
+  } catch (e) {
+    isTvView = false;
+    roomName = 'pommiers';
+  }
+
+  function uniqueSelectedPlayers(players) {
+    var ids = Object.create(null);
+    var names = Object.create(null);
+    return (Array.isArray(players) ? players : []).filter(function (player) {
+      if (!player || typeof player !== 'object') { return false; }
+      var id = player.id ? String(player.id) : '';
+      var name = String(player.name || '').trim().toLocaleLowerCase();
+      if ((id && ids[id]) || (name && names[name])) { return false; }
+      if (id) { ids[id] = true; }
+      if (name) { names[name] = true; }
+      return true;
+    });
+  }
+
+  function loadStore() {
+    var def = createDefaultStore();
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) { return def; }
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') { return def; }
+      return {
+        brand: Object.assign({}, def.brand, parsed.brand || {}),
+        ambiance: AMBIANCES[parsed.ambiance] ? parsed.ambiance : def.ambiance,
+        customColors: Object.assign({}, def.customColors, parsed.customColors || {}),
+        tv: Object.assign({}, def.tv, parsed.tv || {}),
+        voice: Object.assign({}, def.voice, parsed.voice || {}),
+        sound: Object.assign({}, def.sound, parsed.sound || {}),
+        killerOpts: Object.assign({}, def.killerOpts, parsed.killerOpts || {}),
+        startConfig: Object.assign({}, def.startConfig, parsed.startConfig || {}, {
+          selectedPlayers: uniqueSelectedPlayers(Array.isArray(parsed.startConfig && parsed.startConfig.selectedPlayers) ? parsed.startConfig.selectedPlayers : def.startConfig.selectedPlayers)
+        }),
+        roster: Array.isArray(parsed.roster) ? parsed.roster.map(function (pl) { return Object.assign({ elo: 1000 }, pl); }) : def.roster,
+        stats: parsed.stats && typeof parsed.stats === 'object' ? parsed.stats : {},
+        history: Array.isArray(parsed.history) ? parsed.history : [],
+        championship: parsed.championship && typeof parsed.championship === 'object' ? parsed.championship : null,
+        activeMatch: parsed.activeMatch ? Object.assign({}, parsed.activeMatch, {
+          undoStack: Array.isArray(parsed.activeMatch.undoStack) ? parsed.activeMatch.undoStack : [],
+          turnDarts: Array.isArray(parsed.activeMatch.turnDarts) ? parsed.activeMatch.turnDarts : []
+        }) : null
+      };
+    } catch (e) {
+      return def;
+    }
+  }
+
+  var store = loadStore();
+
+  function saveStore() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    } catch (e) {}
+    broadcastState();
+  }
+
+  function broadcastState() {
+    if (!bc) { return; }
+    try {
+      bc.postMessage({
+        room: roomName,
+        ts: Date.now(),
+        brand: store.brand,
+        ambiance: store.ambiance,
+        customColors: store.customColors,
+        tv: store.tv,
+        roster: store.roster,
+        stats: store.stats,
+        activeMatch: store.activeMatch
+      });
+    } catch (e) {}
+  }
+
+  try {
+    if (typeof window.BroadcastChannel === 'function') {
+      bc = new window.BroadcastChannel(BROADCAST_CHANNEL);
+      bc.onmessage = function (ev) {
+        if (!ev || !ev.data) { return; }
+        if (ev.data.room && ev.data.room !== roomName) { return; }
+        if (isTvView) {
+          store.brand = ev.data.brand || store.brand;
+          store.ambiance = ev.data.ambiance || store.ambiance;
+          store.customColors = ev.data.customColors || store.customColors;
+          store.tv = ev.data.tv || store.tv;
+          if (Array.isArray(ev.data.roster)) { store.roster = ev.data.roster; }
+          if (ev.data.stats && typeof ev.data.stats === 'object') { store.stats = ev.data.stats; }
+          store.activeMatch = ev.data.activeMatch || null;
+          renderTvView();
+        }
+      };
+    }
+  } catch (e) {
+    bc = null;
+  }
+
+  try {
+    window.addEventListener('storage', function (ev) {
+      if (ev && ev.key === STORAGE_KEY && isTvView) {
+        store = loadStore();
+        renderTvView();
+      }
+    });
+  } catch (e) {}
+
+  /* Voix FR (zéro bruitage parasite) */
+  function getVoicesFR() {
+    try {
+      if (!('speechSynthesis' in window) || typeof window.speechSynthesis.getVoices !== 'function') {
+        return [];
+      }
+      var list = window.speechSynthesis.getVoices() || [];
+      var fr = [];
+      for (var i = 0; i < list.length; i++) {
+        if ((list[i].lang || '').toLowerCase().indexOf('fr') === 0) {
+          fr.push(list[i]);
+        }
+      }
+      return fr.length > 0 ? fr : list;
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function populateVoiceSelect() {
+    var sel = document.getElementById('voiceSelect');
+    if (!sel) { return; }
+    var voices = getVoicesFR();
+    var current = store.voice.voiceURI || '';
+    sel.innerHTML = '<option value="">Voix par défaut (FR)</option>';
+    for (var i = 0; i < voices.length; i++) {
+      var v = voices[i];
+      var opt = document.createElement('option');
+      opt.value = v.voiceURI || v.name;
+      opt.textContent = v.name + (v.lang ? ' (' + v.lang + ')' : '');
+      if (opt.value === current) { opt.selected = true; }
+      sel.appendChild(opt);
+    }
+  }
+
+  function speakFR(text) {
+    if (!store.voice.enabled || !text) { return; }
+    try {
+      if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') { return; }
+      window.speechSynthesis.cancel();
+      var u = new window.SpeechSynthesisUtterance(String(text));
+      u.lang = 'fr-FR';
+      var voices = getVoicesFR();
+      if (store.voice.voiceURI && voices.length > 0) {
+        for (var i = 0; i < voices.length; i++) {
+          var key = voices[i].voiceURI || voices[i].name;
+          if (key === store.voice.voiceURI) {
+            u.voice = voices[i];
+            break;
+          }
+        }
+      } else if (voices.length > 0) {
+        u.voice = voices[0];
+      }
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  try {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = populateVoiceSelect;
+    }
+  } catch (e) {}
+
+  /* Application des ambiances */
+  function applyAmbiance(targetEl, ambId, overrides) {
+    if (!targetEl) { return; }
+    var amb = AMBIANCES[ambId] || AMBIANCES.tv_pro;
+    targetEl.setAttribute('data-ambiance', amb.id);
+    var keys = Object.keys(amb.vars);
+    for (var i = 0; i < keys.length; i++) {
+      targetEl.style.setProperty(keys[i], amb.vars[keys[i]]);
+    }
+    if (overrides && overrides.bg) {
+      targetEl.style.setProperty('--bg', overrides.bg);
+    }
+    if (overrides && overrides.accent) {
+      targetEl.style.setProperty('--accent', overrides.accent);
+    }
+  }
+
+  function getInitials(title) {
+    var clean = (title || 'SL').trim();
+    if (!clean) { return 'SL'; }
+    var parts = clean.split(/\s+/);
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return clean.slice(0, 2).toUpperCase();
+  }
+
+  function renderBrandIntoDom(logoEl, titleEl, subEl, showLogo) {
+    if (titleEl) {
+      titleEl.textContent = store.brand.title || 'S.L.I.P.';
+    }
+    if (subEl) {
+      subEl.textContent = store.brand.subtitle || '';
+      subEl.style.display = store.brand.subtitle ? '' : 'none';
+    }
+    if (logoEl) {
+      if (showLogo === false) {
+        logoEl.style.display = 'none';
+      } else {
+        logoEl.style.display = 'flex';
+        if (store.brand.logoDataUrl) {
+          logoEl.innerHTML = '<img src="' + store.brand.logoDataUrl + '" alt="Logo" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">';
+        } else {
+          logoEl.textContent = getInitials(store.brand.title);
+        }
+      }
+    }
+  }
+
+  function handleLogoUpload(file, onDone) {
+    if (!file || !file.type || file.type.indexOf('image/') !== 0) { return; }
+    try {
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var maxSide = 160;
+            var w = img.width;
+            var h = img.height;
+            if (w > maxSide || h > maxSide) {
+              if (w >= h) {
+                h = Math.round(h * maxSide / w);
+                w = maxSide;
+              } else {
+                w = Math.round(w * maxSide / h);
+                h = maxSide;
+              }
+            }
+            var canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            var ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            onDone(canvas.toDataURL('image/png', 0.9));
+          } catch (err) {
+            onDone(ev.target.result);
+          }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    } catch (e) {}
+  }
+
+  var pendingOnboardingLogo = '';
+
+  function openOnboardingIfNeeded() {
+    var modal = document.getElementById('onboardingModal');
+    if (!modal) { return; }
+    if (!store.brand.onboardingDone) {
+      pendingOnboardingLogo = store.brand.logoDataUrl || '';
+      document.getElementById('obNameInput').value = store.brand.title || '';
+      document.getElementById('obSubInput').value = store.brand.subtitle || '';
+      renderBrandIntoDom(document.getElementById('obLogoPreview'), null, null, true);
+      if (pendingOnboardingLogo) {
+        document.getElementById('obLogoPreview').innerHTML = '<img src="' + pendingOnboardingLogo + '" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">';
+      }
+      modal.classList.add('open');
+    } else {
+      modal.classList.remove('open');
+    }
+  }
+
+  var obFileEl = document.getElementById('obLogoFile');
+  if (obFileEl) {
+    obFileEl.addEventListener('change', function (e) {
+      var file = e.target.files && e.target.files[0];
+      handleLogoUpload(file, function (dataUrl) {
+        pendingOnboardingLogo = dataUrl;
+        document.getElementById('obLogoPreview').innerHTML = '<img src="' + dataUrl + '" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">';
+      });
+    });
+  }
+
+  var obSaveEl = document.getElementById('obSaveBtn');
+  if (obSaveEl) {
+    obSaveEl.addEventListener('click', function () {
+      var nameVal = (document.getElementById('obNameInput').value || '').trim();
+      if (!nameVal) {
+        document.getElementById('obNameInput').focus();
+        return;
+      }
+      store.brand.title = nameVal;
+      store.brand.subtitle = (document.getElementById('obSubInput').value || '').trim();
+      store.brand.logoDataUrl = pendingOnboardingLogo || '';
+      store.brand.onboardingDone = true;
+      saveStore();
+      document.getElementById('onboardingModal').classList.remove('open');
+      renderApp();
+    });
+  }
+
+  window.switchTab = function (tabName) {
+    var panels = document.querySelectorAll('.tab-panel');
+    for (var i = 0; i < panels.length; i++) {
+      panels[i].style.display = 'none';
+    }
+    var navs = document.querySelectorAll('.nav-item');
+    for (var j = 0; j < navs.length; j++) {
+      navs[j].classList.remove('active');
+    }
+    var target = document.getElementById('tab-' + tabName);
+    if (target) { target.style.display = ''; }
+    var navEl = document.getElementById('nav-' + tabName);
+    if (navEl) { navEl.classList.add('active'); }
+
+    document.body.classList.toggle('game-playing', tabName === 'game');
+    if (tabName === 'players') { renderRoster(); }
+    if (tabName === 'stats') { renderStats(); }
+    if (tabName === 'history') { renderHistory(); }
+    if (tabName === 'settings') { syncSettingsForm(); }
+  };
+
+  var statsEloSortDescending = true;
+  var competitionFormat = 'bracket';
+  var champSortKey = 'ranking';
+  var champSortDesc = true;
+
+  function getPlayerElo(player) {
+    var roster = store.roster || [];
+    var rosterPlayer = null;
+    if (player.id) {
+      rosterPlayer = roster.filter(function (r) { return r.id === player.id; })[0] || null;
+    }
+    if (!rosterPlayer) { rosterPlayer = roster.filter(function (r) { return r.name === player.name; })[0] || null; }
+    if (rosterPlayer && isFinite(Number(rosterPlayer.elo))) { return Math.round(Number(rosterPlayer.elo)); }
+    var st = store.stats && store.stats[player.name];
+    return st && isFinite(Number(st.elo)) ? Math.round(Number(st.elo)) : 1000;
+  }
+
+  window.selectPlayMode = function (mode) {
+    var cfg = store.startConfig;
+    if (mode === 'training') {
+      cfg.playMode = 'training'; cfg.gameGroup = 'OTHER'; cfg.subMode = 'HIGH_SCORE'; cfg.checkout = 'Straight';
+    } else if (mode === 'competition') {
+      cfg.playMode = 'competition'; cfg.gameGroup = 'X01'; cfg.subMode = '501'; cfg.checkout = 'Double';
+    } else {
+      cfg.playMode = 'friends'; cfg.gameGroup = 'X01'; cfg.subMode = '501'; cfg.checkout = 'Straight';
+    }
+    saveStore(); renderHomeConfig();
+  };
+
+  window.sortStatsByElo = function () {
+    statsEloSortDescending = !statsEloSortDescending;
+    var mark = document.getElementById('statsEloSortMark');
+    if (mark) { mark.textContent = statsEloSortDescending ? '↓' : '↑'; }
+    renderStats();
+  };
+
+  window.setGameGroup = function (group) {
+    store.startConfig.gameGroup = group;
+    if (group === 'X01') {
+      store.startConfig.subMode = '501';
+    } else if (group === 'CRICKET') {
+      store.startConfig.subMode = 'Standard';
+    } else {
+      store.startConfig.subMode = 'KILLER';
+    }
+    saveStore();
+    renderHomeConfig();
+  };
+
+  var X01_POINTS = ['301', '501', '701'];
+  var OTHER_MODES = ['KILLER', 'HIGH_SCORE', 'AROUND_CLOCK', 'SHANGHAI', 'BOBS27', 'HALVE_IT'];
+  var OTHER_MODE_LABELS = {
+    CRICKET: 'Cricket · Standard',
+    KILLER: 'Killer (+3 / -3)',
+    HIGH_SCORE: 'High Score',
+    AROUND_CLOCK: "Tour de l'horloge",
+    SHANGHAI: 'Shanghai',
+    BOBS27: "Bob's 27",
+    HALVE_IT: 'Halve It'
+  };
+
+  window.cycleConfigOption = function (key) {
+    var cfg = store.startConfig;
+    if (key === 'points') {
+      var idx = X01_POINTS.indexOf(cfg.subMode);
+      cfg.subMode = X01_POINTS[(idx + 1) % X01_POINTS.length];
+    } else if (key === 'checkout') {
+      cfg.checkout = cfg.checkout === 'Straight' ? 'Double' : 'Straight';
+    } else if (key === 'sets') {
+      cfg.sets = cfg.sets >= 5 ? 1 : cfg.sets + 1;
+    } else if (key === 'legs') {
+      cfg.legs = cfg.legs >= 5 ? 1 : cfg.legs + 1;
+    } else if (key === 'otherMode') {
+      var oIdx = OTHER_MODES.indexOf(cfg.subMode);
+      cfg.subMode = OTHER_MODES[(oIdx + 1) % OTHER_MODES.length];
+    }
+    saveStore();
+    renderHomeConfig();
+  };
+
+  window.setCompetitionFormat = function (format) {
+    competitionFormat = format === 'league' ? 'league' : 'bracket';
+    if (competitionFormat === 'league') { store.startConfig.playMode = 'competition'; }
+    saveStore(); renderHomeConfig();
+  };
+
+  function generateLeagueRounds(players) {
+    var list = players.map(function (p) { return p.id; });
+    if (list.length % 2) { list.push(null); }
+    var n = list.length, rounds = [];
+    for (var r = 0; r < n - 1; r++) {
+      var matches = [];
+      var byePlayerId = null;
+      for (var i = 0; i < n / 2; i++) {
+        var a = list[i], b = list[n - 1 - i];
+        if (a && b) { matches.push({ id: 'lgm_' + r + '_' + i, player1Id: a, player2Id: b, status: 'pending', leg1: 0, leg2: 0 }); }
+        else if (a || b) { byePlayerId = a || b; }
+      }
+      if (byePlayerId) { matches.push({ id: 'bye_' + r, byePlayerId: byePlayerId, status: 'bye' }); }
+      rounds.push({ number: r + 1, matches: matches });
+      list.splice(1, 0, list.pop());
+    }
+    return rounds;
+  }
+
+  window.createChampionship = function () {
+    var players = uniqueSelectedPlayers(store.startConfig.selectedPlayers || []);
+    var name = (document.getElementById('champNameInput').value || '').trim() || 'Championnat SLIP-Darts';
+    if (players.length < 3) { alert('Sélectionnez au moins trois joueurs pour créer le championnat.'); return; }
+    var game = document.getElementById('champGameSelect').value;
+    var out = document.getElementById('champOutSelect').value;
+    var doubleIn = !!document.getElementById('champDoubleIn').checked;
+    store.championship = { id: 'champ_' + Date.now(), name: name, game: game, checkout: out, doubleIn: doubleIn, createdAt: new Date().toISOString(), status: 'playing', players: players.map(function (p) { return { id:p.id, name:p.name, isBot:!!p.isBot }; }), rounds: generateLeagueRounds(players), results: {}, finalStandings: null };
+    saveStore(); renderChampionship();
+  };
+
+  function championshipStandings(ch) {
+    var rows = ch.players.map(function (p) {
+      var st = ch.results[p.id] || {};
+      var darts = Number(st.darts) || 0, points = Number(st.points) || 0;
+      return { id:p.id, name:p.name, played:st.played||0, wins:st.wins||0, draws:st.draws||0, losses:st.losses||0, points:st.pointsLeague||0, legsFor:st.legsFor||0, legsAgainst:st.legsAgainst||0, legDiff:(st.legsFor||0)-(st.legsAgainst||0), darts:darts, scored:points, average:darts ? points/darts*3 : 0 };
+    });
+    return rows.sort(function (a,b) { return b.points-a.points || b.wins-a.wins || b.legDiff-a.legDiff || b.average-a.average || a.name.localeCompare(b.name,'fr'); });
+  }
+
+  function currentLeagueRound(ch) {
+    for (var i=0; i<ch.rounds.length; i++) {
+      if (ch.rounds[i].matches.some(function (m) { return m.status === 'pending' || m.status === 'playing'; })) { return i; }
+    }
+    return ch.rounds.length-1;
+  }
+
+  function renderChampionship() {
+    var out = document.getElementById('championshipBoard');
+    if (!out) { return; }
+    var ch = store.championship;
+    var setup = document.getElementById('championshipSetup');
+    if (!ch) { if(setup) setup.style.display=''; out.innerHTML = ''; return; }
+    if(setup) setup.style.display='none';
+    var nameInput=document.getElementById('champNameInput'), gameSelect=document.getElementById('champGameSelect'), outSelect=document.getElementById('champOutSelect'), inCheck=document.getElementById('champDoubleIn');
+    if(nameInput) nameInput.value=ch.name||''; if(gameSelect) gameSelect.value=ch.game||'501'; if(outSelect) outSelect.value=ch.checkout||'Double'; if(inCheck) inCheck.checked=!!ch.doubleIn;
+    var rows = championshipStandings(ch), rankingIds = rows.map(function(r){return r.id;}), final = ch.status === 'done';
+    if (champSortKey !== 'ranking') { rows.sort(function(a,b){ var av=a[champSortKey], bv=b[champSortKey]; var cmp=(typeof av==='string')?av.localeCompare(bv,'fr'):(av-bv); return (champSortDesc?-1:1)*cmp || rankingIds.indexOf(a.id)-rankingIds.indexOf(b.id); }); }
+    var doneMatches = ch.rounds.reduce(function (n,r) { return n+r.matches.filter(function(m){return m.status==='done'||m.status==='bye';}).length; },0);
+    var allMatches = ch.rounds.reduce(function(n,r){return n+r.matches.length;},0);
+    var html = '<div class="card champ-card"><div class="champ-head"><div><div class="champ-eyebrow">'+(final?'CLASSEMENT FINAL':'EN COURS')+'</div><div class="champ-title">'+escapeHtml(ch.name)+'</div><div class="muted">X01 '+escapeHtml(ch.game)+' · '+(ch.doubleIn?'Double In · ':'')+(ch.checkout==='Double'?'Double Out':'Straight Out')+' · '+ch.players.length+' joueurs</div></div><div class="champ-metric"><strong>'+doneMatches+' / '+allMatches+'</strong>rencontres et exemptions</div></div>';
+    if (final) { html += '<div class="champ-podium">🏆 <strong>Champion : '+escapeHtml(rows[0].name)+'</strong><div class="muted">'+rows.slice(0,3).map(function(r,i){return (i+1)+'. '+escapeHtml(r.name);}).join('　·　')+'</div></div>'; }
+    if (!final) {
+      var roundIdx = currentLeagueRound(ch), round = ch.rounds[roundIdx];
+      if (round) { html += '<div class="champ-round"><h3>Ronde '+round.number+' / '+ch.rounds.length+'</h3>';
+        round.matches.forEach(function(m){
+          if (m.status==='bye') { var bp=ch.players.filter(function(p){return p.id===m.byePlayerId;})[0]; html += '<div class="champ-match champ-bye"><span>'+escapeHtml(bp?bp.name:'Joueur')+' — exempt(e)</span><span class="badge">REPOS</span></div>'; return; }
+          var p1=ch.players.filter(function(p){return p.id===m.player1Id;})[0], p2=ch.players.filter(function(p){return p.id===m.player2Id;})[0];
+          html += '<div class="champ-match"><span>'+escapeHtml(p1.name)+' <span class="muted">contre</span> '+escapeHtml(p2.name)+'</span>'+(m.status==='done'?'<span class="champ-result">'+m.leg1+' – '+m.leg2+'</span>':'<button type="button" class="btn btn-primary btn-sm" onclick="startChampionshipMatch(\''+m.id+'\')">Jouer</button>')+'</div>';
+        }); html += '</div>'; }
+    }
+    html += '<div class="champ-table-wrap"><table class="champ-table"><thead><tr><th>#</th><th><button class="stats-sort-button" onclick="sortChampionship(\'name\')">Joueur</button></th><th><button class="stats-sort-button" onclick="sortChampionship(\'played\')">MJ</button></th><th><button class="stats-sort-button" onclick="sortChampionship(\'wins\')">V</button></th><th>N</th><th>D</th><th><button class="stats-sort-button" onclick="sortChampionship(\'points\')">Pts</button></th><th><button class="stats-sort-button" onclick="sortChampionship(\'legDiff\')">Diff. manches</button></th><th><button class="stats-sort-button" onclick="sortChampionship(\'average\')">Moy. 3 fléchettes</button></th></tr></thead><tbody>';
+    html += rows.map(function(r,i){return '<tr><td>'+(rankingIds.indexOf(r.id)+1)+'</td><td>'+escapeHtml(r.name)+'</td><td>'+r.played+'</td><td>'+r.wins+'</td><td>'+r.draws+'</td><td>'+r.losses+'</td><td><strong>'+r.points+'</strong></td><td>'+ (r.legDiff>0?'+':'')+r.legDiff+' ('+r.legsFor+'–'+r.legsAgainst+')</td><td>'+ (r.darts?r.average.toFixed(1):'—')+'</td></tr>';}).join('');
+    html += '</tbody></table></div><div class="muted mt-1">Départage : points (2 victoire, 1 nul) → victoires → différence de manches → moyenne 3 fléchettes → ordre alphabétique.</div>';
+    html += '<div class="row-gap mt-2"><button type="button" class="btn btn-sm" onclick="exportChampionship()">Exporter le championnat (JSON)</button>'+(final?'<button type="button" class="btn btn-sm" onclick="newChampionship()">Nouveau championnat</button>':'<button type="button" class="btn btn-sm btn-danger" onclick="cancelChampionship()">Annuler le championnat</button>')+'</div></div>';
+    out.innerHTML = html;
+  }
+
+  window.sortChampionship = function(key) { if(champSortKey===key) champSortDesc=!champSortDesc; else {champSortKey=key; champSortDesc=key!=='name';} renderChampionship(); };
+
+  window.startChampionshipMatch = function (matchId) {
+    var ch=store.championship; if(!ch||ch.status!=='playing') return;
+    var pair=null; ch.rounds.forEach(function(r){r.matches.forEach(function(m){if(m.id===matchId) pair=m;});});
+    if(!pair||pair.status!=='pending') return;
+    var p1=ch.players.filter(function(p){return p.id===pair.player1Id;})[0], p2=ch.players.filter(function(p){return p.id===pair.player2Id;})[0];
+    store.startConfig.playMode='competition'; store.startConfig.gameGroup='X01'; store.startConfig.subMode=ch.game; store.startConfig.checkout=ch.checkout; store.startConfig.doubleIn=ch.doubleIn; store.startConfig.sets=1; store.startConfig.legs=1; store.startConfig.randomOrder=false; store.startConfig.selectedPlayers=[{id:p1.id,name:p1.name,isBot:!!p1.isBot},{id:p2.id,name:p2.name,isBot:!!p2.isBot}];
+    window.startMatchFromHome();
+    store.activeMatch.championshipId=ch.id; store.activeMatch.championshipPairId=pair.id; pair.status='playing';
+    saveStore(); renderActiveMatch();
+  };
+
+  function recordChampionshipResult(match) {
+    var ch=store.championship; if(!ch||ch.id!==match.championshipId) return;
+    var pair=null; ch.rounds.forEach(function(r){r.matches.forEach(function(m){if(m.id===match.championshipPairId) pair=m;});});
+    if(!pair||pair.status==='done') return;
+    var p1=match.players.filter(function(p){return p.id===pair.player1Id;})[0], p2=match.players.filter(function(p){return p.id===pair.player2Id;})[0];
+    if(!p1||!p2) return;
+    pair.leg1=p1.legsWon; pair.leg2=p2.legsWon; pair.status='done'; pair.date=new Date().toISOString();
+    [p1,p2].forEach(function(p){var st=ch.results[p.id]||(ch.results[p.id]={played:0,wins:0,draws:0,losses:0,pointsLeague:0,legsFor:0,legsAgainst:0,darts:0,points:0}); st.played++; st.legsFor+=p.legsWon; st.legsAgainst+=(p===p1?p2.legsWon:p1.legsWon); st.darts+=Number(p.dartsThrownTotal)||0; st.points+=Number(p.pointsScoredTotal)||0;});
+    if(pair.leg1>pair.leg2){ch.results[p1.id].wins++;ch.results[p1.id].pointsLeague+=2;ch.results[p2.id].losses++;} else if(pair.leg2>pair.leg1){ch.results[p2.id].wins++;ch.results[p2.id].pointsLeague+=2;ch.results[p1.id].losses++;} else {ch.results[p1.id].draws++;ch.results[p2.id].draws++;ch.results[p1.id].pointsLeague++;ch.results[p2.id].pointsLeague++;}
+    var ended=ch.rounds.every(function(r){return r.matches.every(function(m){return m.status==='done'||m.status==='bye';});});
+    if(ended){ch.status='done';ch.finalStandings=championshipStandings(ch).map(function(r){return {id:r.id,name:r.name,points:r.points,wins:r.wins,legDiff:r.legDiff,average:Number(r.average.toFixed(2))};}); store.history.unshift({id:ch.id,date:new Date().toISOString(),mode:'Championnat · '+ch.name,status:'done',winnerName:ch.finalStandings[0]?ch.finalStandings[0].name:'—',classification:ch.finalStandings});if(store.history.length>50)store.history.length=50;}
+    saveStore();
+  }
+
+  window.returnToChampionship = function () { store.activeMatch=null; saveStore(); window.switchTab('home'); if(store.startConfig.playMode!=='competition') window.selectPlayMode('competition'); competitionFormat='league'; renderHomeConfig(); window.scrollTo(0,0); };
+  window.newChampionship = function () { store.championship=null; saveStore(); renderChampionship(); };
+  window.cancelChampionship = function () { if(!confirm('Annuler ce championnat et supprimer son classement en cours ?')) return; store.championship=null; competitionFormat='league'; saveStore(); renderHomeConfig(); };
+  window.exportChampionship = function () { if(!store.championship)return; var blob=new Blob([JSON.stringify(store.championship,null,2)],{type:'application/json'}); var url=URL.createObjectURL(blob); var a=document.createElement('a'); a.href=url; a.download=(store.championship.name||'championnat').replace(/[^a-z0-9_-]+/gi,'_')+'.json'; a.click(); setTimeout(function(){URL.revokeObjectURL(url);},1000); };
+
+  function renderHomeConfig() {
+    var cfg = store.startConfig;
+    ['training', 'friends', 'competition'].forEach(function (mode) {
+      var modeCard = document.getElementById('playMode-' + mode);
+      if (modeCard) { modeCard.classList.toggle('active', (cfg.playMode || 'friends') === mode); }
+    });
+    document.getElementById('groupBtn-X01').classList.toggle('active', cfg.gameGroup === 'X01');
+    document.getElementById('groupBtn-CRICKET').classList.toggle('active', cfg.gameGroup === 'CRICKET');
+    document.getElementById('groupBtn-OTHER').classList.toggle('active', cfg.gameGroup === 'OTHER');
+
+    var grid = document.getElementById('homeConfigGrid');
+    if (cfg.playMode === 'competition' && store.championship && store.championship.status === 'playing') { competitionFormat = 'league'; }
+    var leagueMode = cfg.playMode === 'competition' && competitionFormat === 'league';
+    document.getElementById('competitionFormat').style.display = cfg.playMode === 'competition' ? '' : 'none';
+    document.getElementById('formatBracketBtn').classList.toggle('active', !leagueMode);
+    document.getElementById('formatLeagueBtn').classList.toggle('active', leagueMode);
+    document.getElementById('championshipPanel').style.display = leagueMode ? '' : 'none';
+    document.getElementById('homeConfigGrid').style.display = leagueMode ? 'none' : '';
+    document.getElementById('homeStartButton').style.display = leagueMode ? 'none' : '';
+    var playerCard = document.getElementById('homeSelectedPlayers').closest('.card');
+    if (playerCard) { playerCard.style.display = leagueMode ? '' : ''; }
+    if (cfg.gameGroup === 'X01') {
+      grid.innerHTML =
+        '<div class="config-box"><div class="config-box-title">Points</div><button type="button" class="config-val-btn" onclick="cycleConfigOption(\'points\')">' + cfg.subMode + '</button></div>' +
+        '<div class="config-box"><div class="config-box-title">Check-Out</div><button type="button" class="config-val-btn ' + (cfg.checkout === 'Double' ? 'alt' : '') + '" onclick="cycleConfigOption(\'checkout\')">' + cfg.checkout + '</button></div>' +
+        '<div class="config-box"><div class="config-box-title">Sets</div><button type="button" class="config-val-btn" onclick="cycleConfigOption(\'sets\')">' + cfg.sets + '</button></div>' +
+        '<div class="config-box"><div class="config-box-title">Legs</div><button type="button" class="config-val-btn" onclick="cycleConfigOption(\'legs\')">' + cfg.legs + '</button></div>';
+    } else if (cfg.gameGroup === 'CRICKET') {
+      grid.innerHTML =
+        '<div class="config-box"><div class="config-box-title">Mode</div><button type="button" class="config-val-btn">Standard</button></div>' +
+        '<div class="config-box"><div class="config-box-title">Sets</div><button type="button" class="config-val-btn" onclick="cycleConfigOption(\'sets\')">' + cfg.sets + '</button></div>';
+    } else {
+      var labelMode = OTHER_MODE_LABELS[cfg.subMode] || cfg.subMode;
+      grid.innerHTML =
+        '<div class="config-box" style="grid-column:span 2;"><div class="config-box-title">Mode</div><button type="button" class="config-val-btn" onclick="cycleConfigOption(\'otherMode\')">' + labelMode + '</button></div>';
+    }
+
+    document.getElementById('randomOrderCheck').checked = !!cfg.randomOrder;
+    renderSelectedPlayers();
+    renderChampionship();
+  }
+
+  window.toggleRandomOrder = function (checked) {
+    store.startConfig.randomOrder = !!checked;
+    saveStore();
+  };
+
+  function selectedPlayerExists(player) {
+    var id = player && player.id;
+    var name = String(player && player.name || '').trim().toLocaleLowerCase();
+    return (store.startConfig.selectedPlayers || []).some(function (p) {
+      return (id && p.id === id) || (name && String(p.name || '').trim().toLocaleLowerCase() === name);
+    });
+  }
+
+  function showPickerWarning(message) {
+    var el = document.getElementById('pickerWarning');
+    if (el) { el.textContent = message || ''; }
+  }
+
+  window.addBotPlayer = function () {
+    var bots = store.startConfig.selectedPlayers.filter(function (p) { return p.isBot; });
+    var num = bots.length + 1;
+    while (selectedPlayerExists({ name: 'Bot ' + num })) { num += 1; }
+    store.startConfig.selectedPlayers.push({
+      id: 'bot_' + Date.now() + '_' + num,
+      name: 'Bot ' + num,
+      isBot: true
+    });
+    saveStore();
+    renderSelectedPlayers();
+  };
+
+  window.removeSelectedPlayer = function (idx) {
+    store.startConfig.selectedPlayers.splice(idx, 1);
+    saveStore();
+    renderSelectedPlayers();
+  };
+
+  function renderSelectedPlayers() {
+    var list = document.getElementById('homeSelectedPlayers');
+    var arr = uniqueSelectedPlayers(store.startConfig.selectedPlayers);
+    store.startConfig.selectedPlayers = arr;
+    if (arr.length === 0) {
+      list.innerHTML = '<div class="muted">Ajoutez au moins un joueur ou un bot.</div>';
+      return;
+    }
+    list.innerHTML = arr.map(function (p, i) {
+      return '<div class="selected-item">' +
+        '<span>' + escapeHtml(p.name) + (p.isBot ? ' <span class="badge">BOT</span>' : '') + ' <span class="elo-badge">ELO ' + getPlayerElo(p) + '</span></span>' +
+        '<button type="button" class="btn btn-sm btn-danger" onclick="removeSelectedPlayer(' + i + ')">✕</button>' +
+        '</div>';
+    }).join('');
+  }
+
+  window.openPlayerPicker = function () {
+    showPickerWarning('');
+    renderPickerRoster();
+    document.getElementById('playerPickerModal').classList.add('open');
+  };
+
+  window.closePlayerPicker = function () {
+    document.getElementById('playerPickerModal').classList.remove('open');
+  };
+
+  function renderPickerRoster() {
+    var wrap = document.getElementById('pickerRosterList');
+    if (!store.roster.length) {
+      wrap.innerHTML = '<div class="muted">Aucun joueur enregistré.</div>';
+      return;
+    }
+    wrap.innerHTML = store.roster.map(function (pl) {
+      var already = selectedPlayerExists(pl);
+      return '<div class="selected-item">' +
+        '<span>' + escapeHtml(pl.name) + ' <span class="elo-badge">ELO ' + getPlayerElo(pl) + '</span></span>' +
+        '<button type="button" class="btn btn-sm btn-primary" ' + (already ? 'disabled aria-disabled="true" title="Déjà dans cette partie"' : '') + ' onclick="pickRosterPlayer(\'' + pl.id + '\')">' + (already ? 'Ajouté' : 'Choisir') + '</button>' +
+        '</div>';
+    }).join('');
+  }
+
+  window.pickRosterPlayer = function (id) {
+    var found = null;
+    for (var i = 0; i < store.roster.length; i++) {
+      if (store.roster[i].id === id) { found = store.roster[i]; break; }
+    }
+    if (!found) { return; }
+    if (selectedPlayerExists(found)) {
+      showPickerWarning(found.name + ' est déjà dans cette partie.');
+      return;
+    }
+    store.startConfig.selectedPlayers.push({
+      id: found.id,
+      name: found.name,
+      isBot: false
+    });
+    saveStore();
+    renderSelectedPlayers();
+    closePlayerPicker();
+  };
+
+  window.createAndPickPlayer = function () {
+    var inp = document.getElementById('quickNewPlayerInput');
+    var val = (inp.value || '').trim();
+    if (!val) { return; }
+    if (selectedPlayerExists({ name: val })) {
+      showPickerWarning(val + ' est déjà dans cette partie.');
+      return;
+    }
+    var existing = store.roster.filter(function (pl) { return String(pl.name || '').trim().toLocaleLowerCase() === val.toLocaleLowerCase(); })[0];
+    if (existing) {
+      if (selectedPlayerExists(existing)) {
+        showPickerWarning(existing.name + ' est déjà dans cette partie.');
+        renderPickerRoster();
+        return;
+      }
+      store.startConfig.selectedPlayers.push({ id: existing.id, name: existing.name, isBot: false });
+      inp.value = '';
+      saveStore(); renderSelectedPlayers(); closePlayerPicker();
+      return;
+    }
+    var newPl = { id: 'pl_' + Date.now(), name: val, elo: 1000 };
+    store.roster.push(newPl);
+    store.startConfig.selectedPlayers.push({
+      id: newPl.id,
+      name: newPl.name,
+      isBot: false
+    });
+    inp.value = '';
+    saveStore();
+    renderSelectedPlayers();
+    closePlayerPicker();
+  };
+
+  /* Démarrage et logique de partie (avec Killer +3 / -3 et Autokill) */
+  window.startMatchFromHome = function () {
+    if (botTimerHandle) { clearTimeout(botTimerHandle); botTimerHandle = null; }
+    var selected = [];
+    var seenPlayerIds = Object.create(null);
+    var seenPlayerNames = Object.create(null);
+    (store.startConfig.selectedPlayers || []).forEach(function (pl) {
+      var idKey = pl.id ? String(pl.id) : '';
+      var nameKey = String(pl.name || '').trim().toLocaleLowerCase();
+      if ((idKey && seenPlayerIds[idKey]) || (nameKey && seenPlayerNames[nameKey])) { return; }
+      if (idKey) { seenPlayerIds[idKey] = true; }
+      if (nameKey) { seenPlayerNames[nameKey] = true; }
+      selected.push(pl);
+    });
+    if (selected.length === 0) {
+      selected.push({ id: 'p_solo_1', name: 'Joueur 1', isBot: false });
+    }
+    if (store.startConfig.randomOrder) {
+      for (var i = selected.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = selected[i];
+        selected[i] = selected[j];
+        selected[j] = tmp;
+      }
+    }
+
+    var cfg = store.startConfig;
+    var modeType = cfg.gameGroup === 'X01' ? 'X01' : (cfg.gameGroup === 'CRICKET' ? 'CRICKET' : cfg.subMode);
+    var startPts = modeType === 'X01' ? parseInt(cfg.subMode, 10) || 501 : 0;
+
+    var availNums = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20];
+    for (var a = availNums.length - 1; a > 0; a--) {
+      var b = Math.floor(Math.random() * (a + 1));
+      var t = availNums[a]; availNums[a] = availNums[b]; availNums[b] = t;
+    }
+
+    var players = selected.map(function (p, idx) {
+      return {
+        id: p.id,
+        name: p.name,
+        isBot: !!p.isBot,
+        score: modeType === 'X01' ? startPts : (modeType === 'BOBS27' ? 27 : 0),
+        hasStarted: !(modeType === 'X01' && cfg.doubleIn),
+        killerNum: availNums[idx % availNums.length],
+        killerMeter: 0,
+        clockTarget: 1,
+        elim: false,
+        finished: false,
+        rank: null,
+        legsWon: 0,
+        setsWon: 0,
+        dartsThrownTotal: 0,
+        pointsScoredTotal: 0,
+        checkoutAttempts: 0,
+        checkoutHits: 0,
+        doubleAttempts: 0,
+        doubleHits: 0,
+        finish180: 0, finish140: 0, finish100: 0,
+        _turnScores: [],
+        bestCheckout: 0,
+        bestTurn: 0,
+        _turnPtsAcc: 0,
+        _checkoutEligible: false,
+        _checkoutCounted: false,
+        _roundHit: {},
+        _roundPts: 0,
+        _roundHitDouble: false,
+        marks: { 15: 0, 16: 0, 17: 0, 18: 0, 19: 0, 20: 0, 25: 0 }
+      };
+    });
+
+    store.activeMatch = {
+      id: 'm_' + Date.now(),
+      date: new Date().toISOString(),
+      modeType: modeType,
+      startPoints: startPts,
+      checkout: cfg.checkout,
+      doubleIn: !!cfg.doubleIn,
+      sets: cfg.sets,
+      legs: cfg.legs,
+      legsToWin: Math.ceil((cfg.legs || 1) / 2),
+      setsToWin: Math.ceil((cfg.sets || 1) / 2),
+      legNumber: 1,
+      setNumber: 1,
+      startingPlayerIdx: 0,
+      turnIndex: 0,
+      dartsInTurn: 0,
+      finCounter: 0,
+      status: 'playing',
+      lastTurnText: 'Partie démarrée',
+      players: players,
+      undoStack: [],
+      turnDarts: [],
+      roundNumber: 1,
+      turnsInRound: 0,
+      maxRounds: roundModeMaxRounds(modeType),
+      replayConfig: JSON.parse(JSON.stringify(cfg)),
+      replayPlayers: selected.map(function (pl) { return { id: pl.id, name: pl.name, isBot: !!pl.isBot }; })
+    };
+
+    multiplier = 1;
+    saveStore();
+    showActiveMatchScreen();
+  };
+
+  function showActiveMatchScreen() {
+    document.body.classList.add('game-playing');
+    var panels = document.querySelectorAll('.tab-panel');
+    for (var i = 0; i < panels.length; i++) {
+      panels[i].style.display = 'none';
+    }
+    document.getElementById('tab-game').style.display = '';
+    renderNumpad();
+    renderActiveMatch();
+  }
+
+  window.quitMatchToHome = function () {
+    stopLocalCamera();
+    if (botTimerHandle) { clearTimeout(botTimerHandle); botTimerHandle = null; }
+    var wasChampionshipMatch = store.activeMatch && store.activeMatch.championshipId;
+    if (store.activeMatch && store.activeMatch.status === 'playing') {
+      store.activeMatch.status = 'aborted';
+      recordHistoryIfNeeded(store.activeMatch);
+    }
+    if (wasChampionshipMatch && store.championship) {
+      store.championship.rounds.forEach(function(r){r.matches.forEach(function(mm){if(mm.id===store.activeMatch.championshipPairId && mm.status==='playing') mm.status='pending';});});
+    }
+    store.activeMatch = null;
+    if(wasChampionshipMatch) competitionFormat='league';
+    saveStore();
+    switchTab('home');
+    if(wasChampionshipMatch) renderHomeConfig();
+  };
+
+  // ---- Bot (joueur automatique) ----
+  var botTimerHandle = null;
+
+  function parseThrowLabel(lbl) {
+    if (lbl === 'Bull') { return { seg: 25, mult: 2 }; }
+    if (lbl === '25') { return { seg: 25, mult: 1 }; }
+    var mm = /^([TD]?)(\d+)$/.exec(lbl);
+    if (!mm) { return { seg: 20, mult: 1 }; }
+    var mult = mm[1] === 'T' ? 3 : (mm[1] === 'D' ? 2 : 1);
+    return { seg: parseInt(mm[2], 10), mult: mult };
+  }
+
+  function botPickTarget(m, p) {
+    if (m.modeType === 'X01') {
+      var dartsLeft = 3 - m.dartsInTurn;
+      var combo = getFinishSuggestion(p.score, m.checkout, dartsLeft);
+      if (combo && combo.length) { return parseThrowLabel(combo[0]); }
+      return { seg: 20, mult: 3 };
+    }
+    if (m.modeType === 'CRICKET') {
+      for (var i = 0; i < CRICKET_NUMS.length; i++) {
+        var n = CRICKET_NUMS[i];
+        if ((p.marks[n] || 0) < 3) { return { seg: n, mult: 3 }; }
+      }
+      for (var j = 0; j < CRICKET_NUMS.length; j++) {
+        var n2 = CRICKET_NUMS[j];
+        var stillOpen = m.players.some(function (op) { return op !== p && (op.marks[n2] || 0) < 3; });
+        if (stillOpen) { return { seg: n2, mult: 1 }; }
+      }
+      return { seg: 20, mult: 1 };
+    }
+    if (m.modeType === 'KILLER') {
+      if (p.killerMeter < 3) { return { seg: p.killerNum, mult: 1 }; }
+      var autokill = !!(store.killerOpts && store.killerOpts.autokill);
+      if (autokill) {
+        var opp = m.players.filter(function (op) { return op !== p && !op.elim; })[0];
+        if (opp) { return { seg: opp.killerNum, mult: 1 }; }
+      }
+      return { seg: p.killerNum, mult: 1 };
+    }
+    if (m.modeType === 'AROUND_CLOCK') {
+      return { seg: Math.min(20, p.clockTarget), mult: 1 };
+    }
+    if (m.modeType === 'SHANGHAI') {
+      var missing = !p._roundHit[1] ? 1 : (!p._roundHit[2] ? 2 : (!p._roundHit[3] ? 3 : 3));
+      return { seg: m.roundNumber, mult: missing };
+    }
+    if (m.modeType === 'BOBS27') {
+      return { seg: m.roundNumber, mult: 2 };
+    }
+    if (m.modeType === 'HALVE_IT') {
+      var t = HALVE_IT_TARGETS[m.roundNumber - 1];
+      if (t === 'D') { return { seg: 20, mult: 2 }; }
+      if (t === 'T') { return { seg: 20, mult: 3 }; }
+      if (t === 'B') { return { seg: 25, mult: 2 }; }
+      return { seg: t, mult: 1 };
+    }
+    return { seg: 20, mult: 3 };
+  }
+
+  function botThrowOneDart() {
+    var m = store.activeMatch;
+    if (!m || m.status !== 'playing') { return; }
+    var p = m.players[m.turnIndex];
+    if (!p || !p.isBot) { return; }
+    var target = botPickTarget(m, p);
+    var seg = target.seg, mult = target.mult;
+    var roll = Math.random();
+    if (roll >= 0.6 && roll < 0.85) { mult = 1; }
+    else if (roll >= 0.85) { seg = 0; mult = 1; }
+    setMultiplier(mult);
+    pressSegment(seg);
+  }
+
+  function maybeScheduleBotTurn() {
+    var m = store.activeMatch;
+    if (!m || m.status !== 'playing') { return; }
+    var cur = m.players[m.turnIndex];
+    if (!cur || !cur.isBot) { return; }
+    if (botTimerHandle) { return; }
+    botTimerHandle = setTimeout(function () {
+      botTimerHandle = null;
+      botThrowOneDart();
+    }, 550);
+  }
+
+  window.setMultiplier = function (m) {
+    multiplier = m;
+    document.getElementById('mult1').classList.toggle('active', m === 1);
+    document.getElementById('mult2').classList.toggle('active', m === 2);
+    document.getElementById('mult3').classList.toggle('active', m === 3);
+  };
+
+  var CRICKET_NUMS = [20, 19, 18, 17, 16, 15, 25];
+  var HALVE_IT_TARGETS = [20, 19, 18, 17, 16, 15, 'D', 'T', 'B'];
+
+  function roundModeMaxRounds(modeType) {
+    if (modeType === 'SHANGHAI') { return 7; }
+    if (modeType === 'BOBS27') { return 10; }
+    if (modeType === 'HALVE_IT') { return 9; }
+    return 0;
+  }
+
+  function roundTargetLabel(m) {
+    var rn = Math.min(m.roundNumber, m.maxRounds || m.roundNumber);
+    if (m.modeType === 'SHANGHAI') { return String(rn); }
+    if (m.modeType === 'BOBS27') { return 'D' + rn; }
+    if (m.modeType === 'HALVE_IT') {
+      var t = HALVE_IT_TARGETS[rn - 1];
+      if (t === 'D') { return 'un Double'; }
+      if (t === 'T') { return 'un Triple'; }
+      if (t === 'B') { return 'le Bull'; }
+      return String(t);
+    }
+    return '';
+  }
+
+  function renderNumpad() {
+    var pad = document.getElementById('numpadGrid');
+    var m = store.activeMatch;
+    var html = '';
+    if (m && m.modeType === 'CRICKET') {
+      CRICKET_NUMS.forEach(function (n) {
+        html += '<button type="button" class="num-btn" onclick="pressSegment(' + n + ')">' + (n === 25 ? 'BULL' : n) + '</button>';
+      });
+    } else {
+      for (var n = 1; n <= 20; n++) {
+        html += '<button type="button" class="num-btn" onclick="pressSegment(' + n + ')">' + n + '</button>';
+      }
+      html += '<button type="button" class="num-btn" onclick="pressSegment(25)">BULL</button>';
+    }
+    pad.innerHTML = html;
+  }
+
+  function applyKillerRule(match, activePlayer, seg, mult) {
+    var autokill = !!(store.killerOpts && store.killerOpts.autokill);
+    var sayMsg = '';
+
+    if (seg === activePlayer.killerNum) {
+      if (activePlayer.killerMeter < 3) {
+        var prev = activePlayer.killerMeter;
+        activePlayer.killerMeter = Math.min(3, activePlayer.killerMeter + mult);
+        if (activePlayer.killerMeter >= 3 && prev < 3) {
+          sayMsg = activePlayer.name + ' est Killer.';
+        }
+      } else if (autokill) {
+        activePlayer.killerMeter -= mult;
+        if (activePlayer.killerMeter <= -3) {
+          activePlayer.killerMeter = -3;
+          activePlayer.elim = true;
+          activePlayer.finished = true;
+          activePlayer.rank = ++match.finCounter;
+          sayMsg = activePlayer.name + ' éliminé.';
+        }
+      }
+    } else if (activePlayer.killerMeter >= 3 && seg >= 1 && seg <= 20) {
+      for (var i = 0; i < match.players.length; i++) {
+        var opp = match.players[i];
+        if (!opp.elim && opp.killerNum === seg) {
+          opp.killerMeter -= mult;
+          if (opp.killerMeter <= -3) {
+            opp.killerMeter = -3;
+            opp.elim = true;
+            opp.finished = true;
+            opp.rank = ++match.finCounter;
+            sayMsg = opp.name + ' éliminé.';
+          }
+          break;
+        }
+      }
+    }
+
+    var alive = match.players.filter(function (pl) { return !pl.elim; });
+    if (alive.length === 1 && match.players.length > 1) {
+      var winPl = alive[0];
+      winPl.finished = true;
+      winPl.rank = ++match.finCounter;
+      match.status = 'done';
+      sayMsg = 'Victoire de ' + winPl.name + '.';
+    }
+    return sayMsg;
+  }
+
+  // ---- Suggestions de finish (checkout) ----
+  var DART_VALUES = (function () {
+    var arr = [];
+    for (var n = 1; n <= 20; n++) {
+      arr.push({ v: n, label: String(n), isDouble: false });
+      arr.push({ v: n * 2, label: 'D' + n, isDouble: true });
+      arr.push({ v: n * 3, label: 'T' + n, isDouble: false });
+    }
+    arr.push({ v: 25, label: '25', isDouble: false });
+    arr.push({ v: 50, label: 'Bull', isDouble: true });
+    arr.sort(function (a, b) { return b.v - a.v; });
+    return arr;
+  })();
+
+  function tryFinishCombo(score, checkoutMode, dartsLeft) {
+    if (score <= 0) { return null; }
+    if (dartsLeft === 1) {
+      for (var i = 0; i < DART_VALUES.length; i++) {
+        var d = DART_VALUES[i];
+        if (d.v === score && (checkoutMode !== 'Double' || d.isDouble)) {
+          return [d.label];
+        }
+      }
+      return null;
+    }
+    for (var j = 0; j < DART_VALUES.length; j++) {
+      var dj = DART_VALUES[j];
+      var rem = score - dj.v;
+      if (rem <= 0) { continue; }
+      var sub = tryFinishCombo(rem, checkoutMode, dartsLeft - 1);
+      if (sub) { return [dj.label].concat(sub); }
+    }
+    return null;
+  }
+
+  function getFinishSuggestion(score, checkoutMode, dartsLeft) {
+    for (var k = 1; k <= dartsLeft; k++) {
+      var combo = tryFinishCombo(score, checkoutMode, k);
+      if (combo) { return combo; }
+    }
+    return null;
+  }
+
+  function renderFinishSuggestion() {
+    var el = document.getElementById('finishSuggestion');
+    if (!el) { return; }
+    var m = store.activeMatch;
+    var p = m && m.status === 'playing' ? m.players[m.turnIndex] : null;
+    if (!m || !p || m.modeType !== 'X01' || p.score <= 0 || p.score > 170) { el.style.display = 'none'; return; }
+    var dartsLeft = 3 - m.dartsInTurn;
+    var combo = getFinishSuggestion(p.score, m.checkout, dartsLeft);
+    if (!combo) { el.style.display = 'none'; return; }
+    el.style.display = '';
+    el.innerHTML = '<span class="muted">Finish conseillé pour ' + escapeHtml(p.name) + ' · reste ' + p.score + ' : </span><div class="checkout-routes">' + combo.map(function(label, index) { return '<button type="button" class="checkout-dart" aria-label="Jouer ' + escapeHtml(label) + '" onclick="enterSuggestedDart(' + JSON.stringify(label) + ')">' + escapeHtml(label) + (index === combo.length - 1 ? ' · sortie' : '') + '</button>'; }).join('') + '</div>';
+  }
+
+  window.enterSuggestedDart = function(label) {
+    var dart = parseThrowLabel(label);
+    multiplier = dart.mult;
+    window.pressSegment(dart.seg);
+  };
+
+  // ---- Fin de manche / set en X01 ----
+  function finalizeX01Leg(m, winner) {
+    winner.legsWon += 1;
+    var total = m.players.length;
+    var setWon = winner.legsWon >= m.legsToWin;
+    var matchWon = false;
+    if (setWon) {
+      winner.setsWon += 1;
+      for (var i = 0; i < total; i++) { m.players[i].legsWon = 0; }
+      matchWon = winner.setsWon >= m.setsToWin;
+    }
+    if (matchWon) {
+      winner.finished = true;
+      winner.rank = ++m.finCounter;
+      m.status = 'done';
+      m.lastTurnText = 'Victoire de ' + winner.name + ' !';
+      recordX01Turn(m, winner);
+      recordHistoryIfNeeded(m);
+      return 'Game shot ! Victoire de ' + winner.name;
+    }
+    // la partie continue : nouvelle manche (et nouveau set si besoin)
+    for (var j = 0; j < total; j++) {
+      m.players[j].score = m.startPoints;
+      m.players[j].hasStarted = !m.doubleIn;
+    }
+    if (setWon) {
+      m.setNumber += 1;
+      m.legNumber = 1;
+      m.lastTurnText = 'Set remporté par ' + winner.name;
+    } else {
+      m.legNumber += 1;
+      m.lastTurnText = 'Manche remportée par ' + winner.name;
+    }
+    m.startingPlayerIdx = (m.startingPlayerIdx + 1) % total;
+    m.turnIndex = m.startingPlayerIdx;
+    m.dartsInTurn = 0;
+    return setWon ? ('Set pour ' + winner.name) : ('Manche pour ' + winner.name);
+  }
+
+  function pushUndoSnapshot(m) {
+    m.undoStack = Array.isArray(m.undoStack) ? m.undoStack : [];
+    m.undoStack.push(JSON.stringify({
+      players: m.players, turnIndex: m.turnIndex, dartsInTurn: m.dartsInTurn,
+      finCounter: m.finCounter, status: m.status, lastTurnText: m.lastTurnText,
+      legNumber: m.legNumber, setNumber: m.setNumber, startingPlayerIdx: m.startingPlayerIdx,
+      roundNumber: m.roundNumber, turnsInRound: m.turnsInRound,
+      turnDarts: Array.isArray(m.turnDarts) ? m.turnDarts : [],
+      recorded: !!m._recorded, eloUpdated: !!m._eloUpdated
+    }));
+  }
+
+  window.pressSegment = function (seg) {
+    var m = store.activeMatch;
+    if (!m || m.status !== 'playing') { return; }
+
+    pushUndoSnapshot(m);
+    var p = m.players[m.turnIndex];
+    if (m.dartsInTurn === 0) { m.turnDarts = []; }
+    p.dartsThrownTotal = (Number(p.dartsThrownTotal) || 0) + 1;
+    var multUsed = (seg === 25 && multiplier === 3) ? 2 : multiplier;
+    var dartLabel = seg === 0 ? '0' : (seg === 25 ? (multUsed === 2 ? 'Bull' : '25') : (multUsed === 3 ? 'T' : (multUsed === 2 ? 'D' : '')) + seg);
+    var dartPoints = seg * multUsed;
+    if (m.modeType !== 'X01' && seg > 0) { playSfx('hit'); }
+    if (m.modeType === 'X01' && m.checkout === 'Double' && multUsed === 2) {
+      p.doubleAttempts = (p.doubleAttempts || 0) + 1;
+      if (seg > 0) { p.doubleHits = (p.doubleHits || 0) + 1; }
+    }
+    m.turnDarts = Array.isArray(m.turnDarts) ? m.turnDarts : [];
+    m.turnDarts.push({ label: dartLabel, points: dartPoints, seg: seg, multiplier: multUsed });
+    if (m.turnDarts.length > 3) { m.turnDarts = m.turnDarts.slice(-3); }
+
+    if (m.dartsInTurn === 0) {
+      p._turnPtsAcc = 0;
+      p._turnStatRecorded = false;
+      p._turnStartScore = p.score;
+      p._checkoutEligible = (m.modeType === 'X01' && p.score <= 170);
+      p._checkoutCounted = false;
+      p._roundHit = {};
+      p._roundPts = 0;
+      p._roundHitDouble = false;
+    }
+
+    var pts = dartPoints;
+    var spoken = '';
+    var turnFinished = false;
+
+    if (m.modeType === 'KILLER') {
+      spoken = applyKillerRule(m, p, seg, multUsed);
+      m.lastTurnText = p.name + ' : ' + (multUsed === 3 ? 'T' : (multUsed === 2 ? 'D' : '')) + seg + ' (Jauge ' + (p.killerMeter > 0 ? '+' : '') + p.killerMeter + ')';
+    } else if (m.modeType === 'X01') {
+      if (m.doubleIn && !p.hasStarted && multUsed !== 2) {
+        m.lastTurnText = p.name + ' : entrée en double — aucun score';
+        spoken = 'Entrée en double';
+        turnFinished = false;
+      } else {
+      if (m.doubleIn && !p.hasStarted && multUsed === 2) { p.hasStarted = true; }
+      var nextScore = p.score - pts;
+      var isBust = nextScore < 0 || (m.checkout === 'Double' && nextScore === 0 && multUsed !== 2) || (m.checkout === 'Double' && nextScore === 1);
+      if (isBust) {
+        p.score = p._turnStartScore;
+        p.pointsScoredTotal = Math.max(0, (Number(p.pointsScoredTotal) || 0) - (Number(p._turnPtsAcc) || 0));
+        p._turnPtsAcc = 0;
+        playSfx('bust');
+        m.lastTurnText = p.name + ' : Bust — retour à ' + p.score;
+        spoken = 'Bust';
+        turnFinished = true;
+      } else {
+        p.score = nextScore;
+        playSfx('hit');
+        p.pointsScoredTotal += pts;
+        p._turnPtsAcc += pts;
+        m.lastTurnText = p.name + ' : ' + pts + ' (reste ' + p.score + ')';
+        spoken = String(p.score);
+        if (p.score === 0) {
+          var checkoutValue = p._turnStartScore || pts;
+          if (checkoutValue > (p.bestCheckout || 0)) { p.bestCheckout = checkoutValue; }
+          if (p._checkoutEligible && !p._checkoutCounted) {
+            p.checkoutAttempts += 1; p.checkoutHits += 1; p._checkoutCounted = true;
+          }
+          if (p._turnPtsAcc > p.bestTurn) { p.bestTurn = p._turnPtsAcc; }
+          spoken = finalizeX01Leg(m, p);
+          turnFinished = true;
+        } else if (p._turnPtsAcc === 180) {
+          spoken = 'Cent quatre-vingts !';
+        }
+      }
+      if (p._checkoutEligible && !p._checkoutCounted && (isBust || m.dartsInTurn + 1 >= 3)) {
+        p.checkoutAttempts += 1; p._checkoutCounted = true;
+      }
+      }
+    } else if (m.modeType === 'AROUND_CLOCK') {
+      if (seg === p.clockTarget) {
+        p.clockTarget += 1;
+        m.lastTurnText = p.name + ' : cible ' + seg + ' validée';
+        spoken = String(p.clockTarget);
+        if (p.clockTarget > 20) {
+          p.finished = true;
+          p.rank = ++m.finCounter;
+          m.status = 'done';
+          spoken = 'Game shot ! Victoire de ' + p.name;
+        }
+      } else {
+        m.lastTurnText = p.name + ' : visait ' + p.clockTarget + ', touché ' + seg;
+      }
+    } else if (m.modeType === 'CRICKET') {
+      if (CRICKET_NUMS.indexOf(seg) === -1) {
+        m.lastTurnText = p.name + ' : Manqué';
+        spoken = 'Manqué';
+      } else {
+        var curMarks = p.marks[seg] || 0;
+        var addMarks = multUsed;
+        var closingMarks = Math.min(addMarks, 3 - curMarks);
+        var overflowMarks = addMarks - closingMarks;
+        p.marks[seg] = curMarks + closingMarks;
+        var cricketScoreValue = (seg === 25) ? 25 : seg;
+        var scoredPts = 0;
+        if (overflowMarks > 0) {
+          var opponentsOpen = m.players.some(function (op) { return op !== p && !op.finished && (op.marks[seg] || 0) < 3; });
+          if (opponentsOpen) {
+            scoredPts = overflowMarks * cricketScoreValue;
+            p.score += scoredPts;
+            p.pointsScoredTotal += scoredPts;
+          }
+        }
+        var cricketLabel = (seg === 25 ? 'Bull' : String(seg)) + ' x' + addMarks;
+        m.lastTurnText = p.name + ' : ' + cricketLabel + (scoredPts > 0 ? ' (+' + scoredPts + ')' : '') + ' — score ' + p.score;
+        spoken = scoredPts > 0 ? String(scoredPts) : (p.marks[seg] >= 3 ? 'Fermé' : 'Marque');
+
+        var hasClosedAll = function (pl) {
+          return CRICKET_NUMS.every(function (nn) { return (pl.marks[nn] || 0) >= 3; });
+        };
+        var activeCricketPlayers = m.players.filter(function (pl) { return !pl.finished; });
+        for (var ci = 0; ci < activeCricketPlayers.length; ci++) {
+          var cand = activeCricketPlayers[ci];
+          if (hasClosedAll(cand)) {
+            var leads = activeCricketPlayers.every(function (op) { return op === cand || cand.score >= op.score; });
+            if (leads) {
+              cand.finished = true;
+              cand.rank = ++m.finCounter;
+              m.status = 'done';
+              spoken = 'Game shot ! Victoire de ' + cand.name;
+              m.lastTurnText = 'Victoire de ' + cand.name + ' !';
+              break;
+            }
+          }
+        }
+      }
+    } else if (m.modeType === 'SHANGHAI') {
+      var shTarget = m.roundNumber;
+      if (seg === shTarget) {
+        p.score += pts;
+        p.pointsScoredTotal += pts;
+        p._roundHit[multUsed] = true;
+        m.lastTurnText = p.name + ' : ' + (multUsed === 3 ? 'Triple ' : (multUsed === 2 ? 'Double ' : '')) + shTarget + ' (+' + pts + ') — score ' + p.score;
+        spoken = String(pts);
+        if (p._roundHit[1] && p._roundHit[2] && p._roundHit[3]) {
+          p.finished = true;
+          p.rank = ++m.finCounter;
+          m.status = 'done';
+          spoken = 'Shanghai ! Victoire de ' + p.name;
+          m.lastTurnText = 'SHANGHAI ! Victoire de ' + p.name + ' !';
+        }
+      } else {
+        m.lastTurnText = p.name + ' : raté (cible ' + shTarget + ')';
+        spoken = 'Manqué';
+      }
+    } else if (m.modeType === 'BOBS27') {
+      if (seg === m.roundNumber && multUsed === 2) {
+        p._roundHitDouble = true;
+        m.lastTurnText = p.name + ' : D' + m.roundNumber + ' touché';
+        spoken = 'Touché';
+      } else {
+        m.lastTurnText = p.name + ' : visait D' + m.roundNumber;
+        spoken = '';
+      }
+    } else if (m.modeType === 'HALVE_IT') {
+      var hiTarget = HALVE_IT_TARGETS[m.roundNumber - 1];
+      var hiVal = 0;
+      if (hiTarget === 'D') { if (multUsed === 2) { hiVal = pts; } }
+      else if (hiTarget === 'T') { if (multUsed === 3) { hiVal = pts; } }
+      else if (hiTarget === 'B') { if (seg === 25) { hiVal = pts; } }
+      else if (seg === hiTarget) { hiVal = pts; }
+      p._roundPts = (p._roundPts || 0) + hiVal;
+      m.lastTurnText = p.name + ' : ' + (hiVal > 0 ? '+' + hiVal + ' ce tour' : 'rien ce tour') + ' (cible ' + roundTargetLabel(m) + ')';
+      spoken = hiVal > 0 ? String(hiVal) : '';
+    } else {
+      p.score += pts;
+      m.lastTurnText = p.name + ' : +' + pts + ' (total ' + p.score + ')';
+      spoken = String(p.score);
+    }
+
+    if (m.status === 'playing') {
+      if (!turnFinished) {
+        m.dartsInTurn += 1;
+        if (m.dartsInTurn >= 3) {
+          if (m.modeType === 'X01' && p._turnPtsAcc > p.bestTurn) { p.bestTurn = p._turnPtsAcc; }
+          if (m.modeType === 'BOBS27') {
+            var dblVal = m.roundNumber * 2;
+            if (p._roundHitDouble) { p.score += dblVal; p.pointsScoredTotal += dblVal; }
+            else { p.score -= dblVal; }
+          } else if (m.modeType === 'HALVE_IT') {
+            if ((p._roundPts || 0) > 0) { p.score += p._roundPts; p.pointsScoredTotal += p._roundPts; }
+            else { p.score = Math.floor(p.score / 2); }
+          }
+          if (m.maxRounds) {
+            m.turnsInRound = (m.turnsInRound || 0) + 1;
+            if (m.turnsInRound >= m.players.length) {
+              m.turnsInRound = 0;
+              m.roundNumber += 1;
+              if (m.roundNumber > m.maxRounds) { m.status = 'done'; }
+            }
+          }
+          if (m.status !== 'playing') { recordHistoryIfNeeded(m); }
+          else { advanceTurn(m, false); }
+        }
+      } else if (m.modeType === 'X01' && m.status === 'playing') {
+        if (spoken === 'Bust') { advanceTurn(m, true); }
+      } else {
+        advanceTurn(m, true);
+      }
+    } else {
+      if (m.modeType === 'X01') { recordX01Turn(m, p); }
+      recordHistoryIfNeeded(m);
+    }
+    if (m.status === 'done' && m._soundWinnerPlayed !== true) { m._soundWinnerPlayed = true; playSfx('winner'); }
+
+    window.setMultiplier(1);
+    saveStore();
+    renderActiveMatch();
+    speakFR(spoken);
+  };
+
+  window.missDart = function () {
+    pressSegment(0);
+  };
+
+  window.nextPlayerTurn = function () {
+    var m = store.activeMatch;
+    if (!m || m.status !== 'playing') { return; }
+    pushUndoSnapshot(m);
+    advanceTurn(m, true);
+    setMultiplier(1);
+    saveStore();
+    renderActiveMatch();
+  };
+
+  window.undoDart = function () {
+    var m = store.activeMatch;
+    if (!m || !m.undoStack || m.undoStack.length === 0) { return; }
+    var snap = JSON.parse(m.undoStack.pop());
+    m.players = snap.players;
+    m.turnIndex = snap.turnIndex;
+    m.dartsInTurn = snap.dartsInTurn;
+    m.finCounter = snap.finCounter;
+    m.status = snap.status;
+    m.lastTurnText = snap.lastTurnText;
+    if (snap.legNumber !== undefined) { m.legNumber = snap.legNumber; }
+    if (snap.setNumber !== undefined) { m.setNumber = snap.setNumber; }
+    if (snap.startingPlayerIdx !== undefined) { m.startingPlayerIdx = snap.startingPlayerIdx; }
+    if (snap.roundNumber !== undefined) { m.roundNumber = snap.roundNumber; }
+    if (snap.turnsInRound !== undefined) { m.turnsInRound = snap.turnsInRound; }
+    m.turnDarts = Array.isArray(snap.turnDarts) ? snap.turnDarts : [];
+    if (m._recorded && !snap.recorded && m._recordUndo) {
+      store.history = m._recordUndo.history;
+      store.stats = m._recordUndo.stats;
+      store.roster = m._recordUndo.roster;
+      delete m._recordUndo;
+    }
+    m._recorded = !!snap.recorded;
+    m._eloUpdated = !!snap.eloUpdated;
+    setMultiplier(1);
+    saveStore();
+    renderActiveMatch();
+  };
+
+  function recordX01Turn(match, player) {
+    if (!match || match.modeType !== 'X01' || !player || player._turnStatRecorded) { return; }
+    player._turnStatRecorded = true;
+    var score = Math.max(0, Number(player._turnPtsAcc) || 0);
+    player._turnScores = Array.isArray(player._turnScores) ? player._turnScores : [];
+    player._turnScores.push(score);
+    if (score === 180) { player.finish180 = (player.finish180 || 0) + 1; }
+    if (score >= 140) { player.finish140 = (player.finish140 || 0) + 1; }
+    if (score >= 100) { player.finish100 = (player.finish100 || 0) + 1; }
+  }
+
+  function advanceTurn(m, forceNext) {
+    if (m.modeType === 'X01') { recordX01Turn(m, m.players[m.turnIndex]); }
+    m.dartsInTurn = 0;
+    var total = m.players.length;
+    for (var step = 1; step <= total; step++) {
+      var candIdx = (m.turnIndex + step) % total;
+      var cand = m.players[candIdx];
+      if (!cand.elim && !cand.finished) {
+        m.turnIndex = candIdx;
+        return;
+      }
+    }
+    if (forceNext) {
+      m.turnIndex = (m.turnIndex + 1) % total;
+    }
+  }
+
+  function recordHistoryIfNeeded(match) {
+    if (!match || match._recorded) { return; }
+    match._recordUndo = {
+      history: JSON.parse(JSON.stringify(store.history)),
+      stats: JSON.parse(JSON.stringify(store.stats)),
+      roster: JSON.parse(JSON.stringify(store.roster))
+    };
+    match._recorded = true;
+
+    var winner = null;
+    for (var i = 0; i < match.players.length; i++) {
+      if (match.players[i].rank === 1) { winner = match.players[i]; break; }
+    }
+    if (!winner && match.modeType !== 'X01') {
+      var sorted = match.players.slice().sort(function (a, b) { return b.score - a.score; });
+      if (sorted[0]) { winner = sorted[0]; }
+    }
+
+    store.history.unshift({
+      id: match.id,
+      date: match.date,
+      mode: match.modeType + (match.modeType === 'X01' ? ' ' + match.startPoints : ''),
+      status: match.status,
+      winnerName: winner ? winner.name : '—',
+      replayConfig: match.replayConfig || null,
+      replayPlayers: match.replayPlayers || match.players.map(function(pl){return {id:pl.id,name:pl.name,isBot:!!pl.isBot};}),
+      playerStats: match.players.map(function(pl){ return { id:pl.id, name:pl.name, dartsThrownTotal:pl.dartsThrownTotal||0, pointsScoredTotal:pl.pointsScoredTotal||0, turnScores:Array.isArray(pl._turnScores)?pl._turnScores.slice():[], doubleAttempts:pl.doubleAttempts||0, doubleHits:pl.doubleHits||0, finish180:pl.finish180||0, finish140:pl.finish140||0, finish100:pl.finish100||0 }; })
+    });
+    if (store.history.length > 50) { store.history.length = 50; }
+
+    if (match.status === 'done') {
+      if (match.modeType === 'X01' && !match._eloUpdated && winner && !winner.isBot && match.players.filter(function (pl) { return !pl.isBot; }).length > 1) {
+        var ratings = match.players.map(function (pl) { return getPlayerElo(pl); });
+        var winnerIdx = match.players.indexOf(winner);
+        var deltas = match.players.map(function () { return 0; });
+        for (var ei = 0; ei < match.players.length; ei++) {
+          if (ei === winnerIdx || match.players[ei].isBot) { continue; }
+          var expected = 1 / (1 + Math.pow(10, (ratings[ei] - ratings[winnerIdx]) / 400));
+          var delta = 24 * (1 - expected);
+          deltas[winnerIdx] += delta; deltas[ei] -= delta;
+        }
+        match.players.forEach(function (pl, pi) {
+          if (pl.isBot) { return; }
+          var updated = Math.max(0, Math.round(ratings[pi] + deltas[pi]));
+          var rosterPlayer = (store.roster || []).filter(function (r) { return (pl.id && r.id === pl.id) || r.name === pl.name; })[0];
+          if (rosterPlayer) { rosterPlayer.elo = updated; }
+          if (store.stats[pl.name]) { store.stats[pl.name].elo = updated; }
+          pl.elo = updated;
+        });
+        match._eloUpdated = true;
+      }
+      for (var j = 0; j < match.players.length; j++) {
+        var pl = match.players[j];
+        if (!store.stats[pl.name]) {
+          store.stats[pl.name] = { games: 0, wins: 0, dartsThrown: 0, pointsScored: 0, checkoutAttempts: 0, checkoutHits: 0, bestTurn: 0, bestCheckout: 0, elo: getPlayerElo(pl), byMode: {} };
+        }
+        var st = store.stats[pl.name];
+        st.byMode = st.byMode && typeof st.byMode === 'object' ? st.byMode : {};
+        st.games = Number(st.games) || 0; st.wins = Number(st.wins) || 0;
+        st.dartsThrown = Number(st.dartsThrown) || 0; st.pointsScored = Number(st.pointsScored) || 0;
+        st.checkoutAttempts = Number(st.checkoutAttempts) || 0; st.checkoutHits = Number(st.checkoutHits) || 0;
+        st.bestTurn = Number(st.bestTurn) || 0; st.bestCheckout = Number(st.bestCheckout) || 0;
+        st.doubleAttempts = Number(st.doubleAttempts) || 0; st.doubleHits = Number(st.doubleHits) || 0;
+        st.finish180 = Number(st.finish180) || 0; st.finish140 = Number(st.finish140) || 0; st.finish100 = Number(st.finish100) || 0;
+        st.games += 1;
+        var isWin = winner && winner.name === pl.name;
+        if (isWin) { st.wins += 1; }
+        st.dartsThrown += (pl.dartsThrownTotal || 0);
+        st.pointsScored += (pl.pointsScoredTotal || 0);
+        st.checkoutAttempts += (pl.checkoutAttempts || 0);
+        st.checkoutHits += (pl.checkoutHits || 0);
+        st.doubleAttempts += (pl.doubleAttempts || 0); st.doubleHits += (pl.doubleHits || 0);
+        st.finish180 += (pl.finish180 || 0); st.finish140 += (pl.finish140 || 0); st.finish100 += (pl.finish100 || 0);
+        if ((pl.bestTurn || 0) > st.bestTurn) { st.bestTurn = pl.bestTurn; }
+        if (match.modeType === 'X01' && (pl.bestCheckout || 0) > (st.bestCheckout || 0)) { st.bestCheckout = pl.bestCheckout; }
+        st.elo = pl.elo || getPlayerElo(pl);
+        if (!st.byMode[match.modeType]) { st.byMode[match.modeType] = { games: 0, wins: 0, dartsThrown: 0, pointsScored: 0, checkoutAttempts: 0, checkoutHits: 0, bestTurn: 0, bestCheckout: 0, doubleAttempts: 0, doubleHits: 0, finish180: 0, finish140: 0, finish100: 0 }; }
+        var stm = st.byMode[match.modeType];
+        stm.games = Number(stm.games) || 0; stm.wins = Number(stm.wins) || 0;
+        stm.dartsThrown = Number(stm.dartsThrown) || 0; stm.pointsScored = Number(stm.pointsScored) || 0;
+        stm.checkoutAttempts = Number(stm.checkoutAttempts) || 0; stm.checkoutHits = Number(stm.checkoutHits) || 0;
+        stm.bestTurn = Number(stm.bestTurn) || 0; stm.bestCheckout = Number(stm.bestCheckout) || 0;
+        stm.doubleAttempts = Number(stm.doubleAttempts) || 0; stm.doubleHits = Number(stm.doubleHits) || 0;
+        stm.finish180 = Number(stm.finish180) || 0; stm.finish140 = Number(stm.finish140) || 0; stm.finish100 = Number(stm.finish100) || 0;
+        stm.games += 1;
+        if (isWin) { stm.wins += 1; }
+        stm.dartsThrown += (pl.dartsThrownTotal || 0);
+        stm.pointsScored += (pl.pointsScoredTotal || 0);
+        stm.checkoutAttempts += (pl.checkoutAttempts || 0);
+        stm.checkoutHits += (pl.checkoutHits || 0);
+        stm.doubleAttempts += (pl.doubleAttempts || 0); stm.doubleHits += (pl.doubleHits || 0);
+        stm.finish180 += (pl.finish180 || 0); stm.finish140 += (pl.finish140 || 0); stm.finish100 += (pl.finish100 || 0);
+        if ((pl.bestTurn || 0) > stm.bestTurn) { stm.bestTurn = pl.bestTurn; }
+        if (match.modeType === 'X01' && (pl.bestCheckout || 0) > (stm.bestCheckout || 0)) { stm.bestCheckout = pl.bestCheckout; }
+      }
+    }
+    if (match.status === 'done' && match.championshipId) { recordChampionshipResult(match); }
+  }
+
+  function renderActiveMatch() {
+    var m = store.activeMatch;
+    if (!m) { return; }
+    var p = m.players[m.turnIndex];
+    var modeLabel = (m.modeType === 'X01') ? ('X01 (' + m.startPoints + ' · ' + (m.checkout === 'Double' ? 'Double Out' : 'Straight Out') + ')') : (OTHER_MODE_LABELS[m.modeType] || m.modeType);
+    var legSetInfo = '';
+    if (m.modeType === 'X01' && (m.setsToWin > 1 || m.legsToWin > 1)) {
+      legSetInfo = (m.setsToWin > 1 ? ' • Set ' + m.setNumber : '') + ' • Manche ' + m.legNumber;
+    } else if (m.maxRounds) {
+      legSetInfo = ' • Manche ' + Math.min(m.roundNumber, m.maxRounds) + '/' + m.maxRounds + ' (cible ' + roundTargetLabel(m) + ')';
+    }
+    document.getElementById('gameModeTitle').textContent = modeLabel + legSetInfo + (m.status === 'done' ? ' — Terminée' : '');
+    var champReturn = document.getElementById('championshipReturn');
+    if (champReturn) { champReturn.style.display = m.championshipId && m.status === 'done' ? '' : 'none'; }
+    document.getElementById('gameTurnInfo').textContent = (p ? 'Tour : ' + p.name : '') + ' • ' + (m.lastTurnText || '');
+    var replayBox = document.getElementById('gameReplayAction');
+    if (replayBox) replayBox.style.display = m.status === 'done' && m.replayConfig ? '' : 'none';
+    var dartEl = document.getElementById('turnDarts');
+    if (dartEl) {
+      var darts = Array.isArray(m.turnDarts) ? m.turnDarts : [];
+      dartEl.setAttribute('aria-label', darts.length ? 'Fléchettes de la volée : ' + darts.map(function (d, i) { return 'fléchette ' + (i + 1) + ', ' + d.label + ', ' + Number(d.points || 0) + ' points'; }).join('; ') : 'Aucune fléchette jouée dans cette volée');
+      dartEl.innerHTML = [0,1,2].map(function (i) {
+        var d = darts[i];
+        return d ? '<span class="dart-detail" aria-label="Fléchette ' + (i + 1) + ' : ' + escapeHtml(d.label) + ', ' + Number(d.points || 0) + ' points">' + (i + 1) + ': ' + escapeHtml(d.label) + '</span>' : '<span class="dart-detail pending" aria-label="Fléchette ' + (i + 1) + ' en attente">' + (i + 1) + ': —</span>';
+      }).join('');
+    }
+
+    var board = document.getElementById('gamePlayersBoard');
+    board.className = 'players-board layout-' + (store.tv.layout || 'grid');
+    board.innerHTML = m.players.map(function (pl, idx) {
+      var isAct = idx === m.turnIndex && m.status === 'playing';
+      var mainVal = pl.score;
+      var subVal = '';
+      if (m.modeType === 'KILLER') {
+        var sign = pl.killerMeter > 0 ? '+' : '';
+        mainVal = sign + pl.killerMeter;
+        subVal = 'N° ' + pl.killerNum + (pl.elim ? ' • Éliminé' : (pl.killerMeter >= 3 ? ' • KILLER' : ''));
+      } else if (m.modeType === 'AROUND_CLOCK') {
+        mainVal = 'Cible ' + Math.min(20, pl.clockTarget);
+      } else if (m.modeType === 'X01' && (m.setsToWin > 1 || m.legsToWin > 1)) {
+        subVal = (m.setsToWin > 1 ? 'Sets ' + pl.setsWon + ' • ' : '') + 'Manches ' + pl.legsWon;
+      }
+      return '<div class="player-card ' + (isAct ? 'active' : '') + ' ' + (pl.elim ? 'elim' : '') + '">' +
+        '<div class="player-name"><span>' + escapeHtml(pl.name) + ' <span class="elo-badge">ELO ' + getPlayerElo(pl) + '</span></span>' + (pl.rank === 1 ? '<span class="badge">1er</span>' : '') + '</div>' +
+        '<div class="player-score">' + mainVal + '</div>' +
+        '<div class="player-meta">' + subVal + '</div>' +
+        '</div>';
+    }).join('');
+    renderCricketBoard(m);
+    renderFinishSuggestion();
+    maybeScheduleBotTurn();
+  }
+
+  function renderCricketBoard(m) {
+    var el = document.getElementById('cricketBoard');
+    if (!el) { return; }
+    if (!m || m.modeType !== 'CRICKET') { el.style.display = 'none'; return; }
+    el.style.display = '';
+    var markSymbol = function (n) { return n >= 3 ? '⊗' : (n === 2 ? '✕' : (n === 1 ? '／' : '')); };
+    var head = '<tr><th>Numéro</th>' + m.players.map(function (pl) { return '<th>' + escapeHtml(pl.name) + '</th>'; }).join('') + '</tr>';
+    var rows = CRICKET_NUMS.map(function (num) {
+      var label = num === 25 ? 'Bull' : String(num);
+      var cells = m.players.map(function (pl) {
+        var n = (pl.marks && pl.marks[num]) || 0;
+        return '<td class="mark-cell ' + (n >= 3 ? 'closed' : 'open') + '">' + markSymbol(n) + '</td>';
+      }).join('');
+      return '<tr><td>' + label + '</td>' + cells + '</tr>';
+    }).join('');
+    el.innerHTML = '<table class="cricket-table"><thead>' + head + '</thead><tbody>' + rows + '</tbody></table>';
+  }
+
+  window.toggleCameraPanel = function () {
+    var panel = document.getElementById('cameraPanel');
+    var show = panel.style.display === 'none';
+    panel.style.display = show ? '' : 'none';
+    if (!show) { stopLocalCamera(); }
+  };
+
+  window.startLocalCamera = function () {
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { return; }
+      stopLocalCamera();
+      navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' } },
+        audio: false
+      }).then(function (stream) {
+        camStream = stream;
+        var vid = document.getElementById('targetVideo');
+        if (vid) { vid.srcObject = stream; }
+      }).catch(function () {});
+    } catch (e) {}
+  };
+
+  window.stopLocalCamera = function () {
+    try {
+      if (camStream) {
+        camStream.getTracks().forEach(function (t) { t.stop(); });
+        camStream = null;
+      }
+      var vid = document.getElementById('targetVideo');
+      if (vid) { vid.srcObject = null; }
+    } catch (e) {}
+  };
+
+  window.setCameraZoom = function (val) {
+    var z = parseFloat(val) || 1;
+    var vid = document.getElementById('targetVideo');
+    if (vid) { vid.style.transform = 'scale(' + z.toFixed(1) + ')'; }
+    document.getElementById('camZoomLabel').textContent = z.toFixed(1) + 'x';
+  };
+
+  window.addRosterPlayer = function () {
+    var inp = document.getElementById('rosterNameInput');
+    var val = (inp.value || '').trim();
+    if (!val) { return; }
+    if (store.roster.some(function (p) { return String(p.name || '').trim().toLocaleLowerCase() === val.toLocaleLowerCase(); })) {
+      inp.setCustomValidity('Ce nom existe déjà dans le carnet.'); inp.reportValidity(); return;
+    }
+    inp.setCustomValidity('');
+    store.roster.push({ id: 'pl_' + Date.now(), name: val, elo: 1000 });
+    inp.value = '';
+    saveStore();
+    renderRoster();
+  };
+
+  window.deleteRosterPlayer = function (id) {
+    store.roster = store.roster.filter(function (p) { return p.id !== id; });
+    saveStore();
+    renderRoster();
+  };
+
+  function renderRoster() {
+    var wrap = document.getElementById('rosterList');
+    if (!store.roster.length) {
+      wrap.innerHTML = '<div class="muted">Aucun joueur enregistré.</div>';
+      return;
+    }
+    wrap.innerHTML = store.roster.map(function (p) {
+      return '<div class="selected-item">' +
+        '<span>' + escapeHtml(p.name) + ' <span class="elo-badge">ELO ' + getPlayerElo(p) + '</span></span>' +
+        '<button type="button" class="btn btn-sm btn-danger" onclick="deleteRosterPlayer(\'' + p.id + '\')">Supprimer</button>' +
+        '</div>';
+    }).join('');
+  }
+
+  window.renderStats = function () {
+    var filter = document.getElementById('statsFilterSelect').value;
+    var tbody = document.getElementById('statsTableBody');
+    var names = Object.keys(store.stats);
+    if (!names.length) {
+      tbody.innerHTML = '<tr><td colspan="14" class="muted">Aucune statistique enregistrée.</td></tr>'; 
+      return;
+    }
+    var rows = names.map(function (name) {
+      var st = store.stats[name];
+      var src = st;
+      if (filter !== 'ALL') {
+        src = (st.byMode && st.byMode[filter]) || { games: 0, wins: 0, dartsThrown: 0, pointsScored: 0, checkoutAttempts: 0, checkoutHits: 0, bestTurn: 0 };
+      }
+      var g = src.games || 0;
+      var w = src.wins || 0;
+      var pct = g > 0 ? Math.round((w / g) * 100) : 0;
+      var thrown = Number(src.dartsThrown) || 0;
+      var scored = Number(src.pointsScored) || 0;
+      var avg3 = thrown > 0 ? (scored / thrown * 3).toFixed(1) : '—';
+      var finishPct = (src.checkoutAttempts || 0) > 0 ? Math.round((src.checkoutHits || 0) / src.checkoutAttempts * 100) + '%' : '—';
+      var bestTurn = (src.bestTurn || 0) > 0 ? src.bestTurn : '—';
+      var checkoutSource = filter === 'ALL' ? st : ((st.byMode && st.byMode[filter]) || {});
+      var bestCheckout = (checkoutSource.bestCheckout || 0) > 0 ? checkoutSource.bestCheckout : '—';
+      var x01src = filter === 'X01' ? src : ((st.byMode && st.byMode.X01) || {});
+      var doubles = Number(x01src.doubleAttempts) > 0 ? Math.round((Number(x01src.doubleHits)||0) / Number(x01src.doubleAttempts) * 100) + '%' : '—';
+      var recent = store.history.filter(function(h){ return /^X01(?:\s|$)/.test(h.mode||'') && Array.isArray(h.playerStats) && h.playerStats.some(function(q){return q.name===name;}); }).slice(0,5);
+      var recentVals = recent.map(function(h){var q=h.playerStats.filter(function(v){return v.name===name;})[0]; var darts=Number(q.dartsThrownTotal)||0; return darts ? (Number(q.pointsScoredTotal)||0)/darts*3 : null;}).filter(function(v){return v!==null;});
+      var recentAvg = recentVals.length ? (recentVals.reduce(function(a,b){return a+b;},0)/recentVals.length).toFixed(1) : '—';
+      var elo = isFinite(Number(st.elo)) ? Math.round(Number(st.elo)) : getPlayerElo({ name: name });
+      return { name: name, elo: elo, bestCheckout: bestCheckout, games: g, wins: w, pct: pct, avg3: avg3, finishPct: finishPct, bestTurn: bestTurn, c180:Number(src.finish180)||0, c140:Number(src.finish140)||0, c100:Number(src.finish100)||0, doubles:doubles, recentAvg:recentAvg };
+    }).sort(function (a, b) { return statsEloSortDescending ? b.elo - a.elo || b.wins - a.wins : a.elo - b.elo || b.wins - a.wins; });
+
+    tbody.innerHTML = rows.map(function (r) {
+      return '<tr><td>' + escapeHtml(r.name) + '</td><td>' + r.elo + '</td><td>' + r.bestCheckout + '</td><td>' + r.games + '</td><td>' + r.wins + '</td><td>' + r.pct + '%</td>' +
+        '<td>' + r.avg3 + '</td><td>' + r.finishPct + '</td><td>' + r.bestTurn + '</td><td>' + r.c180 + '</td><td>' + r.c140 + '</td><td>' + r.c100 + '</td><td>' + r.doubles + '</td><td>' + r.recentAvg + '</td></tr>';
+    }).join('');
+  };
+
+  window.replayMostRecentGame = function() {
+    var h = store.history[0], m = store.activeMatch;
+    var cfg = m && m.status === 'done' && m.replayConfig ? m.replayConfig : (h && h.replayConfig);
+    var players = m && m.status === 'done' && m.replayPlayers ? m.replayPlayers : (h && h.replayPlayers);
+    if (!cfg || !players || !players.length) return;
+    store.startConfig = Object.assign({}, store.startConfig, cfg, { selectedPlayers: players.map(function(pl){return {id:pl.id,name:pl.name,isBot:!!pl.isBot};}), randomOrder:false });
+    saveStore();
+    window.startMatchFromHome();
+  };
+
+  function renderHistory() {
+    var wrap = document.getElementById('historyList');
+    if (!store.history.length) {
+      wrap.innerHTML = '<div class="muted">Aucune partie dans l\'historique.</div>';
+      return;
+    }
+    wrap.innerHTML = store.history.map(function (h, index) {
+      var dt = new Date(h.date);
+      var dateStr = isNaN(dt.getTime()) ? '' : dt.toLocaleDateString('fr-FR') + ' ' + dt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      return '<div class="selected-item">' +
+        '<div><div>' + escapeHtml(h.mode) + ' <span class="badge">' + h.status.toUpperCase() + '</span></div><div class="muted">' + dateStr + ' • Vainqueur : ' + escapeHtml(h.winnerName) + '</div></div>' +
+        (index === 0 && h.replayConfig ? '<button type="button" class="btn btn-sm btn-primary" onclick="replayMostRecentGame()">Rejouer</button>' : '') + '</div>';
+    }).join('');
+  }
+
+  function syncSettingsForm() {
+    document.getElementById('setBrandTitle').value = store.brand.title || '';
+    document.getElementById('setBrandSub').value = store.brand.subtitle || '';
+    var prev = document.getElementById('setLogoPreview');
+    if (store.brand.logoDataUrl) {
+      prev.innerHTML = '<img src="' + store.brand.logoDataUrl + '" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">';
+    } else {
+      prev.textContent = getInitials(store.brand.title);
+    }
+
+    document.getElementById('voiceEnabledCheck').checked = !!store.voice.enabled;
+    document.getElementById('soundEnabledCheck').checked = !store.sound || store.sound.enabled !== false;
+    populateVoiceSelect();
+    document.getElementById('killerAutokillCheck').checked = !!(store.killerOpts && store.killerOpts.autokill);
+
+    document.getElementById('ambianceSelect').value = store.ambiance;
+    var ambVars = AMBIANCES[store.ambiance].vars;
+    document.getElementById('customBgColor').value = store.customColors.bg || ambVars['--bg'];
+    document.getElementById('customAccentColor').value = store.customColors.accent || ambVars['--accent'];
+
+    document.getElementById('tvFollowThemeCheck').checked = !!store.tv.followPhoneTheme;
+    document.getElementById('tvOwnThemeWrap').style.display = store.tv.followPhoneTheme ? 'none' : '';
+    document.getElementById('tvThemeSelect').value = store.tv.tvTheme || 'tv_pro';
+    document.getElementById('tvLayoutSelect').value = store.tv.layout || 'grid';
+    document.getElementById('tvShowLogoCheck').checked = store.tv.showLogo !== false;
+    document.getElementById('tvShowRulesCheck').checked = store.tv.showRules !== false;
+    document.getElementById('tvShowLastTurnCheck').checked = store.tv.showLastTurn !== false;
+    document.getElementById('tvShowClockCheck').checked = store.tv.showClock !== false;
+  }
+
+  var setLogoEl = document.getElementById('setLogoFile');
+  if (setLogoEl) {
+    setLogoEl.addEventListener('change', function (e) {
+      var file = e.target.files && e.target.files[0];
+      handleLogoUpload(file, function (dataUrl) {
+        store.brand.logoDataUrl = dataUrl;
+        saveStore();
+        renderApp();
+        syncSettingsForm();
+      });
+    });
+  }
+
+  window.clearBrandLogo = function () {
+    store.brand.logoDataUrl = '';
+    saveStore();
+    renderApp();
+    syncSettingsForm();
+  };
+
+  window.saveBrandFromSettings = function () {
+    var val = (document.getElementById('setBrandTitle').value || '').trim();
+    if (!val) { return; }
+    store.brand.title = val;
+    store.brand.subtitle = (document.getElementById('setBrandSub').value || '').trim();
+    store.brand.onboardingDone = true;
+    saveStore();
+    renderApp();
+  };
+
+  window.updateSoundSettings = function() {
+    store.sound = store.sound || {}; store.sound.enabled = !!document.getElementById('soundEnabledCheck').checked; saveStore();
+  };
+
+  window.updateVoiceSettings = function () {
+    store.voice.enabled = !!document.getElementById('voiceEnabledCheck').checked;
+    store.voice.voiceURI = document.getElementById('voiceSelect').value || '';
+    saveStore();
+  };
+
+  window.updateKillerOpts = function () {
+    store.killerOpts.autokill = !!document.getElementById('killerAutokillCheck').checked;
+    saveStore();
+  };
+
+  window.changeAmbiance = function (ambId) {
+    store.ambiance = AMBIANCES[ambId] ? ambId : 'tv_pro';
+    store.customColors.bg = '';
+    store.customColors.accent = '';
+    saveStore();
+    renderApp();
+    syncSettingsForm();
+  };
+
+  window.updateCustomColors = function () {
+    store.customColors.bg = document.getElementById('customBgColor').value;
+    store.customColors.accent = document.getElementById('customAccentColor').value;
+    saveStore();
+    renderApp();
+  };
+
+  window.resetCustomColors = function () {
+    store.customColors.bg = '';
+    store.customColors.accent = '';
+    saveStore();
+    renderApp();
+    syncSettingsForm();
+  };
+
+  window.updateTvSettings = function () {
+    store.tv.followPhoneTheme = !!document.getElementById('tvFollowThemeCheck').checked;
+    store.tv.tvTheme = document.getElementById('tvThemeSelect').value;
+    store.tv.layout = document.getElementById('tvLayoutSelect').value;
+    store.tv.showLogo = !!document.getElementById('tvShowLogoCheck').checked;
+    store.tv.showRules = !!document.getElementById('tvShowRulesCheck').checked;
+    store.tv.showLastTurn = !!document.getElementById('tvShowLastTurnCheck').checked;
+    store.tv.showClock = !!document.getElementById('tvShowClockCheck').checked;
+    document.getElementById('tvOwnThemeWrap').style.display = store.tv.followPhoneTheme ? 'none' : '';
+    saveStore();
+  };
+
+  function renderApp() {
+    applyAmbiance(document.documentElement, store.ambiance, store.customColors);
+    renderBrandIntoDom(
+      document.getElementById('topBrandLogo'),
+      document.getElementById('topBrandTitle'),
+      document.getElementById('topBrandSub'),
+      true
+    );
+    document.getElementById('tvSyncBadge').textContent = 'TV • ' + roomName;
+    renderHomeConfig();
+    if (store.activeMatch && store.activeMatch.status === 'playing') {
+      document.body.classList.add('game-playing');
+      document.querySelectorAll('.tab-panel').forEach(function (panel) { panel.style.display = 'none'; });
+      document.getElementById('tab-game').style.display = '';
+      renderNumpad();
+      renderActiveMatch();
+    } else {
+      document.body.classList.remove('game-playing');
+    }
+  }
+
+  function renderTvView() {
+    var tvAmb = store.tv.followPhoneTheme ? store.ambiance : (store.tv.tvTheme || 'tv_pro');
+    var overrides = store.tv.followPhoneTheme ? store.customColors : null;
+    applyAmbiance(document.documentElement, tvAmb, overrides);
+
+    renderBrandIntoDom(
+      document.getElementById('tvBrandLogo'),
+      document.getElementById('tvBrandTitle'),
+      document.getElementById('tvBrandSub'),
+      store.tv.showLogo !== false
+    );
+
+    var m = store.activeMatch;
+    var rulesEl = document.getElementById('tvRulesBanner');
+    if (store.tv.showRules === false) {
+      rulesEl.textContent = '';
+    } else if (m) {
+      var tvModeLabel = (m.modeType === 'X01') ? ('X01 ' + m.startPoints + ' • ' + (m.checkout === 'Double' ? 'Double Out' : 'Straight Out')) : (OTHER_MODE_LABELS[m.modeType] || m.modeType);
+      rulesEl.textContent = tvModeLabel + (m.maxRounds ? (' • Manche ' + Math.min(m.roundNumber, m.maxRounds) + '/' + m.maxRounds) : '');
+    } else {
+      rulesEl.textContent = 'En attente de partie';
+    }
+
+    var clockEl = document.getElementById('tvClockLabel');
+    if (store.tv.showClock === false) {
+      clockEl.textContent = '';
+    } else {
+      var now = new Date();
+      clockEl.textContent = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    var grid = document.getElementById('tvPlayersGrid');
+    grid.className = 'tv-grid layout-' + (store.tv.layout || 'grid');
+    if (!m || !m.players || m.players.length === 0) {
+      grid.innerHTML = '<div class="card"><div class="muted">Aucune partie en cours sur la salle "' + escapeHtml(roomName) + '".</div></div>';
+    } else {
+      grid.innerHTML = m.players.map(function (pl, idx) {
+        var isAct = idx === m.turnIndex && m.status === 'playing';
+        var val = m.modeType === 'KILLER' ? ((pl.killerMeter > 0 ? '+' : '') + pl.killerMeter) : (m.modeType === 'AROUND_CLOCK' ? 'Cible ' + Math.min(20, pl.clockTarget) : pl.score);
+        var meta = m.modeType === 'KILLER' ? ('N° ' + pl.killerNum + (pl.elim ? ' • Éliminé' : (pl.killerMeter >= 3 ? ' • KILLER' : ''))) : '';
+        if (m.modeType === 'CRICKET') {
+          var cricketMarks = CRICKET_NUMS.map(function (num) { return (pl.marks && pl.marks[num] >= 3) ? (num === 25 ? 'Bull' : num) : ''; }).filter(Boolean);
+          meta = 'Fermés : ' + (cricketMarks.length ? cricketMarks.join(' · ') : 'aucun');
+        } else if (m.modeType === 'X01' && (m.setsToWin > 1 || m.legsToWin > 1)) {
+          meta = (m.setsToWin > 1 ? 'Sets ' + pl.setsWon + ' · ' : '') + 'Manches ' + pl.legsWon;
+        }
+        return '<div class="player-card ' + (isAct ? 'active' : '') + ' ' + (pl.elim ? 'elim' : '') + '">' +
+          '<div class="player-name" style="font-size:20px;"><span>' + escapeHtml(pl.name) + ' <span class="elo-badge">ELO ' + getPlayerElo(pl) + '</span></span>' + (pl.rank === 1 ? '<span class="badge">1er</span>' : '') + '</div>' +
+          '<div class="tv-score">' + val + '</div>' +
+          '<div class="player-meta" style="font-size:15px;">' + meta + '</div>' +
+          '</div>';
+      }).join('');
+    }
+
+    var lastEl = document.getElementById('tvLastTurnBox');
+    if (store.tv.showLastTurn === false || !m || !m.lastTurnText) {
+      lastEl.style.display = 'none';
+    } else {
+      lastEl.style.display = '';
+      lastEl.textContent = 'Dernier coup : ' + m.lastTurnText;
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, function (ch) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+    });
+  }
+
+  try {
+    if (isTvView) {
+      document.body.className = 'tv-mode';
+      var appEl = document.getElementById('appShell');
+      var tvEl = document.getElementById('tvShell');
+      if (appEl) { appEl.style.display = 'none'; }
+      if (tvEl) { tvEl.style.display = 'block'; }
+      renderTvView();
+      setInterval(renderTvView, 15000);
+    } else {
+      document.body.className = 'has-bottom-nav';
+      var appEl2 = document.getElementById('appShell');
+      var tvEl2 = document.getElementById('tvShell');
+      if (tvEl2) { tvEl2.style.display = 'none'; }
+      if (appEl2) { appEl2.style.display = 'block'; }
+      renderApp();
+      populateVoiceSelect();
+      openOnboardingIfNeeded();
+    }
+  } catch (e) {
+    var safeApp = document.getElementById('appShell');
+    if (safeApp) { safeApp.style.display = 'block'; }
+  }
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+})();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"8607d2a720d14b038279025b2b5a82e5","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
