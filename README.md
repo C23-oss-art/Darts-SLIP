@@ -9,7 +9,7 @@ SLIP Darts est une application française de fléchettes, installable et utilisa
 3. L’application est alors publiée sur l’URL GitHub Pages du dépôt. Tous les chemins sont relatifs.
 4. Ouvrez une première fois le site en ligne puis, depuis le menu du navigateur, choisissez **Ajouter à l’écran d’accueil**. Le service worker met en cache l’application pour le jeu hors ligne.
 
-Le cache du service worker est en **v21**. Le panneau d’appairage affiche également « Version appairage v21 » pour confirmer la version chargée. En cas d’ancienne version persistante, fermez puis rouvrez l’application ou actualisez le site.
+Le cache du service worker était en **v21** dans cette version antérieure; le correctif v22 est décrit en fin de document. En cas d’ancienne version persistante, fermez puis rouvrez l’application ou actualisez le site.
 
 ## Jeux et parties
 
@@ -53,11 +53,15 @@ Le panneau d’appairage est contraint à la hauteur visible (`100vh` avec surch
 
 La version v19 a introduit l’affichage du QR sur la vue TV indépendamment du broker PeerJS. Depuis v21, le code QR est rendu en grille HTML/CSS locale. Le lien affiché ouvre la salle sur le téléphone (`?room=CODE`); l’état de connexion est séparé du code.
 
-Le cache service worker actuel est `slip-darts-v21`.
+Le cache service worker a été `slip-darts-v21` avant le correctif v22 décrit en fin de document.
 
 
 PeerJS 1.5.4 est inclus dans `peerjs.min.js`, chargé localement avant le code de l’application; aucun CDN PeerJS n’est requis. En cas d’échec du broker public `0.peerjs.com`, le code et le QR restent affichés et le statut indique de vérifier la connexion Internet de la TV.
 
 ## Correctif appairage vérifié v21
 
-Le QR de la vue TV est généré uniquement avec l’encodeur QR intégré et une grille HTML/CSS; l’affichage ne nécessite ni canvas ni data-URI. Le panneau s’ouvre automatiquement en mode TV, conserve le code/lien si l’encodeur échoue, et le statut indique clairement l’état de la liaison PeerJS. L’ouverture de `?room=CODE` sur un téléphone affiche le code et l’état d’hébergement pendant la tentative de connexion. Le cache du service worker est maintenant `slip-darts-v21`.
+Le QR de la vue TV est généré uniquement avec l’encodeur QR intégré et une grille HTML/CSS; l’affichage ne nécessite ni canvas ni data-URI. Le panneau s’ouvre automatiquement en mode TV, conserve le code/lien si l’encodeur échoue, et le statut indique clairement l’état de la liaison PeerJS. L’ouverture de `?room=CODE` sur un téléphone affiche le code et l’état d’hébergement pendant la tentative de connexion. Le cache du service worker de cette version était `slip-darts-v21`; le correctif v22 ci-dessous le met à jour.
+
+## Correctif démarrage TV et appairage v22
+
+En mode `?tv=1`, l’écran attend maintenant les données du téléphone au lieu de réafficher un tournoi ou une partie restaurés du stockage local. Le panneau QR/code s’ouvre à chaque démarrage. Le bouton fixe « Appairer » permet de le rouvrir à tout moment et la version `v22` reste affichée en permanence. Le cache du service worker est `slip-darts-v22`. Le générateur QR en grille HTML/CSS et la bibliothèque locale `peerjs.min.js` sont conservés.
