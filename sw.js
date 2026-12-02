@@ -1,4 +1,4 @@
-const CACHE_NAME = 'slip-darts-v17';
+const CACHE_NAME = 'slip-darts-v18';
 const PRECACHE_URLS = [
   './',
   './index.html',

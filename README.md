@@ -47,3 +47,10 @@ La version v14 ajoute une carte de résultat partageable en image (aperçu, part
 ## Correctifs appairage TV (v17)
 
 Le panneau d’appairage est contraint à la hauteur visible (`100vh` avec surcharge `100dvh`) et conserve le défilement si nécessaire; le QR est produit en image GIF avec largeur et hauteur intrinsèques explicites, puis limité à l’espace écran disponible. PeerJS reste embarqué pour conserver le fonctionnement hors ligne; deux CDN de secours sont essayés si le script intégré n’est pas disponible. Les erreurs distinguent le script absent, le broker inaccessible et les codes déjà occupés; les nouvelles tentatives réseau utilisent un délai exponentiel et détruisent l’instance Peer précédente. Un code de salle est généré de nouveau si le broker signale `unavailable-id`.
+
+
+## Correctif appairage TV v18
+
+La vue `?tv=1&room=CODE` affiche désormais dès son démarrage un panneau d’appairage avec le code de salle et un QR dessiné localement en canvas par l’encodeur QR intégré. L’affichage ne dépend pas du chargement du broker PeerJS. Le lien affiché ouvre la salle sur le téléphone (`?room=CODE`); l’état de connexion est séparé du code.
+
+Le cache de service worker est passé à `slip-darts-v18`.
