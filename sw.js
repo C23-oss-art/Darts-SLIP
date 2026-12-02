@@ -1,7 +1,8 @@
-const CACHE_NAME = 'slip-darts-v18';
+const CACHE_NAME = 'slip-darts-v19';
 const PRECACHE_URLS = [
   './',
   './index.html',
+  './peerjs.min.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'

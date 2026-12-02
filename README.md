@@ -9,7 +9,7 @@ SLIP Darts est une application française de fléchettes, installable et utilisa
 3. L’application est alors publiée sur l’URL GitHub Pages du dépôt. Tous les chemins sont relatifs.
 4. Ouvrez une première fois le site en ligne puis, depuis le menu du navigateur, choisissez **Ajouter à l’écran d’accueil**. Le service worker met en cache l’application pour le jeu hors ligne.
 
-Le cache du service worker est en **v17**. Le panneau d’appairage affiche également « Version appairage v17 » pour confirmer la version chargée. En cas d’ancienne version persistante, fermez puis rouvrez l’application ou actualisez le site.
+Le cache du service worker est en **v19**. Le panneau d’appairage affiche également « Version appairage v19 » pour confirmer la version chargée. En cas d’ancienne version persistante, fermez puis rouvrez l’application ou actualisez le site.
 
 ## Jeux et parties
 
@@ -44,13 +44,16 @@ En X01, l’annonce vocale intervient à la fin de la volée et annonce le total
 La version v14 ajoute une carte de résultat partageable en image (aperçu, partage natif de fichier lorsque disponible et téléchargement PNG de secours) après les parties terminées. Elle affiche le vainqueur, les résultats par joueur et la meilleure performance ; l’historique existant reste inchangé.
 
 
-## Correctifs appairage TV (v17)
+## Correctifs appairage TV (v17–v19)
 
-Le panneau d’appairage est contraint à la hauteur visible (`100vh` avec surcharge `100dvh`) et conserve le défilement si nécessaire; le QR est produit en image GIF avec largeur et hauteur intrinsèques explicites, puis limité à l’espace écran disponible. PeerJS reste embarqué pour conserver le fonctionnement hors ligne; deux CDN de secours sont essayés si le script intégré n’est pas disponible. Les erreurs distinguent le script absent, le broker inaccessible et les codes déjà occupés; les nouvelles tentatives réseau utilisent un délai exponentiel et détruisent l’instance Peer précédente. Un code de salle est généré de nouveau si le broker signale `unavailable-id`.
+Le panneau d’appairage est contraint à la hauteur visible (`100vh` avec surcharge `100dvh`) et conserve le défilement si nécessaire; le QR est produit en image GIF avec largeur et hauteur intrinsèques explicites, puis limité à l’espace écran disponible. PeerJS 1.5.4 est servi localement depuis `peerjs.min.js` et précaché par le service worker; l’affichage initial du code et du QR sur la TV est indépendant de la connexion au broker. Les erreurs distinguent le broker inaccessible et les codes déjà occupés; les nouvelles tentatives réseau utilisent un délai exponentiel et détruisent l’instance Peer précédente. Un code de salle est généré de nouveau si le broker signale `unavailable-id`.
 
 
-## Correctif appairage TV v18
+## Correctif appairage TV v19
 
 La vue `?tv=1&room=CODE` affiche désormais dès son démarrage un panneau d’appairage avec le code de salle et un QR dessiné localement en canvas par l’encodeur QR intégré. L’affichage ne dépend pas du chargement du broker PeerJS. Le lien affiché ouvre la salle sur le téléphone (`?room=CODE`); l’état de connexion est séparé du code.
 
-Le cache de service worker est passé à `slip-darts-v18`.
+Le cache de service worker est passé à `slip-darts-v19`.
+
+
+PeerJS 1.5.4 est inclus dans `peerjs.min.js`, chargé localement avant le code de l’application; aucun CDN PeerJS n’est requis. En cas d’échec du broker public `0.peerjs.com`, le code et le QR restent affichés et le statut indique de vérifier la connexion Internet de la TV.
