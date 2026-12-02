@@ -9,11 +9,11 @@ SLIP Darts est une application française de fléchettes, installable et utilisa
 3. L’application est alors publiée sur l’URL GitHub Pages du dépôt. Tous les chemins sont relatifs.
 4. Ouvrez une première fois le site en ligne puis, depuis le menu du navigateur, choisissez **Ajouter à l’écran d’accueil**. Le service worker met en cache l’application pour le jeu hors ligne.
 
-Le cache du service worker est en **v12** afin de mettre à jour les fichiers de cette édition. En cas d’ancienne version persistante, fermez puis rouvrez l’application ou actualisez le site.
+Le cache du service worker est en **v14** afin de mettre à jour les fichiers de cette édition. En cas d’ancienne version persistante, fermez puis rouvrez l’application ou actualisez le site.
 
 ## Jeux et parties
 
-Jouez en **X01 (301, 501 ou 701)** avec options Double In, sortie libre, Double Out ou Master Out, ainsi qu’à **Cricket, Killer, Shanghai, Bob’s 27, Around the Clock, High Score** et **Halve It**. Les manches et sets sont indiqués sur l’écran de partie. En X01, la trajectoire de sortie apparaît au premier plan (par exemple `T20 → T20 → D16`) et chaque segment suggéré peut être saisi directement. Les scores, avertissements de bust, joueurs et résultats restent consultables dans les vues existantes. Le Killer attribue désormais des numéros distincts (jusqu’à 20 participants), gère correctement les éliminations et désigne le dernier survivant comme rang 1, y compris dans les vues TV, l’historique et les tournois. Le mode autokill ne peut pas éliminer le dernier survivant.
+Jouez en **X01 (301, 501 ou 701)** avec options Double In, sortie libre, Double Out ou Master Out, ainsi qu’à **Cricket, Killer, Shanghai, Bob’s 27, Around the Clock, High Score** et **Halve It**. Les manches et sets sont indiqués sur l’écran de partie. En X01, la trajectoire de sortie apparaît au premier plan (par exemple `T20 → T20 → D16`) et chaque segment suggéré peut être saisi directement. Les scores, avertissements de bust, joueurs et résultats restent consultables dans les vues existantes. À la fin d’une partie, une carte graphique au style sombre récapitule le classement, les moyennes X01, le checkout et la meilleure performance ; son aperçu s’ouvre avant le partage ou le téléchargement PNG. La carte est générée localement sur le canevas, sans ressource externe, et les résultats continuent d’être enregistrés dans l’historique. Le Killer attribue désormais des numéros distincts (jusqu’à 20 participants), gère correctement les éliminations et désigne le dernier survivant comme rang 1, y compris dans les vues TV, l’historique et les tournois. Le mode autokill ne peut pas éliminer le dernier survivant.
 
 Le jeu conserve les tournois à élimination directe avec tableau, ainsi que le mode **multi-cibles** où l’on qualifie uniquement le vainqueur de chaque duel; les rencontres peuvent aussi être jouées avec score détaillé. Statistiques, historique, classement de la soirée et partage des résultats sont disponibles dans leurs onglets.
 
@@ -27,6 +27,12 @@ Les thèmes **Scène, Arena, Pub et Perso** conservent leurs réglages et palett
 
 Une victoire rapporte 3 points et le champion du tournoi reçoit 5 points bonus. Le podium est local à l’appareil et peut être remis à zéro dans **Réglages > Nouvelle soirée**. Le bouton de partage utilise le partage natif si disponible, sinon copie le texte du résultat.
 
-## Corrections et navigation (édition v12)
+## Corrections et améliorations (édition v14)
 
 Le classement Killer suit maintenant une convention cohérente : le dernier survivant obtient le rang 1 et les éliminations précédentes des rangs inférieurs, afin que le vainqueur affiché par l’écran de jeu, l’écran TV, le tournoi et le classement du soir soit le même. Une partie Killer exige de 2 à 20 joueurs pour conserver un numéro unique par joueur. La navigation comporte cinq destinations principales et les réglages/thèmes sont accessibles par l’icône ⚙ persistante, avec un raccourci de retour (y compris vers une partie en cours). High Score se termine après 10 volées par joueur; High Score, Bob’s 27 et Halve It attribuent le rang 1 au meilleur score final, tandis que Shanghai conserve sa victoire instantanée si un joueur réalise un Shanghai; le compteur de réussites de double en X01 ne double plus les impacts.
+
+
+En X01, l’annonce vocale intervient à la fin de la volée et annonce le total marqué (au lieu du score restant); un 180 est annoncé « Cent quatre-vingts ! ». Le réglage de voix reste disponible dans ⚙, avec sélection prioritaire d’une voix française (Google, Amélie ou Thomas si présente) et débit légèrement ralenti. L’écran de partie affiche les trois dernières volées X01 et met en évidence les 180.
+
+
+La version v14 ajoute une carte de résultat partageable en image (aperçu, partage natif de fichier lorsque disponible et téléchargement PNG de secours) après les parties terminées. Elle affiche le vainqueur, les résultats par joueur et la meilleure performance ; l’historique existant reste inchangé.
