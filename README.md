@@ -12,6 +12,12 @@ La TV demande un instantané complet à l’ouverture et si aucun état n’a é
 
 **Limite BroadcastChannel :** cette API relie les onglets/fenêtres de la même origine dans un même navigateur et profil de stockage. Elle ne transmet pas les données entre deux appareils distincts (téléphone et téléviseur séparé). Il faut servir les deux vues dans le même navigateur/profil pour cette étape basée uniquement sur BroadcastChannel.
 
+## Si la TV n’affiche rien
+
+Une ancienne version de l’application peut être servie depuis le cache du service worker. Pour forcer le rechargement : ouvrez les outils de développement du navigateur, puis **Application > Service Workers > Unregister**, et utilisez **Clear storage** pour effacer les données du site. Rechargez ensuite l’application. À défaut, essayez en navigation privée.
+
+**Rappel :** BroadcastChannel ne relie que les onglets/fenêtres du même navigateur et du même profil de stockage. Il ne relie pas un téléphone à un téléviseur distinct. Une étape ultérieure devra prendre en charge la communication entre appareils séparés.
+
 ## Fichiers
 
 - `index.html` : application complète, styles et scripts embarqués, mode téléphone et mode TV.

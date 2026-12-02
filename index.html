@@ -1435,13 +1435,13 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
         ts: Date.now(),
         state: completeState
       });
-    } catch (e) {}
+    } catch (e) { console.warn('BroadcastChannel: échec de diffusion de l’état.', e); }
   }
 
   function requestTvState() {
     if (!bc || !isTvView) { return; }
-    try { bc.postMessage({ type: 'hello', version: 1, room: roomName, ts: Date.now() }); } catch (e) {}
-    try { bc.postMessage({ type: 'state-request', version: 1, room: roomName, ts: Date.now() }); } catch (e) {}
+    try { bc.postMessage({ type: 'hello', version: 1, room: roomName, ts: Date.now() }); } catch (e) { console.warn('BroadcastChannel: échec d’envoi du message hello.', e); }
+    try { bc.postMessage({ type: 'state-request', version: 1, room: roomName, ts: Date.now() }); } catch (e) { console.warn('BroadcastChannel: échec de demande d’état.', e); }
   }
 
   try {
@@ -1467,6 +1467,7 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
       };
     }
   } catch (e) {
+    console.warn('BroadcastChannel: échec de création du canal.', e);
     bc = null;
   }
 
@@ -3377,6 +3378,7 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
       broadcastState();
     }
   } catch (e) {
+    console.error('Échec de l’initialisation du mode TV/app.', e);
     var safeApp = document.getElementById('appShell');
     if (safeApp) { safeApp.style.display = 'block'; }
   }
