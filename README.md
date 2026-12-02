@@ -1,25 +1,30 @@
-# SLIP Darts — TV V3.0 (synchronisation BroadcastChannel)
+# Darts-SLIP — TV V3.0 (relais inter-appareils)
 
-Application statique prête à publier sur GitHub Pages. Pour mettre à jour le dépôt, décompressez l’archive et téléversez/remplacez tout son contenu à la racine publiée.
+Application statique prête à publier sur GitHub Pages. Décompressez l’archive et téléversez tout son contenu à la racine publiée.
 
 ## Mode TV
 
-1. Ouvrez l’application sur le téléphone scoreur et démarrez ou reprenez une partie.
-2. Ouvrez la même URL dans un autre onglet ou une autre fenêtre du même navigateur/profil, avec `?tv=1` (par exemple `https://VOTRE-NOM.github.io/Darts-SLIP/?tv=1`).
-3. Pour isoler plusieurs parties dans des onglets du même navigateur, utilisez le même paramètre `room` sur le scoreur et l’écran : `?room=club&tv=1` côté TV.
+1. Sur le téléphone scoreur, ouvrez **Réglages > Salon & Compétition · synchronisation**.
+2. Pour synchroniser deux appareils distincts, configurez un endpoint de relais JSON public compatible **GET/PUT** et CORS, puis le même ID de salon sur téléphone et TV. Un choix possible est [JSONStorage](https://www.jsonstorage.net/) : son site annonce une API JSON sans authentification pour les essais, avec création (POST), lecture (GET), mise à jour (PUT) et CORS. Créez le bin avec l’interface/API du fournisseur et copiez son URL complète de lecture/écriture dans **URL du relais JSON**. La durée et les quotas de son offre peuvent évoluer; consultez le fournisseur.
+3. Enregistrez, puis appuyez sur **Créer le lien TV**. Ouvrez le lien affiché sur l’autre appareil (il comprend `?tv=1`, l’ID `room` et l’URL du relais). Vous pouvez également construire l’URL manuellement en reprenant ces paramètres.
+4. Gardez le même relais et le même ID de salon sur les appareils. La TV interroge le relais environ toutes les 1,2 seconde; le scoreur publie le store après sauvegarde, avec une courte temporisation pour regrouper les changements.
 
-La TV demande un instantané complet à l’ouverture puis, au plus toutes les 3 secondes, tant qu’aucune partie active n’est reçue. Le scoreur diffuse le store complet à chaque sauvegarde (dont le démarrage de partie) et répond à `hello`/`state-request`. La TV ne reconstruit pas le tableau sur une minuterie : elle le met à jour une fois par nouvel état. Si aucun scoreur/partie n’est disponible, elle reste sur l’écran d’attente. Le mode TV est en lecture seule.
+**Important — relais public :** l’URL de bin agit comme un secret partagé de fait : quiconque la connaît peut généralement consulter/remplacer le JSON. N’y placez aucune donnée confidentielle et ne partagez pas le lien TV publiquement. N’utilisez qu’un service dont les modalités vous conviennent. Ce relais est une commodité personnelle, pas un canal authentifié ou chiffré de bout en bout.
 
-**Limite BroadcastChannel :** cette API relie les onglets/fenêtres de la même origine dans un même navigateur et profil de stockage. Elle ne transmet pas les données entre deux appareils distincts (téléphone et téléviseur séparé). Il faut servir les deux vues dans le même navigateur/profil pour cette étape basée uniquement sur BroadcastChannel.
+### Sans relais
+
+Laissez l’URL vide : la synchronisation existante par **BroadcastChannel** reste active dans les onglets/fenêtres de même origine, navigateur et profil. Elle ne traverse pas les appareils. Le relais est optionnel; si sa configuration ou le réseau échoue, le canal local reste utilisable.
+
+### Réglages TV
+
+Les paramètres d’affichage TV se trouvent dans **Réglages > Affichage TV** sur le téléphone scoreur (ambiance, mise en page, logo, règles, dernier lancer, horloge). L’écran TV `?tv=1` est en lecture seule; il n’a pas de bouton paramètres/engrenage en haut à droite.
 
 ## Si la TV n’affiche rien
 
-Une ancienne version de l’application peut être servie depuis le cache du service worker. Pour forcer le rechargement : ouvrez les outils de développement du navigateur, puis **Application > Service Workers > Unregister**, et utilisez **Clear storage** pour effacer les données du site. Rechargez ensuite l’application. À défaut, essayez en navigation privée.
-
-**Rappel :** BroadcastChannel ne relie que les onglets/fenêtres du même navigateur et du même profil de stockage. Il ne relie pas un téléphone à un téléviseur distinct. Une étape ultérieure devra prendre en charge la communication entre appareils séparés.
+Vérifiez que le scoreur et la TV utilisent le même ID de salon et la même URL de relais, que l’endpoint accepte GET/PUT depuis le navigateur (CORS) et que le bin est accessible. Une ancienne version peut être en cache : **Application > Service Workers > Unregister**, puis **Clear storage**, puis rechargez. Le service worker a été incrémenté pour invalider l’ancien cache.
 
 ## Fichiers
 
-- `index.html` : application complète, styles et scripts embarqués, mode téléphone et mode TV.
-- `sw.js` : cache PWA mis à jour pour invalider l’ancien shell lors de la mise à jour.
-- `manifest.json`, `icon-192.png`, `icon-512.png` : métadonnées d’installation et icônes.
+- `index.html` : application complète, styles et scripts embarqués, téléphone et TV.
+- `sw.js` : cache PWA, version incrémentée.
+- `manifest.json`, `icon-192.png`, `icon-512.png` : métadonnées PWA et icônes.
