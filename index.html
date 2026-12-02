@@ -1356,7 +1356,10 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
   var tvAmbientUntil = 0;
   var tvCelebrationKey = '';
   var tvLastStateAt = 0;
+  var tvLastRequestAt = 0;
+  var tvLastRenderedSignature = '';
   var tvStateRequestTimer = null;
+  var tvAmbientRenderTimer = null;
   var roomName = 'pommiers';
 
   try {
@@ -1423,59 +1426,75 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
     broadcastState();
   }
 
-  function broadcastState() {
-    if (!bc || isTvView) { return; }
-    try {
-      // Diffuser un instantané JSON complet (sans référence mutable), jamais un delta.
-      var completeState = JSON.parse(JSON.stringify(store));
-      bc.postMessage({
-        type: 'state',
-        version: 1,
-        room: roomName,
-        ts: Date.now(),
-        state: completeState
+  // Module de synchronisation commun scoreur/TV. Une réponse répétée (hello +
+  // state-request) rafraîchit la présence mais ne relance pas le rendu si état inchangé.
+  function createDartsSync(isTv, room, onState) {
+    var channel = null;
+    var lastSignature = '';
+    function sendState() {
+      if (isTv || !channel) { return; }
+      try {
+        channel.postMessage({ type: 'state', version: 1, room: room, ts: Date.now(),
+          state: JSON.parse(JSON.stringify(store)) });
+      } catch (e) { console.warn('BroadcastChannel: échec de diffusion de l’état.', e); }
+    }
+    function requestState() {
+      if (!isTv || !channel) { return; }
+      tvLastRequestAt = Date.now();
+      ['hello', 'state-request'].forEach(function(type) {
+        try { channel.postMessage({ type: type, version: 1, room: room, ts: Date.now() }); }
+        catch (e) { console.warn('BroadcastChannel: échec d’envoi de ' + type + '.', e); }
       });
-    } catch (e) { console.warn('BroadcastChannel: échec de diffusion de l’état.', e); }
-  }
-
-  function requestTvState() {
-    if (!bc || !isTvView) { return; }
-    try { bc.postMessage({ type: 'hello', version: 1, room: roomName, ts: Date.now() }); } catch (e) { console.warn('BroadcastChannel: échec d’envoi du message hello.', e); }
-    try { bc.postMessage({ type: 'state-request', version: 1, room: roomName, ts: Date.now() }); } catch (e) { console.warn('BroadcastChannel: échec de demande d’état.', e); }
-  }
-
-  try {
-    if (typeof window.BroadcastChannel === 'function') {
-      bc = new window.BroadcastChannel(BROADCAST_CHANNEL);
-      bc.onmessage = function (ev) {
-        try {
+    }
+    try {
+      if (typeof window.BroadcastChannel === 'function') {
+        channel = new window.BroadcastChannel(BROADCAST_CHANNEL);
+        channel.onmessage = function(ev) {
           var message = ev && ev.data;
           if (!message || typeof message !== 'object') { return; }
-          if (message.room && message.room !== roomName) { return; }
-          if (!isTvView && (message.type === 'hello' || message.type === 'state-request')) {
-            broadcastState();
+          if (message.room && message.room !== room) { return; }
+          console.info('[Darts-SLIP sync]', isTv ? 'TV' : 'scoreur', 'message:', message.type,
+            message.type === 'state' ? 'partie active=' + !!(message.state && message.state.activeMatch && message.state.activeMatch.status === 'playing') : '');
+          if (!isTv && (message.type === 'hello' || message.type === 'state-request')) {
+            sendState();
             return;
           }
-          if (isTvView && message.type === 'state' && message.state && typeof message.state === 'object' && !Array.isArray(message.state)) {
-            // Remplacement atomique de tout le store : jeu, joueurs, volée,
-            // statistiques, progression set/manche/leg et écran d'ambiance.
-            store = message.state;
+          if (isTv && message.type === 'state' && message.state && typeof message.state === 'object' && !Array.isArray(message.state)) {
+            var signature;
+            try { signature = JSON.stringify(message.state); } catch (e) { return; }
+            var changed = signature !== lastSignature;
+            lastSignature = signature;
             tvLastStateAt = Date.now();
-            renderTvView();
+            onState(message.state, changed);
           }
-        } catch (e) {}
-      };
+        };
+      }
+    } catch (e) {
+      console.warn('BroadcastChannel: échec de création du canal.', e);
+      channel = null;
     }
-  } catch (e) {
-    console.warn('BroadcastChannel: échec de création du canal.', e);
-    bc = null;
+    return { broadcastState: sendState, requestState: requestState, close: function(){ if(channel) channel.close(); } };
   }
+
+  bc = createDartsSync(isTvView, roomName, function(nextState, changed) {
+    // Remplacement atomique du store; le rendu complet ne s’exécute que sur un nouvel état.
+    store = nextState;
+    try { tvLastRenderedSignature = JSON.stringify(nextState); } catch (e) {}
+    if (changed) { renderTvView(); }
+  });
+  function broadcastState() { if (bc && !isTvView) { bc.broadcastState(); } }
+  function requestTvState() { if (bc && isTvView) { bc.requestState(); } }
 
   try {
     window.addEventListener('storage', function (ev) {
       if (ev && ev.key === STORAGE_KEY && isTvView) {
-        store = loadStore();
-        renderTvView();
+        var storedState = loadStore();
+        var storedSignature = JSON.stringify(storedState);
+        if (storedSignature !== tvLastRenderedSignature) {
+          store = storedState;
+          tvLastRenderedSignature = storedSignature;
+          renderTvView();
+        }
       }
     });
   } catch (e) {}
@@ -3246,7 +3265,8 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
       store.tv.showLogo !== false
     );
 
-    var m = store.activeMatch;
+    var candidateMatch = store && store.activeMatch;
+    var m = candidateMatch && Array.isArray(candidateMatch.players) && candidateMatch.players.length && (candidateMatch.status === 'playing' || candidateMatch.status === 'done') ? candidateMatch : null;
     var rulesEl = document.getElementById('tvRulesBanner');
     var rulesLabel = m ? ((m.modeType === 'X01') ? ('X01 ' + m.startPoints + ' • ' + (m.doubleIn ? 'Double In · ' : '') + (m.checkout === 'Double' ? 'Double Out' : 'Straight Out')) : (OTHER_MODE_LABELS[m.modeType] || m.modeType)) : 'En attente de partie';
     if (m && m.status === 'playing' && m.modeType === 'X01') {
@@ -3298,16 +3318,9 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
         ambientPlayers = playersLine; showAmbient = true;
         tvCelebrationKey = m.id + ':' + (winner ? winner.id : 'done');
       } else {
-        var transition = (m.lastTurnText === 'Partie démarrée') || /^Manche remportée par |^Set remporté par /.test(m.lastTurnText || '');
-        var key = m.id + ':' + (m.legNumber||1) + ':' + (m.setNumber||1) + ':' + (m.lastTurnText||'');
-        if (transition && key !== tvAmbientKey) {
-          tvAmbientKey = key; tvAmbientUntil = nowMs + 4200;
-        }
-        if (transition && nowMs < tvAmbientUntil) {
-          title = (m.lastTurnText === 'Partie démarrée') ? 'QUE LA PARTIE COMMENCE' : m.lastTurnText.toUpperCase();
-          kicker = m.lastTurnText === 'Partie démarrée' ? 'NOUVEAU MATCH' : 'PROCHAINE MANCHE';
-          ambientPlayers = playersLine; format = formatLine; showAmbient = true;
-        }
+        // Une partie active ne passe jamais par l’écran d’attente/intro : le
+        // scoreboard devient visible dès le premier état reçu.
+        showAmbient = false;
       }
       legSetEl.textContent = isX01 ? ('SET ' + (m.setNumber||1) + ' / ' + (m.sets||1) + '   ·   MANCHE ' + (m.legNumber||1) + ' / ' + (m.legs||1)) : (m.maxRounds ? 'MANCHE ' + Math.min(m.roundNumber,m.maxRounds) + ' / ' + m.maxRounds : matchTitle);
       grid.innerHTML = m.players.map(function (pl, idx) {
@@ -3358,12 +3371,17 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
       if (appEl) { appEl.style.display = 'none'; }
       if (tvEl) { tvEl.style.display = 'block'; }
       renderTvView();
-      setInterval(renderTvView, 400);
-      // Retenter la reprise d’état en l’absence de réception pendant plus de 3 s.
+      // L’horloge seule est rafraîchie périodiquement : pas de reconstruction du scoreboard.
+      setInterval(function(){
+        var clock = document.getElementById('tvClockLabel');
+        if (clock && store.tv.showClock !== false) { clock.textContent = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
+      }, 15000);
+      // Tant qu’aucun état n’a été reçu, demander un état au plus toutes les 3 s.
       requestTvState();
       tvStateRequestTimer = setInterval(function () {
-        if (!tvLastStateAt || Date.now() - tvLastStateAt > 3000) { requestTvState(); }
-      }, 1000);
+        var active = store && store.activeMatch && store.activeMatch.status === 'playing';
+        if (!active && Date.now() - tvLastRequestAt >= 3000) { requestTvState(); }
+      }, 500); 
     } else {
       document.body.className = 'has-bottom-nav';
       var appEl2 = document.getElementById('appShell');
