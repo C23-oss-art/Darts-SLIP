@@ -10,7 +10,7 @@
 <title>SLIP Darts · la scène est à vous</title>
 <script>
 (function(){
-  var FLAG='slip_darts_force_refresh_v20_done';
+  var FLAG='slip_darts_force_refresh_v21_done';
   function flushAndReload(openPair){
     try {
       if (sessionStorage.getItem(FLAG)==='1') return false;
@@ -24,7 +24,7 @@
     Promise.all(jobs).then(function(){location.reload();});
     return true;
   }
-  window.__slipDartsForceRefreshV20=flushAndReload;
+  window.__slipDartsForceRefreshV21=flushAndReload;
   try { if(new URLSearchParams(location.search).get('tv')==='1') flushAndReload(false); } catch(e) {}
 })();
 </script>
@@ -1392,7 +1392,7 @@ body.victory-state #gamePlayersBoard .player-card.active { animation:winner-puls
     <div class="tv-pair-status"><span id="phoneTvDot" class="tv-status-dot"></span><span id="phoneTvStatus">En attente de la télévision</span></div>
     <div id="tvPairActions" class="tv-pair-actions"><button type="button" class="btn btn-primary" onclick="reconnectTvHost()">↻ Reconnecter la TV</button><button type="button" class="btn" onclick="copyTvLink()">Copier le lien</button><button type="button" class="btn" onclick="newTvRoomCode()">Nouveau code</button></div>
     <p class="muted" style="margin-bottom:0">Le code reste enregistré sur cet appareil. Connexion directe via PeerJS; même navigateur : synchronisation locale automatique.</p>
-    <div class="tv-pair-build">VERSION APPAIRAGE v20</div>
+    <div class="tv-pair-build">VERSION APPAIRAGE v21</div>
   </div>
 </div>
 
@@ -3729,7 +3729,7 @@ var qrcode = function() {
 }));
 
 </script>
-<script src="./peerjs.min.js?v=20"></script>
+<script src="./peerjs.min.js?v=21"></script>
 <script>
 (function () {
   var STORAGE_KEY = 'slip_darts_v29_state';
@@ -3882,6 +3882,7 @@ var qrcode = function() {
   var roomName = 'pommiers';
   var ROOM_STORAGE_KEY = 'slip_darts_tv_room';
   var roomCode = '';
+  var roomCodeFromUrl = false;
   var peer = null, peerConnection = null, peerRetryTimer = null, peerRole = '';
   var peerConnected = false, peerClosing = false;
   var tvOverlayTimer = null;
@@ -3889,6 +3890,7 @@ var qrcode = function() {
   try {
     var urlParams = new URLSearchParams(window.location.search || '');
     isTvView = urlParams.get('tv') === '1';
+    roomCodeFromUrl = !!urlParams.get('room');
     roomCode = (urlParams.get('room') || window.localStorage.getItem(ROOM_STORAGE_KEY) || '').toUpperCase();
     if (!/^[A-Z0-9]{4,6}$/.test(roomCode)) roomCode = '';
     roomName = roomCode || 'pommiers';
@@ -4169,7 +4171,7 @@ var qrcode = function() {
   } catch (e) {}
 
   var peerRetryCount = 0;
-  if (window.console && console.info) console.info('[SLIP Darts] appairage v20');
+  if (window.console && console.info) console.info('[SLIP Darts] appairage v21');
   function roomPeerId(code) { return 'slipdarts-' + String(code || '').toLowerCase(); }
   function peerCloudOptions() { return { host:'0.peerjs.com', port:443, secure:true }; }
   function setPairStatus(text, state) {
@@ -4263,38 +4265,36 @@ var qrcode = function() {
       peer.on('disconnected',function(){if(peerClosing)return;setPairStatus('Broker PeerJS injoignable — vérifiez la connexion Internet de la TV; reconnexion en cours','disconnected');try{if(peer&&!peer.destroyed)peer.reconnect();}catch(e){scheduleTvRetry('Broker PeerJS injoignable — vérifiez la connexion Internet de la TV');}});
     } catch(e) {scheduleTvRetry('Broker PeerJS injoignable — vérifiez la connexion Internet de la TV');}
   }
+  // QR autonome : matrice locale affichée en grille, sans canvas, image ni CDN.
   function renderPairQr(holder, link) {
-    var qr=qrcode(0,'M');qr.addData(link);qr.make();
-    var count=qr.getModuleCount(), quiet=4, pixels=240, total=count+quiet*2;
-    var img=document.createElement('img');
-    img.width=240;img.height=240;img.setAttribute('width','240');img.setAttribute('height','240');
-    img.alt='QR code de la salle TV';img.setAttribute('role','img');
+    if (!holder) return false;
     try {
-      var canvas=document.createElement('canvas');canvas.width=pixels;canvas.height=pixels;
-      var ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas 2D indisponible');
-      ctx.fillStyle='#fff';ctx.fillRect(0,0,pixels,pixels);ctx.fillStyle='#000';
-      for(var r=0;r<count;r++)for(var c=0;c<count;c++)if(qr.isDark(r,c)){
-        var x0=Math.floor((c+quiet)*pixels/total),y0=Math.floor((r+quiet)*pixels/total);
-        var x1=Math.ceil((c+quiet+1)*pixels/total),y1=Math.ceil((r+quiet+1)*pixels/total);
-        ctx.fillRect(x0,y0,x1-x0,y1-y0);
+      var qr=qrcode(0,'M');qr.addData(link);qr.make();
+      var count=qr.getModuleCount(), quiet=4, pixels=240, total=count+quiet*2;
+      var grid=document.createElement('div');
+      grid.setAttribute('role','img');
+      grid.setAttribute('aria-label','QR code de la salle TV');
+      grid.setAttribute('data-qr-grid','true');
+      grid.style.cssText='display:grid;width:240px;height:240px;max-width:100%;max-height:100%;grid-template-columns:repeat('+total+',minmax(0,1fr));grid-template-rows:repeat('+total+',minmax(0,1fr));background:#fff;overflow:hidden';
+      for(var y=0;y<total;y++)for(var x=0;x<total;x++){
+        var cell=document.createElement('div');
+        cell.style.background=(y>=quiet&&y<quiet+count&&x>=quiet&&x<quiet+count&&qr.isDark(y-quiet,x-quiet))?'#000':'#fff';
+        grid.appendChild(cell);
       }
-      var png=canvas.toDataURL('image/png');if(!png||png.length<1000)throw new Error('PNG data URI vide');
-      img.src=png;
-    } catch(canvasError) {
-      try {
-        var rects=[];
-        for(var y=0;y<count;y++)for(var x=0;x<count;x++)if(qr.isDark(y,x))rects.push('M'+(x+quiet)+' '+(y+quiet)+'h1v1h-1z');
-        var side=total,svg='<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 '+side+' '+side+'"><path fill="#fff" d="M0 0h'+side+'v'+side+'H0z"/><path fill="#000" d="'+rects.join(' ')+'"/></svg>';
-        img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
-      } catch(svgError) {
-        var grid=document.createElement('div');grid.setAttribute('role','img');grid.setAttribute('aria-label','QR code de la salle TV');
-        grid.style.cssText='display:grid;width:240px;height:240px;grid-template-columns:repeat('+total+',1fr);grid-template-rows:repeat('+total+',1fr);background:#fff';
-        for(var gy=0;gy<total;gy++)for(var gx=0;gx<total;gx++){var cell=document.createElement('div');cell.style.background=(gy>=quiet&&gy<quiet+count&&gx>=quiet&&gx<quiet+count&&qr.isDark(gy-quiet,gx-quiet))?'#000':'#fff';grid.appendChild(cell);}
-        holder.replaceChildren(grid);holder.setAttribute('data-qr-ready','true');return true;
-      }
+      holder.replaceChildren(grid);
+      holder.setAttribute('data-qr-ready','true');
+      holder.removeAttribute('data-qr-error');
+      return true;
+    } catch(qrError) {
+      holder.textContent='QR indisponible — utilisez le code affiché';
+      holder.style.cssText='display:grid;place-items:center;width:240px;height:240px;max-width:100%;padding:12px;background:#fff;color:#111;text-align:center;font-weight:800';
+      holder.removeAttribute('data-qr-ready');
+      holder.setAttribute('data-qr-error','true');
+      setPairStatus('QR indisponible — saisissez le code '+roomCode+' ou utilisez le lien affiché','disconnected');
+      return false;
     }
-    holder.replaceChildren(img);holder.setAttribute('data-qr-ready','true');return true;
   }
+
   function pairingUrl() {
     var u=new URL(window.location.href);u.searchParams.set('tv','1');u.searchParams.set('room',roomCode);return u.href;
   }
@@ -4311,8 +4311,19 @@ var qrcode = function() {
     var holder=document.getElementById('tvPairQr');if(holder)renderPairQr(holder,tvJoinUrl());
     setPairStatus('Code '+roomCode+' prêt — connexion au téléphone…','waiting');
   }
+  function openPhoneRoomStatus() {
+    var panel=document.getElementById('tvPairingPanel');
+    if(panel)panel.classList.add('open');
+    var code=document.getElementById('tvPairCode');if(code)code.textContent=roomCode;
+    var instructions=document.getElementById('tvPairInstructions');
+    if(instructions)instructions.textContent='Salle '+roomCode+' : ce téléphone héberge la partie. Gardez cette page ouverte; la télévision se connectera automatiquement.';
+    var url=document.getElementById('tvPairUrl');if(url)url.textContent=pairingUrl();
+    renderPairQr(document.getElementById('tvPairQr'),pairingUrl());
+    setPairStatus('Salle '+roomCode+' — connexion au broker PeerJS…','waiting');
+  }
+
   window.openTvPairing=function(){
-    if(window.__slipDartsForceRefreshV20&&window.__slipDartsForceRefreshV20(true))return;
+    if(window.__slipDartsForceRefreshV21&&window.__slipDartsForceRefreshV21(true))return;
     if(!roomCode){roomCode=Math.random().toString(36).slice(2,8).toUpperCase();roomCode=roomCode.padEnd(4,'X').slice(0,6);roomName=roomCode;window.localStorage.setItem(ROOM_STORAGE_KEY,roomCode);}
     var panel=document.getElementById('tvPairingPanel');if(panel)panel.classList.add('open');
     document.getElementById('tvPairCode').textContent=roomCode;
@@ -6462,12 +6473,28 @@ el.classList.remove('checkout-arrive'); void el.offsetWidth; el.classList.add('c
       if (appEl2) { appEl2.style.display = 'block'; }
       renderApp();
       populateVoiceSelect();
-      if(roomCode){startPhonePeer();}
+      if(roomCode){if(roomCodeFromUrl)openPhoneRoomStatus();startPhonePeer();}
       openOnboardingIfNeeded();
     }
   } catch (e) {
-    var safeApp = document.getElementById('appShell');
-    if (safeApp) { safeApp.style.display = 'block'; }
+    // Garder le panneau visible même si une autre partie de l'initialisation échoue.
+    if (isTvView) {
+      var safePanel=document.getElementById('tvPairingPanel');
+      if(safePanel)safePanel.classList.add('open');
+      if(!roomCode){roomCode=freshRoomCode();roomName=roomCode;try{window.localStorage.setItem(ROOM_STORAGE_KEY,roomCode);}catch(storageError){}}
+      var safeCode=document.getElementById('tvPairCode');if(safeCode)safeCode.textContent=roomCode;
+      var safeUrl=document.getElementById('tvPairUrl');if(safeUrl)safeUrl.textContent=tvJoinUrl();
+      try{renderPairQr(document.getElementById('tvPairQr'),tvJoinUrl());}catch(qrError){}
+      setPairStatus('Salle '+roomCode+' prête — utilisez le QR, le code ou le lien; liaison à vérifier','disconnected');
+    } else {
+      var safeApp = document.getElementById('appShell');
+      if (safeApp) { safeApp.style.display = 'block'; }
+      if(roomCode) {
+        var phonePanel=document.getElementById('tvPairingPanel');if(phonePanel)phonePanel.classList.add('open');
+        var phoneCode=document.getElementById('tvPairCode');if(phoneCode)phoneCode.textContent=roomCode;
+        setPairStatus('Salle '+roomCode+' — initialisation interrompue, rechargez la page','disconnected');
+      }
+    }
   }
 
   try { if(sessionStorage.getItem('slip_darts_open_pairing_after_refresh')==='1'){sessionStorage.removeItem('slip_darts_open_pairing_after_refresh');window.openTvPairing();} } catch(e) {}
@@ -6475,7 +6502,7 @@ el.classList.remove('checkout-arrive'); void el.offsetWidth; el.classList.add('c
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
       if(window.__slipDartsRefreshing)return;
-      navigator.serviceWorker.register('./sw.js?v=20').catch(function () {});
+      navigator.serviceWorker.register('./sw.js?v=21').catch(function () {});
     });
   }
 })();
