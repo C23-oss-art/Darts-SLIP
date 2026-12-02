@@ -1,14 +1,19 @@
-# SLIP Darts — version 26
+# SLIP Darts — TV V3.0 (synchronisation BroadcastChannel)
 
-Application de fléchettes prête pour GitHub Pages. Déposer ces fichiers à la racine du dépôt (ou du dossier publié).
+Application statique prête à publier sur GitHub Pages. Pour mettre à jour le dépôt, décompressez l’archive et téléversez/remplacez tout son contenu à la racine publiée.
 
-## Affichage TV
-Ouvrir la même adresse dans un second onglet/appareil avec `?tv=1` (par exemple `https://exemple.github.io/Darts/?tv=1`). Le contrôleur et l’écran TV communiquent via `BroadcastChannel` (`slip-darts-sync`) sur la même origine : l’application envoie l’état complet après chaque sauvegarde, et la TV demande l’état initial si elle s’ouvre après le contrôleur. Aucun service tiers ou réseau externe n’est utilisé.
+## Mode TV
 
-Les deux appareils doivent ouvrir le site sur la même origine et le navigateur doit prendre en charge `BroadcastChannel` (utiliser HTTPS pour GitHub Pages).
+1. Ouvrez l’application sur le téléphone scoreur et démarrez ou reprenez une partie.
+2. Ouvrez la même URL dans un autre onglet ou une autre fenêtre du même navigateur/profil, avec `?tv=1` (par exemple `https://VOTRE-NOM.github.io/Darts-SLIP/?tv=1`).
+3. Pour isoler plusieurs parties dans des onglets du même navigateur, utilisez le même paramètre `room` sur le scoreur et l’écran : `?room=club&tv=1` côté TV.
+
+La TV demande un instantané complet à l’ouverture et si aucun état n’a été reçu depuis plus de 3 secondes. Le scoreur diffuse le store complet à chaque sauvegarde et répond à `hello`/`state-request`. Si aucun scoreur n’est ouvert, la TV reste simplement sur l’écran d’attente. Le mode TV est en lecture seule.
+
+**Limite BroadcastChannel :** cette API relie les onglets/fenêtres de la même origine dans un même navigateur et profil de stockage. Elle ne transmet pas les données entre deux appareils distincts (téléphone et téléviseur séparé). Il faut servir les deux vues dans le même navigateur/profil pour cette étape basée uniquement sur BroadcastChannel.
 
 ## Fichiers
-- `index.html` : structure et mode TV activé par `?tv=1`.
-- `app.js`, `app.css` : logique applicative conservée et styles. Chargements relatifs avec cache-buster `v26`.
-- `sw.js` : service worker avec cache `v26`.
-- `manifest.json`, `icon-192.png`, `icon-512.png` : installation et icônes.
+
+- `index.html` : application complète, styles et scripts embarqués, mode téléphone et mode TV.
+- `sw.js` : cache PWA mis à jour pour invalider l’ancien shell lors de la mise à jour.
+- `manifest.json`, `icon-192.png`, `icon-512.png` : métadonnées d’installation et icônes.
