@@ -9,7 +9,7 @@ SLIP Darts est une application française de fléchettes, installable et utilisa
 3. L’application est alors publiée sur l’URL GitHub Pages du dépôt. Tous les chemins sont relatifs.
 4. Ouvrez une première fois le site en ligne puis, depuis le menu du navigateur, choisissez **Ajouter à l’écran d’accueil**. Le service worker met en cache l’application pour le jeu hors ligne.
 
-Le cache du service worker est en **v15** afin de mettre à jour les fichiers de cette édition. En cas d’ancienne version persistante, fermez puis rouvrez l’application ou actualisez le site.
+Le cache du service worker est en **v17**. Le panneau d’appairage affiche également « Version appairage v17 » pour confirmer la version chargée. En cas d’ancienne version persistante, fermez puis rouvrez l’application ou actualisez le site.
 
 ## Jeux et parties
 
@@ -42,3 +42,8 @@ En X01, l’annonce vocale intervient à la fin de la volée et annonce le total
 
 
 La version v14 ajoute une carte de résultat partageable en image (aperçu, partage natif de fichier lorsque disponible et téléchargement PNG de secours) après les parties terminées. Elle affiche le vainqueur, les résultats par joueur et la meilleure performance ; l’historique existant reste inchangé.
+
+
+## Correctifs appairage TV (v17)
+
+Le panneau d’appairage est contraint à la hauteur visible (`100vh` avec surcharge `100dvh`) et conserve le défilement si nécessaire; le QR est produit en image GIF avec largeur et hauteur intrinsèques explicites, puis limité à l’espace écran disponible. PeerJS reste embarqué pour conserver le fonctionnement hors ligne; deux CDN de secours sont essayés si le script intégré n’est pas disponible. Les erreurs distinguent le script absent, le broker inaccessible et les codes déjà occupés; les nouvelles tentatives réseau utilisent un délai exponentiel et détruisent l’instance Peer précédente. Un code de salle est généré de nouveau si le broker signale `unavailable-id`.
