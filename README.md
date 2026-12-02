@@ -1,22 +1,14 @@
-# SLIP Darts — version 25
+# SLIP Darts — version 26
 
-Application française de fléchettes, installable et utilisable localement. Les fonctions de jeu (X01, tournois, thèmes, joueurs, statistiques et historique) restent dans le cœur de l’application.
+Application de fléchettes prête pour GitHub Pages. Déposer ces fichiers à la racine du dépôt (ou du dossier publié).
 
-## Stabilité du cœur
+## Affichage TV
+Ouvrir la même adresse dans un second onglet/appareil avec `?tv=1` (par exemple `https://exemple.github.io/Darts/?tv=1`). Le contrôleur et l’écran TV communiquent via `BroadcastChannel` (`slip-darts-sync`) sur la même origine : l’application envoie l’état complet après chaque sauvegarde, et la TV demande l’état initial si elle s’ouvre après le contrôleur. Aucun service tiers ou réseau externe n’est utilisé.
 
-Le transport et l’appairage TV sont isolés dans `tv-sync.js`, chargé uniquement pour `?tv=1` ou un code valide `?room=ABC123`. Le cœur ne contient plus de pont de sauvegarde ni de code de transport. Le rendu TV dédié demeure dans le cœur pour préserver le tableau grand écran, mais il est actif uniquement lorsque le chargeur a défini `window.__tvMode` pour `?tv=1`; ce drapeau vaut faux en mode normal. Sans les paramètres ci-dessus, aucun script d’appairage ni appel réseau TV n’est exécuté.
-
-## Utiliser le mode TV (facultatif)
-
-1. Publiez tous les fichiers du dossier sur un hébergement web HTTPS.
-2. Sur l’écran TV, ouvrez `index.html?tv=1`. Le panneau d’appairage affiche le lien, le QR et l’état d’attente.
-3. Scannez le QR avec le téléphone qui tient les scores. La page téléphone rejoint automatiquement `?room=CODE`; les états de partie sont envoyés à ntfy.sh.
-
-Le mode TV et l’appairage nécessitent Internet sur les deux appareils. Le service public ntfy.sh n’assure pas la confidentialité des salons : ne partagez pas d’informations sensibles.
+Les deux appareils doivent ouvrir le site sur la même origine et le navigateur doit prendre en charge `BroadcastChannel` (utiliser HTTPS pour GitHub Pages).
 
 ## Fichiers
-
-- `index.html` : application et chargeur conditionnel.
-- `tv-sync.js` : appairage, synchronisation et encodeur QR embarqué, utilisé seulement avec les paramètres TV/salle.
-- `sw.js` : cache de l’application (v25).
+- `index.html` : structure et mode TV activé par `?tv=1`.
+- `app.js`, `app.css` : logique applicative conservée et styles. Chargements relatifs avec cache-buster `v26`.
+- `sw.js` : service worker avec cache `v26`.
 - `manifest.json`, `icon-192.png`, `icon-512.png` : installation et icônes.
