@@ -9,7 +9,7 @@ SLIP Darts est une application française de fléchettes, installable et utilisa
 3. L’application est alors publiée sur l’URL GitHub Pages du dépôt. Tous les chemins sont relatifs.
 4. Ouvrez une première fois le site en ligne puis, depuis le menu du navigateur, choisissez **Ajouter à l’écran d’accueil**. Le service worker met en cache l’application pour le jeu hors ligne.
 
-Le cache du service worker est en **v14** afin de mettre à jour les fichiers de cette édition. En cas d’ancienne version persistante, fermez puis rouvrez l’application ou actualisez le site.
+Le cache du service worker est en **v15** afin de mettre à jour les fichiers de cette édition. En cas d’ancienne version persistante, fermez puis rouvrez l’application ou actualisez le site.
 
 ## Jeux et parties
 
@@ -22,6 +22,12 @@ Le jeu conserve les tournois à élimination directe avec tableau, ainsi que le 
 L’accueil propose des cartes tactiles dédiées à l’entraînement, au jeu entre amis et à la compétition, complétées par une barre de navigation à cinq sections : Début, Joueurs, Statistiques, Tous les jeux et Compétition. L’icône ⚙ persistante en haut à droite ouvre les réglages et les thèmes depuis les écrans principaux; un bouton de retour y ramène à l’écran précédent ou à la partie en cours. Les avatars à initiales et couleurs stables facilitent le repérage des joueurs dans la partie, le podium et le tableau. Les animations de score, de sortie, de bust et de victoire respectent le réglage de réduction des animations du système.
 
 Les thèmes **Scène, Arena, Pub et Perso** conservent leurs réglages et palettes propres; les anciens thèmes enregistrés restent pris en charge. L’interface prend en charge les zones de sécurité des téléphones et adapte l’écran de saisie à un usage tactile. Pour l’affichage public, ouvrez l’adresse avec `?tv=1` : le mode TV conserve son tableau en direct, les propositions de sortie et le classement de soirée.
+
+### Appairage TV
+
+Sur le téléphone qui tient les scores, touchez **📺 Mode TV** : un code de salle et un QR code s’affichent. Scannez le QR code avec le téléphone utilisé pour l’écran TV, ou ouvrez/copiez l’adresse correspondante sur le navigateur de la TV. La vue TV se connecte au téléphone par PeerJS (canal de données pair-à-pair via le broker public `0.peerjs.com`); le code est conservé dans le stockage local des deux appareils. Le téléphone affiche l’état de connexion et propose **Reconnecter la TV**. Sur le même navigateur, BroadcastChannel et le stockage local restent utilisés automatiquement; `?tv=1` sans `room` garde ce mode local.
+
+**Dépannage :** gardez le téléphone hôte ouvert et connecté à Internet; vérifiez que la TV utilise le lien avec le même code, puis relancez **Reconnecter la TV** ou rechargez la TV. Si le broker public est momentanément indisponible ou si le code est déjà pris, la liaison distante peut échouer (la synchronisation locale reste disponible); réessayez pour obtenir un nouveau code. GitHub Pages fournit HTTPS, requis pour les fonctions PWA et adapté à la connexion sécurisée PeerJS. Le service worker conserve les fichiers de l’app hors ligne, mais l’appairage distant exige une connexion Internet et le broker PeerJS.
 
 ## Classement du soir
 
