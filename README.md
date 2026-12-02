@@ -1,4 +1,4 @@
-# SLIP Darts — édition TV v23
+# SLIP Darts — édition TV v24
 
 Application française de fléchettes, installable et locale. Les parties et fonctions de score restent utilisables sans appairage; seule la synchronisation vers une télévision requiert une connexion Internet. Le jumelage utilise ntfy.sh sans compte ni bibliothèque externe, via HTTP et Server-Sent Events.
 
@@ -10,9 +10,15 @@ Application française de fléchettes, installable et locale. Les parties et fon
 
 ## Démarrer une partie et la projeter
 
-1. Sur la TV, ouvrez `https://votre-site/.../index.html?tv=1`. La TV crée un code de salle aléatoire de 6 caractères, affiche le code en grand et un QR encodé localement par une grille HTML/CSS (sans canvas ni service QR externe).
-2. Sur le téléphone qui tient les scores, scannez le QR ou ouvrez le lien `?room=CODE` affiché. Le téléphone rejoint automatiquement la salle. Si le QR/lien ne fonctionne pas, ouvrez **📺 Mode TV**, saisissez le code de 6 caractères, puis touchez **Rejoindre**.
-3. Gardez le téléphone connecté à Internet et la page ouverte. L’état du jeu est envoyé à la TV à chaque sauvegarde; la TV affiche l’état de connexion et rafraîchit les scores reçus. Le bouton de jumelage sur la TV rouvre le QR/code. **Nouveau code** crée un autre salon; reconnecter réouvre l’abonnement au salon courant.
+1. Sur la TV, ouvrez `https://votre-site/.../index.html?tv=1`. Un salon aléatoire est créé et le panneau guidé affiche le lien, le QR et l’état d’attente.
+2. Scannez le QR avec le téléphone qui tient les scores. Le lien `?room=CODE` rejoint automatiquement la salle. En cas d’échec du scan, utilisez le bouton **Se connecter à la TV** sur le téléphone puis le code replié sous le QR.
+3. Gardez les deux pages ouvertes et connectées à Internet. Les scores sont envoyés à chaque sauvegarde. **Appairer** rouvre le panneau TV; **Tester sans téléphone** simule localement la réception d’un état.
+
+## Connecter la TV en 30 secondes
+
+1. Sur la télévision, ouvrez l’adresse du site suivie de `?tv=1` : le QR et le lien complets s’affichent.
+2. Sur le téléphone, scannez le QR : la page rejoint automatiquement la TV. Si le scan échoue, appuyez sur **Se connecter à la TV** et saisissez le code replié sous le QR.
+3. La TV affiche **✓ Téléphone connecté** dès le premier état reçu; laissez les deux pages ouvertes. **Tester sans téléphone** vérifie l’écran TV sans autre appareil.
 
 ## Protocole d’échange ntfy.sh
 
@@ -20,7 +26,7 @@ Application française de fléchettes, installable et locale. Les parties et fon
 - TV : abonnement navigateur `EventSource` en GET à `https://ntfy.sh/slip-<code>/sse`.
 - Téléphone → TV : POST à `https://ntfy.sh/slip-<code>` avec le corps JSON sérialisé en texte (`Content-Type: text/plain; charset=utf-8`). Le message `type: "state"` porte `room`, `client`, `ts`, `brand`, `ambiance`, `customColors`, `tv`, `roster`, `stats`, `tournament`, `evening` et `activeMatch`; ce sont les mêmes champs de l’instantané TV existant, avec suppression du journal d’annulation et réduction des champs volumineux si nécessaire pour rester dans les limites usuelles de message.
 - TV → téléphone : après réception valide, la TV publie un petit message `type: "ack"` sur le même topic, avec `room`, `client` (identifiant de la page téléphone) et `ts`. Le téléphone affiche « Télévision connectée — scores synchronisés » quand l’accusé lui revient.
-- Le flux SSE ntfy enveloppe le texte publié dans `message`; le client parse ce JSON et filtre sur `room`. La TV ignore les snapshots anciens grâce à leur horodatage.
+- Le flux SSE ntfy enveloppe le texte publié dans `message`; le client parse ce JSON et filtre sur `room`. La TV ignore les snapshots anciens grâce à leur horodatage. À la réception du premier état du téléphone, le panneau TV affiche **✓ Téléphone connecté**.
 
 L’API de publication utilise bien la forme documentée POST `/topic` lorsque le corps est du texte brut; le POST JSON ntfy, lui, doit être adressé à la racine du serveur avec une propriété `topic`. L’abonnement SSE suit le format `/topic/sse` pris en charge par EventSource. Documentation : [publication ntfy](https://docs.ntfy.sh/publish/) et [abonnement API ntfy](https://docs.ntfy.sh/subscribe/api/).
 
@@ -28,4 +34,4 @@ L’API de publication utilise bien la forme documentée POST `/topic` lorsque l
 
 Le téléphone fonctionne seul hors ligne et le mode TV reste affiché; les mises à jour distantes nécessitent toutefois Internet sur les deux appareils. L’absence de connexion ntfy est signalée dans le panneau, sans bloquer la partie locale. Vérifiez que les deux appareils utilisent le même code et une connexion Internet. Le service public ntfy.sh n’offre pas de confidentialité pour ces topics; ne transmettez pas d’informations sensibles.
 
-Le cache du service worker s’appelle `slip-darts-v23` et précache uniquement `index.html`. Le badge à l’écran indique également `v23`.
+Le cache du service worker s’appelle `slip-darts-v24` et précache uniquement `index.html`. Le badge à l’écran indique également `v24`.

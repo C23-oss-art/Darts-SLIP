@@ -10,7 +10,7 @@
 <title>SLIP Darts · la scène est à vous</title>
 <script>
 (function(){
-  var FLAG='slip_darts_force_refresh_v23_done';
+  var FLAG='slip_darts_force_refresh_v24_done';
   function flushAndReload(openPair){
     try {
       if (sessionStorage.getItem(FLAG)==='1') return false;
@@ -24,7 +24,7 @@
     Promise.all(jobs).then(function(){location.reload();});
     return true;
   }
-  window.__slipDartsForceRefreshV23=flushAndReload;
+  window.__slipDartsForceRefreshV24=flushAndReload;
   try { if(new URLSearchParams(location.search).get('tv')==='1') flushAndReload(false); } catch(e) {}
 })();
 </script>
@@ -742,32 +742,20 @@
   .mt-1 { margin-top: 8px; }
   .mt-2 { margin-top: 14px; }
 
-/* Appairage TV et barre d’état discrète */
-#tvPairingPanel{position:fixed;inset:0;z-index:10000;display:none;place-items:center;box-sizing:border-box;overflow:auto;padding:12px;background:rgba(3,8,15,.82);backdrop-filter:blur(8px);overscroll-behavior:contain}
+/* Parcours d'appairage guidé v24 */
+#tvPairingPanel{position:fixed;inset:0;z-index:10000;display:none;place-items:center;box-sizing:border-box;overflow:auto;padding:clamp(14px,3vw,40px);background:#07111df5;color:#f8fafc}
 #tvPairingPanel.open{display:grid}
-body.tv-mode #tvPairingPanel{background:rgba(3,8,15,.92)}
-body.tv-mode #tvPairActions{display:none}
-body.tv-mode .tv-pair-card{width:min(560px,100%);text-align:center}
-body.tv-mode .tv-pair-card h2{font-size:clamp(22px,3vw,32px)}
-body.tv-mode .tv-pair-qr{min-width:252px;min-height:252px}
-body.tv-mode .tv-pair-qr img{width:240px;height:240px;max-width:240px;max-height:240px;image-rendering:pixelated}
-body.tv-mode .tv-pair-code{font-size:clamp(40px,7vw,66px);letter-spacing:.22em}
-body.tv-mode .tv-pair-link{font-size:14px;color:var(--muted)}
-body.tv-mode .tv-pair-status{justify-content:center;font-size:16px;min-height:26px}
-.tv-pair-card{box-sizing:border-box;width:min(520px,100%);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);min-height:0;overflow:auto;overscroll-behavior:contain;padding:clamp(12px,2vh,20px);border:1px solid var(--border);border-radius:18px;background:var(--surface);box-shadow:0 24px 80px #0009}
-.tv-pair-card h2{margin:0 0 6px}
-.tv-pair-code{font-size:clamp(32px,8vw,54px);letter-spacing:.18em;font-weight:950;text-align:center;color:var(--accent);margin:6px 0}
-.tv-pair-qr{display:grid;place-items:center;box-sizing:border-box;margin:6px auto;padding:6px;background:#fff;border-radius:12px;width:fit-content;min-height:0;max-width:100%;flex:none}
-.tv-pair-qr img,.tv-pair-qr canvas,.tv-pair-qr svg{display:block;width:min(30vh,240px);width:min(30dvh,240px);height:auto;max-width:100%;max-height:min(30vh,240px);max-height:min(30dvh,240px);object-fit:contain}.tv-pair-qr img{width:240px;height:240px}
-.tv-pair-link{font-size:12px;overflow-wrap:anywhere;text-align:center}
-.tv-pair-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.tv-pair-status{display:flex;align-items:center;gap:8px;font-weight:750}
-.tv-pair-build{font-size:clamp(24px,5vw,42px);font-weight:1000;letter-spacing:.04em;line-height:1.1;text-align:center;color:#fff;background:#b42318;border:3px solid #fff;border-radius:12px;padding:10px 14px;margin:14px auto 4px;box-shadow:0 0 0 4px #b4231866}
-.tv-status-dot{width:11px;height:11px;display:inline-block;border-radius:50%;background:#e8a32a;box-shadow:0 0 0 3px #e8a32a22}.tv-status-dot.connected{background:#36d399;box-shadow:0 0 0 3px #36d39922}.tv-status-dot.disconnected{background:#ef6262;box-shadow:0 0 0 3px #ef626222}
-@media(max-width:480px){#tvPairingPanel{padding:8px}.tv-pair-card{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);padding:12px}.tv-pair-qr img,.tv-pair-qr canvas,.tv-pair-qr svg{width:min(30vh,220px);width:min(30dvh,220px);max-height:min(30vh,220px);max-height:min(30dvh,220px)}.tv-pair-code{font-size:clamp(30px,9vw,42px);letter-spacing:.14em}}
-@media(max-height:560px){.tv-pair-card{padding:10px}.tv-pair-qr{margin:4px auto;padding:4px}.tv-pair-qr img,.tv-pair-qr canvas,.tv-pair-qr svg{width:min(25vh,180px);width:min(25dvh,180px);max-height:min(25vh,180px);max-height:min(25dvh,180px)}.tv-pair-code{margin:4px 0}.tv-pair-actions{margin-top:6px}}
-#tvPairingButton{position:fixed;z-index:10002;right:clamp(14px,2vw,28px);bottom:clamp(14px,2vw,28px);border:2px solid #fff;border-radius:14px;padding:16px 24px;background:#0878c9;color:#fff;font-size:clamp(22px,2.4vw,34px);font-weight:950;box-shadow:0 8px 28px #0009;cursor:pointer}#tvPairingButton:hover{background:#0b91ed;transform:scale(1.03)}#tvVersionTag{position:fixed;z-index:10002;top:12px;right:14px;padding:5px 9px;border:1px solid #ffffff55;border-radius:999px;background:#081321eF;color:#fff;font-size:13px;font-weight:850;letter-spacing:.04em;pointer-events:none}
-#tvOverlayBar{position:fixed;z-index:50;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid #ffffff30;border-radius:999px;background:#081321eF;color:#fff;font-size:13px;box-shadow:0 8px 28px #0008;transition:opacity .25s}#tvOverlayBar.hidden{opacity:0;pointer-events:none}.tv-overlay-dot{width:9px;height:9px;border-radius:50%;background:#e8a32a}.tv-overlay-dot.connected{background:#36d399}.tv-overlay-dot.disconnected{background:#ef6262}#tvExitButton{border:0;border-radius:999px;padding:6px 10px;background:#21354b;color:white;font-weight:800}
+.tv-pair-card{width:min(100%,1000px);min-height:80vh;box-sizing:border-box;padding:clamp(18px,3vw,38px);border:1px solid #ffffff24;border-radius:26px;background:linear-gradient(145deg,#12243a,#09121f);box-shadow:0 28px 100px #0009;display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,2.3vh,26px);text-align:center}
+.tv-guide-head{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:16px}.tv-guide-kicker,.tv-step-label{font-weight:850;letter-spacing:.14em;color:#70c8ff;font-size:clamp(12px,1.2vw,16px)}.tv-guide-head h1{font-size:clamp(26px,4vw,48px);margin:5px 0 0}.tv-guide-version{font-size:14px;font-weight:850;padding:7px 12px;border:1px solid #ffffff36;border-radius:999px;color:#d9e9fa}.guide-dismiss{border:1px solid #ffffff36;border-radius:999px;background:#12243a;color:#d9e9fa;padding:7px 12px;font-weight:750;cursor:pointer}
+.tv-guide-step{padding:clamp(14px,2vw,24px);border:1px solid #ffffff20;border-radius:20px;background:#ffffff08}.tv-guide-step h2{font-size:clamp(22px,3vw,36px);margin:8px 0 12px}.tv-pair-link{font-size:clamp(14px,1.7vw,21px);overflow-wrap:anywhere;color:#b8d8f4;line-height:1.4;margin:8px auto;max-width:900px}
+.tv-pair-qr{display:grid;place-items:center;box-sizing:border-box;margin:12px auto;padding:8px;background:#fff;border-radius:12px;width:clamp(220px,30vw,340px);height:clamp(220px,30vw,340px);max-width:100%;overflow:hidden}.tv-pair-qr [data-qr-grid]{width:100%!important;height:100%!important}
+.tv-code-fallback{margin:12px auto 0;font-size:clamp(14px,1.5vw,18px);color:#e5edf6}.tv-code-fallback summary{cursor:pointer}.tv-code-fallback p{margin:7px 0;color:#b8c7d9}.tv-status-step{min-height:90px;display:grid;align-content:center}.tv-pair-status{display:flex;align-items:center;justify-content:center;gap:14px;font-weight:850;font-size:clamp(21px,3vw,34px);min-height:46px}.tv-status-dot{width:16px;height:16px;border-radius:50%;background:#e8a32a;box-shadow:0 0 0 5px #e8a32a22;flex:0 0 auto}.tv-status-dot.connected{background:#36d399;box-shadow:0 0 0 5px #36d39922}.tv-status-dot.disconnected{background:#ef6262;box-shadow:0 0 0 5px #ef626222}
+.tv-pair-actions{display:flex;justify-content:center;align-items:center;gap:16px}.tv-pair-actions .btn{font-size:14px;padding:9px 14px}.help-pop{position:relative;color:#c9d9ec;font-size:13px;text-align:left}.help-pop summary{cursor:pointer;list-style:none;padding:8px 12px;border:1px solid #ffffff35;border-radius:999px}.help-pop summary::-webkit-details-marker{display:none}.help-pop[open] div{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(300px,85vw);padding:10px 14px;border-radius:12px;border:1px solid #ffffff30;background:#101f31;box-shadow:0 10px 30px #0009;z-index:3}.help-pop p{margin:4px 0;white-space:nowrap}
+#tvPairingButton{position:fixed;z-index:10002;right:18px;bottom:18px;border:1px solid #ffffff55;border-radius:999px;padding:9px 15px;background:#0878c9;color:#fff;font-size:15px;font-weight:850;box-shadow:0 5px 20px #0008;cursor:pointer}#tvVersionTag{position:fixed;z-index:10002;top:12px;right:14px;padding:5px 9px;border:1px solid #ffffff55;border-radius:999px;background:#081321ef;color:#fff;font-size:13px;font-weight:850;pointer-events:none}
+#tvOverlayBar{position:fixed;z-index:50;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid #ffffff30;border-radius:999px;background:#081321ef;color:#fff;font-size:13px;box-shadow:0 8px 28px #0008;transition:opacity .25s}#tvOverlayBar.hidden{opacity:0;pointer-events:none}.tv-overlay-dot{width:9px;height:9px;border-radius:50%;background:#e8a32a}.tv-overlay-dot.connected{background:#36d399}.tv-overlay-dot.disconnected{background:#ef6262}#tvExitButton{border:0;border-radius:999px;padding:6px 10px;background:#21354b;color:white;font-weight:800}
+.phone-connect-screen{position:fixed;inset:0;z-index:10001;display:grid;place-items:center;padding:18px;background:#07111df5;color:#f8fafc}.phone-connect-card{width:min(100%,460px);padding:28px 22px;border:1px solid #ffffff26;border-radius:24px;background:linear-gradient(145deg,#14253a,#09121f);box-shadow:0 24px 70px #0009;text-align:center}.phone-connect-mark{font-size:48px}.phone-connect-card h1{font-size:28px;margin:8px 0}.phone-connect-card>p{color:#bdcde0;line-height:1.5}.phone-connect-cta{width:100%;min-height:60px;margin:14px 0 8px;border:0;border-radius:16px;background:#0878c9;color:white;font-size:20px;font-weight:900;cursor:pointer}.phone-connect-card form{text-align:left;margin-top:18px}.phone-connect-card form label{display:block;font-weight:800;margin-bottom:8px}.phone-connect-card input{width:100%;height:66px;border:2px solid #8ab9e0;border-radius:14px;background:#fff;color:#101827;text-align:center;font-size:34px;font-weight:900;letter-spacing:.2em;text-transform:uppercase}.phone-connect-card form .phone-connect-cta{margin-top:14px}.phone-connect-card #phoneCodeError{color:#ffb5b5;min-height:20px}.phone-connect-card .help-pop{display:inline-block;margin-top:14px}
+@media(max-height:760px){.tv-pair-card{min-height:0;gap:10px}.tv-pair-qr{width:min(26vw,250px);height:min(26vw,250px)}}
+@media(max-width:700px){body.tv-mode .tv-pair-card{min-height:0}.tv-guide-step{padding:13px}.tv-guide-head h1{font-size:26px}.tv-pair-qr{width:min(62vw,280px);height:min(62vw,280px)}}
 /* Mode TV V3 — tableau de score lisible à distance, indépendant du thème joueur. */
 body.tv-mode { min-height:100vh; padding:0; background:#070b12; color:#f5f7fb; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
 body.tv-mode #tvShell { min-height:100vh; background:radial-gradient(ellipse at 50% -20%,#19304a 0%,#0b1420 48%,#070b12 100%); }
@@ -1384,24 +1372,35 @@ body.victory-state #gamePlayersBoard .player-card.active { animation:winner-puls
 </div>
 
 <div id="tvPairingPanel" role="dialog" aria-modal="true" aria-labelledby="tvPairTitle">
-  <div class="tv-pair-card">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 id="tvPairTitle">Appairer une télévision</h2><button type="button" class="btn btn-sm" onclick="closeTvPairing()" aria-label="Fermer">✕</button></div>
-    <p id="tvPairInstructions" class="muted">Scannez le QR code avec le téléphone qui tient les scores, ou saisissez le code à 6 caractères sur ce téléphone.</p>
-    <div id="phoneRoomEntry" class="row-gap" style="margin:8px 0"><input id="phoneRoomCodeInput" type="text" maxlength="6" autocomplete="one-time-code" autocapitalize="characters" placeholder="CODE à 6 caractères" aria-label="Code de la salle TV" style="flex:1;min-width:180px;text-transform:uppercase"><button type="button" class="btn btn-primary" onclick="joinRoomManual()">Rejoindre</button></div>
-    <div id="tvPairCode" class="tv-pair-code">----</div>
-    <div id="tvPairQr" class="tv-pair-qr" aria-label="QR code de la vue TV"></div>
-    <div id="tvPairUrl" class="tv-pair-link"></div>
-    <div class="tv-pair-status"><span id="phoneTvDot" class="tv-status-dot"></span><span id="phoneTvStatus">En attente de la télévision</span></div>
-    <div id="tvPairActions" class="tv-pair-actions"><button type="button" class="btn btn-primary" onclick="reconnectTvHost()">↻ Reconnecter la TV</button><button type="button" class="btn" onclick="copyTvLink()">Copier le lien</button><button type="button" class="btn" onclick="newTvRoomCode()">Nouveau code</button></div>
-    <p class="muted" style="margin-bottom:0">La TV reçoit les scores par ntfy.sh. Le jeu reste entièrement utilisable hors ligne; seul l’appairage nécessite Internet. Les codes sont publics : choisissez une nouvelle salle après la partie.</p>
-    <div class="tv-pair-build">VERSION APPAIRAGE v23</div>
+  <main class="tv-pair-card">
+    <div class="tv-guide-head"><div><div class="tv-guide-kicker">SLIP DARTS · CONNEXION TV</div><h1 id="tvPairTitle">Connecter le téléphone</h1></div><div style="display:flex;align-items:center;gap:10px"><span class="tv-guide-version">v24</span><button type="button" class="guide-dismiss" onclick="closeTvPairing()">Réduire</button></div></div>
+    <section class="tv-guide-step">
+      <div class="tv-step-label">ÉTAPE 1</div><h2>Ouvrez l'app sur votre téléphone</h2>
+      <div id="tvPairUrl" class="tv-pair-link"></div>
+      <div id="tvPairQr" class="tv-pair-qr" aria-label="QR code de la vue TV"></div>
+      <details class="tv-code-fallback"><summary>Vous n'arrivez pas à scanner ? Tapez ce code : <strong id="tvPairCode">------</strong></summary><p>Sur le téléphone, appuyez sur « Se connecter à la TV » puis saisissez ce code.</p></details>
+    </section>
+    <section class="tv-guide-step tv-status-step"><div class="tv-step-label">ÉTAPE 2</div><div class="tv-pair-status"><span id="phoneTvDot" class="tv-status-dot"></span><span id="phoneTvStatus">En attente du téléphone…</span></div></section>
+    <div id="tvPairActions" class="tv-pair-actions"><button type="button" class="btn btn-sm" onclick="testTvConnection()">Tester sans téléphone</button><details class="help-pop"><summary>Aide</summary><div><p>1. Téléphone et TV doivent avoir Internet.</p><p>2. Scannez le QR ou saisissez le code.</p><p>3. Gardez les deux pages ouvertes.</p></div></details></div>
+  </main>
+</div>
+<div id="phoneConnectScreen" class="phone-connect-screen" role="dialog" aria-modal="true" aria-labelledby="phoneConnectTitle" style="display:none">
+  <div class="phone-connect-card">
+    <div class="phone-connect-mark">🎯</div><h1 id="phoneConnectTitle">Se connecter à la TV</h1>
+    <p id="phoneConnectMessage">Scannez le QR affiché sur la TV, ou connectez-vous avec son code.</p>
+    <button id="phoneConnectButton" class="phone-connect-cta" type="button" onclick="beginPhoneCodeEntry()">Se connecter à la TV</button>
+    <form id="phoneCodeForm" style="display:none" onsubmit="event.preventDefault();joinRoomManual()">
+      <label for="phoneRoomCodeInput">Code affiché sur la TV</label><input id="phoneRoomCodeInput" type="text" maxlength="6" autocomplete="one-time-code" autocapitalize="characters" placeholder="ABC123" aria-label="Code de la salle TV">
+      <button type="submit" class="phone-connect-cta">Valider le code</button>
+      <p id="phoneCodeError" role="status"></p>
+    </form>
+    <details class="help-pop"><summary>Aide</summary><div><p>1. Scannez le QR affiché sur la TV.</p><p>2. Sinon, appuyez ici et saisissez le code.</p><p>3. Gardez cette page ouverte pendant la partie.</p></div></details>
   </div>
 </div>
-
 <!-- VUE TV DÉDIÉE (?tv=1) -->
 <div id="tvShell" style="display:none;" onclick="toggleTvOverlay(event)">
   <button id="tvPairingButton" type="button" onclick="openTvPairing()" aria-label="Ouvrir le panneau d’appairage">📱 Appairer</button>
-  <span id="tvVersionTag" aria-label="Version 23">v23</span>
+  <span id="tvVersionTag" aria-label="Version 24">v24</span>
   <div id="tvOverlayBar"><span id="tvOverlayDot" class="tv-overlay-dot"></span><span id="tvOverlayStatus">Connexion TV…</span><button id="tvExitButton" type="button" onclick="exitTvView(event)">Quitter</button></div>
   <header class="tv-header">
     <div class="brand-left">
@@ -4181,7 +4180,7 @@ var qrcode = function() {
     });
   } catch (e) {}
 
-  if (window.console && console.info) console.info('[SLIP Darts] appairage ntfy v23');
+  if (window.console && console.info) console.info('[SLIP Darts] appairage ntfy v24');
   function setPairStatus(text, state) {
     var dot=document.getElementById('phoneTvDot'), label=document.getElementById('phoneTvStatus');
     if(dot){dot.className='tv-status-dot'+(state==='connected'?' connected':state==='disconnected'?' disconnected':'');}
@@ -4208,7 +4207,7 @@ var qrcode = function() {
     closeRoomEvents();
     if(!roomCode||typeof window.EventSource!=='function'){setPairStatus('Connexion temps réel indisponible dans ce navigateur','disconnected');return;}
     roomEvents=new EventSource(ntfyUrl(roomCode,'/sse'));
-    roomEvents.onopen=function(){roomConnected=true;if(isTvView)setPairStatus('Connecté au salon — en attente du téléphone','waiting');else {setPairStatus('Salon connecté — envoi de l’état à la TV','waiting');publishRoomMessage(makeTvPayload());}};
+    roomEvents.onopen=function(){roomConnected=true;if(isTvView)setPairStatus('En attente du téléphone…','waiting');else {setPairStatus('Salon connecté — envoi de l’état à la TV','waiting');publishRoomMessage(makeTvPayload());}};
     roomEvents.onmessage=function(event){
       var envelope;try{envelope=JSON.parse(event.data);}catch(e){return;}
       var message=envelope&&envelope.message;
@@ -4234,7 +4233,7 @@ var qrcode = function() {
       if(message.type!=='state'||(Number(message.ts)||0)<=lastTvPayloadTs)return;
       lastTvPayloadTs=Number(message.ts)||Date.now();
       acceptTvPayload(message);
-      setPairStatus('Téléphone connecté — scores à jour','connected');
+      setPairStatus('✓ Téléphone connecté','connected');
       publishRoomMessage({type:'ack',room:roomName,client:message.client||'',ts:Date.now()});
     });
   }
@@ -4247,7 +4246,11 @@ var qrcode = function() {
     var input=document.getElementById('phoneRoomCodeInput');if(input)input.value=roomCode;
     refreshPairPanel();startPhoneSync();return true;
   }
-  window.joinRoomManual=function(){var input=document.getElementById('phoneRoomCodeInput');joinRoom(input&&input.value);};
+  window.joinRoomManual=function(){var input=document.getElementById('phoneRoomCodeInput');var ok=joinRoom(input&&input.value);if(!ok){var e=document.getElementById('phoneCodeError');if(e)e.textContent='Code invalide : saisissez les 6 caractères affichés sur la TV.';}else showPhoneConnected();};
+  window.beginPhoneCodeEntry=function(){var b=document.getElementById('phoneConnectButton'),f=document.getElementById('phoneCodeForm'),i=document.getElementById('phoneRoomCodeInput');if(b)b.style.display='none';if(f)f.style.display='block';if(i)i.focus();};
+  var phoneConnectTimer=null;
+  function showPhoneConnected(){var screen=document.getElementById('phoneConnectScreen'),title=document.getElementById('phoneConnectTitle'),msg=document.getElementById('phoneConnectMessage'),button=document.getElementById('phoneConnectButton'),form=document.getElementById('phoneCodeForm');if(!screen)return;if(phoneConnectTimer)clearTimeout(phoneConnectTimer);if(title)title.textContent='Connecté à la TV ✓';if(msg)msg.textContent='Les scores vont maintenant s’afficher sur la télévision.';if(button)button.style.display='none';if(form)form.style.display='none';screen.style.display='grid';phoneConnectTimer=setTimeout(function(){screen.style.display='none';},1700);}
+  function showPhoneConnectStart(){var screen=document.getElementById('phoneConnectScreen');if(screen)screen.style.display='grid';}
   function restartTvWithNewCode(){
     closeRoomEvents();roomCode=freshRoomCode();roomName=roomCode;
     try{window.localStorage.setItem(ROOM_STORAGE_KEY,roomCode);}catch(e){}
@@ -4295,21 +4298,25 @@ var qrcode = function() {
     var url=document.getElementById('tvPairUrl');if(url)url.textContent=roomCode?pairingUrl():'';
     var entry=document.getElementById('phoneRoomEntry');if(entry)entry.style.display=isTvView?'none':'flex';
     var holder=document.getElementById('tvPairQr');if(holder&&roomCode)renderPairQr(holder,pairingUrl());
-    if(panel)panel.classList.add('open');
+    if(panel&&isTvView)panel.classList.add('open');
     var input=document.getElementById('phoneRoomCodeInput');if(input)input.value=roomCode||'';
   }
   function openTvJoinPanel() {
     if(!roomCode){roomCode=freshRoomCode();roomName=roomCode;try{window.localStorage.setItem(ROOM_STORAGE_KEY,roomCode);}catch(e){}}
     refreshPairPanel();
-    setPairStatus('Code '+roomCode+' prêt — ouvrez cette salle sur le téléphone','waiting');
+    setPairStatus('En attente du téléphone…','waiting');
   }
   function openPhoneRoomStatus() {
     refreshPairPanel();
-    setPairStatus('Salle '+roomCode+' — connexion au salon ntfy.sh…','waiting');
+    showPhoneConnected();
+    setPairStatus('Connexion à la TV…','waiting');
   }
 
+  window.testTvConnection=function(){if(!isTvView)return;var demo=makeTvPayload();demo.type='state';demo.room=roomName;demo.client='demo-phone';demo.ts=Math.max(Date.now(),lastTvPayloadTs+1);lastTvPayloadTs=demo.ts;acceptTvPayload(demo);setPairStatus('✓ Téléphone connecté (test)','connected');};
   window.openTvPairing=function(){
     if(isTvView){openTvJoinPanel();return;}
+    if(roomCode){showPhoneConnected();return;}
+    showPhoneConnectStart();return;
     refreshPairPanel();
     if(roomCode){setPairStatus('Salle '+roomCode+' — envoi des scores à la TV…','waiting');publishRoomMessage(makeTvPayload());}
     else setPairStatus('Saisissez le code affiché sur la TV pour rejoindre sa salle','waiting');
@@ -6468,7 +6475,7 @@ el.classList.remove('checkout-arrive'); void el.offsetWidth; el.classList.add('c
       renderApp();
       populateVoiceSelect();
       if(roomCode&&roomCodeFromUrl){openPhoneRoomStatus();startPhoneSync();}
-      openOnboardingIfNeeded();
+      else showPhoneConnectStart();
     }
   } catch (e) {
     // Garder le panneau visible même si une autre partie de l'initialisation échoue.
@@ -6484,10 +6491,9 @@ el.classList.remove('checkout-arrive'); void el.offsetWidth; el.classList.add('c
       var safeApp = document.getElementById('appShell');
       if (safeApp) { safeApp.style.display = 'block'; }
       if(roomCode) {
-        var phonePanel=document.getElementById('tvPairingPanel');if(phonePanel)phonePanel.classList.add('open');
-        var phoneCode=document.getElementById('tvPairCode');if(phoneCode)phoneCode.textContent=roomCode;
-        setPairStatus('Salle '+roomCode+' — initialisation interrompue, rechargez la page','disconnected');
-      }
+        showPhoneConnected();
+        setPairStatus('Connexion interrompue — rechargez la page','disconnected');
+      } else { showPhoneConnectStart(); }
     }
   }
 
@@ -6496,7 +6502,7 @@ el.classList.remove('checkout-arrive'); void el.offsetWidth; el.classList.add('c
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
       if(window.__slipDartsRefreshing)return;
-      navigator.serviceWorker.register('./sw.js?v=23').catch(function () {});
+      navigator.serviceWorker.register('./sw.js?v=24').catch(function () {});
     });
   }
 })();
