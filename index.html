@@ -10,7 +10,7 @@
 <title>SLIP Darts · la scène est à vous</title>
 <script>
 (function(){
-  var FLAG='slip_darts_force_refresh_v22_done';
+  var FLAG='slip_darts_force_refresh_v23_done';
   function flushAndReload(openPair){
     try {
       if (sessionStorage.getItem(FLAG)==='1') return false;
@@ -24,7 +24,7 @@
     Promise.all(jobs).then(function(){location.reload();});
     return true;
   }
-  window.__slipDartsForceRefreshV22=flushAndReload;
+  window.__slipDartsForceRefreshV23=flushAndReload;
   try { if(new URLSearchParams(location.search).get('tv')==='1') flushAndReload(false); } catch(e) {}
 })();
 </script>
@@ -1386,21 +1386,22 @@ body.victory-state #gamePlayersBoard .player-card.active { animation:winner-puls
 <div id="tvPairingPanel" role="dialog" aria-modal="true" aria-labelledby="tvPairTitle">
   <div class="tv-pair-card">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 id="tvPairTitle">Appairer une télévision</h2><button type="button" class="btn btn-sm" onclick="closeTvPairing()" aria-label="Fermer">✕</button></div>
-    <p id="tvPairInstructions" class="muted">Scannez ce QR code avec le téléphone utilisé pour afficher cette page, ou ouvrez l’adresse sur la TV.</p>
+    <p id="tvPairInstructions" class="muted">Scannez le QR code avec le téléphone qui tient les scores, ou saisissez le code à 6 caractères sur ce téléphone.</p>
+    <div id="phoneRoomEntry" class="row-gap" style="margin:8px 0"><input id="phoneRoomCodeInput" type="text" maxlength="6" autocomplete="one-time-code" autocapitalize="characters" placeholder="CODE à 6 caractères" aria-label="Code de la salle TV" style="flex:1;min-width:180px;text-transform:uppercase"><button type="button" class="btn btn-primary" onclick="joinRoomManual()">Rejoindre</button></div>
     <div id="tvPairCode" class="tv-pair-code">----</div>
     <div id="tvPairQr" class="tv-pair-qr" aria-label="QR code de la vue TV"></div>
     <div id="tvPairUrl" class="tv-pair-link"></div>
     <div class="tv-pair-status"><span id="phoneTvDot" class="tv-status-dot"></span><span id="phoneTvStatus">En attente de la télévision</span></div>
     <div id="tvPairActions" class="tv-pair-actions"><button type="button" class="btn btn-primary" onclick="reconnectTvHost()">↻ Reconnecter la TV</button><button type="button" class="btn" onclick="copyTvLink()">Copier le lien</button><button type="button" class="btn" onclick="newTvRoomCode()">Nouveau code</button></div>
-    <p class="muted" style="margin-bottom:0">Le code reste enregistré sur cet appareil. Connexion directe via PeerJS; même navigateur : synchronisation locale automatique.</p>
-    <div class="tv-pair-build">VERSION APPAIRAGE v22</div>
+    <p class="muted" style="margin-bottom:0">La TV reçoit les scores par ntfy.sh. Le jeu reste entièrement utilisable hors ligne; seul l’appairage nécessite Internet. Les codes sont publics : choisissez une nouvelle salle après la partie.</p>
+    <div class="tv-pair-build">VERSION APPAIRAGE v23</div>
   </div>
 </div>
 
 <!-- VUE TV DÉDIÉE (?tv=1) -->
 <div id="tvShell" style="display:none;" onclick="toggleTvOverlay(event)">
   <button id="tvPairingButton" type="button" onclick="openTvPairing()" aria-label="Ouvrir le panneau d’appairage">📱 Appairer</button>
-  <span id="tvVersionTag" aria-label="Version 22">v22</span>
+  <span id="tvVersionTag" aria-label="Version 23">v23</span>
   <div id="tvOverlayBar"><span id="tvOverlayDot" class="tv-overlay-dot"></span><span id="tvOverlayStatus">Connexion TV…</span><button id="tvExitButton" type="button" onclick="exitTvView(event)">Quitter</button></div>
   <header class="tv-header">
     <div class="brand-left">
@@ -3732,7 +3733,6 @@ var qrcode = function() {
 }));
 
 </script>
-<script src="./peerjs.min.js?v=21"></script>
 <script>
 (function () {
   var STORAGE_KEY = 'slip_darts_v29_state';
@@ -3887,16 +3887,15 @@ var qrcode = function() {
   var ROOM_STORAGE_KEY = 'slip_darts_tv_room';
   var roomCode = '';
   var roomCodeFromUrl = false;
-  var peer = null, peerConnection = null, peerRetryTimer = null, peerRole = '';
-  var peerConnected = false, peerClosing = false;
+  var roomEvents = null, roomClientId = '', roomConnected = false, roomRetryTimer = null, lastTvPayloadTs = 0;
   var tvOverlayTimer = null;
 
   try {
     var urlParams = new URLSearchParams(window.location.search || '');
     isTvView = urlParams.get('tv') === '1';
     roomCodeFromUrl = !!urlParams.get('room');
-    roomCode = (urlParams.get('room') || window.localStorage.getItem(ROOM_STORAGE_KEY) || '').toUpperCase();
-    if (!/^[A-Z0-9]{4,6}$/.test(roomCode)) roomCode = '';
+    roomCode = (urlParams.get('room') || '').toUpperCase();
+    if (!/^[A-Z0-9]{6}$/.test(roomCode)) roomCode = '';
     roomName = roomCode || 'pommiers';
     if (roomCode) window.localStorage.setItem(ROOM_STORAGE_KEY, roomCode);
   } catch (e) {
@@ -4131,15 +4130,22 @@ var qrcode = function() {
         });
       } catch (e) {}
     }
-    if (!isTvView && peerConnection && peerConnection.open) {
-      try { peerConnection.send(makeTvPayload()); } catch (e) {}
-    }
+    if (!isTvView && roomCode) publishRoomMessage(makeTvPayload());
   }
 
   function makeTvPayload() {
-    return { room: roomName, ts: Date.now(), brand: store.brand, ambiance: store.ambiance,
-      customColors: store.customColors, tv: store.tv, roster: store.roster, stats: store.stats,
-      tournament: store.tournament, evening: store.evening, activeMatch: store.activeMatch };
+    lastPublishedStateTs=Math.max(Date.now(),lastPublishedStateTs+1);
+    var payload={type:'state',room:roomName,client:roomClientId,ts:lastPublishedStateTs,
+      brand:JSON.parse(JSON.stringify(store.brand||{})),ambiance:store.ambiance,
+      customColors:store.customColors,tv:store.tv,roster:store.roster,stats:store.stats,
+      tournament:store.tournament,evening:store.evening,activeMatch:store.activeMatch};
+    if(payload.activeMatch){payload.activeMatch=JSON.parse(JSON.stringify(payload.activeMatch));delete payload.activeMatch.undoStack;}
+    function bytes(){var text=JSON.stringify(payload);return window.TextEncoder?new TextEncoder().encode(text).length:text.length*2;}
+    if(payload.brand&&payload.brand.logoDataUrl&&bytes()>3400)delete payload.brand.logoDataUrl;
+    if(bytes()>3400)delete payload.stats;
+    if(bytes()>3400&&payload.evening){payload.evening=JSON.parse(JSON.stringify(payload.evening));delete payload.evening.results;}
+    if(bytes()>3400)delete payload.roster;
+    return payload;
   }
   function acceptTvPayload(data) {
     if (!data || (data.room && data.room !== roomName)) return;
@@ -4175,10 +4181,7 @@ var qrcode = function() {
     });
   } catch (e) {}
 
-  var peerRetryCount = 0;
-  if (window.console && console.info) console.info('[SLIP Darts] appairage v22');
-  function roomPeerId(code) { return 'slipdarts-' + String(code || '').toLowerCase(); }
-  function peerCloudOptions() { return { host:'0.peerjs.com', port:443, secure:true }; }
+  if (window.console && console.info) console.info('[SLIP Darts] appairage ntfy v23');
   function setPairStatus(text, state) {
     var dot=document.getElementById('phoneTvDot'), label=document.getElementById('phoneTvStatus');
     if(dot){dot.className='tv-status-dot'+(state==='connected'?' connected':state==='disconnected'?' disconnected':'');}
@@ -4187,88 +4190,68 @@ var qrcode = function() {
     if(td)td.className='tv-overlay-dot'+(state==='connected'?' connected':state==='disconnected'?' disconnected':'');
     if(tl)tl.textContent=text;
   }
-  function freshRoomCode(){return Math.random().toString(36).slice(2,8).toUpperCase().padEnd(4,'X').slice(0,6);}
-  function closePeer() {
-    peerClosing=true;
-    if(peerRetryTimer){clearTimeout(peerRetryTimer);peerRetryTimer=null;}
-    if(peerConnection){try{peerConnection.close();}catch(e){}peerConnection=null;}
-    if(peer){var old=peer;peer=null;try{old.destroy();}catch(e){}}
-    peerConnected=false;peerClosing=false;
+  function freshRoomCode(){
+    var alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', out='';
+    try { var bytes=new Uint8Array(6); window.crypto.getRandomValues(bytes); for(var i=0;i<6;i++)out+=alphabet[bytes[i]%alphabet.length]; }
+    catch(e){for(var j=0;j<6;j++)out+=alphabet[Math.floor(Math.random()*alphabet.length)];}
+    return out;
   }
-  function schedulePhoneRetry(message) {
-    if(peerClosing||isTvView)return;
-    if(peerRetryTimer)clearTimeout(peerRetryTimer);
-    peerRetryCount=Math.min(peerRetryCount+1,6);
-    var delay=Math.min(30000,1000*Math.pow(2,peerRetryCount-1));
-    setPairStatus(message+' — nouvel essai dans '+Math.round(delay/1000)+' s','disconnected');
-    peerRetryTimer=setTimeout(function(){peerRetryTimer=null;startPhonePeer(true);},delay);
+  function ntfyUrl(code, suffix){return 'https://ntfy.sh/'+encodeURIComponent('slip-'+String(code||'').toLowerCase())+(suffix||'');}
+  function closeRoomEvents(){if(roomEvents){try{roomEvents.close();}catch(e){}roomEvents=null;}if(roomRetryTimer){clearTimeout(roomRetryTimer);roomRetryTimer=null;}roomConnected=false;}
+  function publishRoomMessage(message){
+    if(!roomCode)return Promise.resolve(false);
+    return fetch(ntfyUrl(roomCode),{method:'POST',headers:{'Content-Type':'text/plain; charset=utf-8'},body:JSON.stringify(message),keepalive:true})
+      .then(function(response){if(!response.ok)throw new Error('HTTP '+response.status);return true;})
+      .catch(function(error){setPairStatus('ntfy.sh indisponible — vérifiez Internet ('+(error&&error.message||'erreur réseau')+')','disconnected');return false;});
   }
-  function restartHostWithNewCode() {
-    closePeer();roomCode=freshRoomCode();roomName=roomCode;
-    try{window.localStorage.setItem(ROOM_STORAGE_KEY,roomCode);}catch(e){}
-    var code=document.getElementById('tvPairCode'),url=document.getElementById('tvPairUrl'),holder=document.getElementById('tvPairQr');
-    if(code)code.textContent=roomCode;if(url)url.textContent=pairingUrl();if(holder)renderPairQr(holder,pairingUrl());
-    setPairStatus('Code déjà pris — nouveau code créé','waiting');startPhonePeer();
+  function subscribeRoom(onMessage){
+    closeRoomEvents();
+    if(!roomCode||typeof window.EventSource!=='function'){setPairStatus('Connexion temps réel indisponible dans ce navigateur','disconnected');return;}
+    roomEvents=new EventSource(ntfyUrl(roomCode,'/sse'));
+    roomEvents.onopen=function(){roomConnected=true;if(isTvView)setPairStatus('Connecté au salon — en attente du téléphone','waiting');else {setPairStatus('Salon connecté — envoi de l’état à la TV','waiting');publishRoomMessage(makeTvPayload());}};
+    roomEvents.onmessage=function(event){
+      var envelope;try{envelope=JSON.parse(event.data);}catch(e){return;}
+      var message=envelope&&envelope.message;
+      if(typeof message==='string'){try{message=JSON.parse(message);}catch(e){return;}}
+      else if(envelope&&envelope.data&&typeof envelope.data==='string'){try{message=JSON.parse(envelope.data);}catch(e){return;}}
+      if(!message||message.room!==roomName)return;
+      onMessage(message);
+    };
+    roomEvents.onerror=function(){roomConnected=false;setPairStatus('Reconnexion au salon ntfy.sh…','disconnected');};
   }
-  function startPhonePeer(isRetry) {
+  function startPhoneSync(){
     if(isTvView||!roomCode)return;
-    if(typeof window.Peer!=='function'){setPairStatus('PeerJS local indisponible — code, QR et lien restent utilisables','disconnected');return;}
-    closePeer();peerRole='host';if(!isRetry)peerRetryCount=0;
-    setPairStatus('Connexion au broker PeerJS…','waiting');
-    try {
-      peer=new Peer(roomPeerId(roomCode),peerCloudOptions());
-      peer.on('open',function(){peerRetryCount=0;if(peerRetryTimer){clearTimeout(peerRetryTimer);peerRetryTimer=null;}setPairStatus('Broker connecté — en attente de la télévision','waiting');});
-      peer.on('connection',function(conn){
-        if(peerConnection&&peerConnection.open){try{peerConnection.close();}catch(e){}}
-        peerConnection=conn;
-        conn.on('open',function(){peerConnected=true;setPairStatus('Télévision connectée','connected');try{conn.send(makeTvPayload());}catch(e){}});
-        conn.on('close',function(){peerConnected=false;peerConnection=null;setPairStatus('Télévision déconnectée — en attente','waiting');});
-        conn.on('error',function(){peerConnected=false;setPairStatus('Connexion interrompue — broker accessible','disconnected');});
-      });
-      peer.on('error',function(err){
-        if(err&&err.type==='unavailable-id'){restartHostWithNewCode();return;}
-        var msg=err&&['network','socket-error','socket-closed','server-error'].indexOf(err.type)>=0?'Broker PeerJS injoignable — vérifiez la connexion Internet':err&&err.type==='peer-unavailable'?'Télévision introuvable':'Erreur PeerJS'+(err&&err.type?' ('+err.type+')':'');
-        setPairStatus(msg+' — mode local disponible','disconnected');
-        if(err&&['network','socket-error','socket-closed','server-error'].indexOf(err.type)>=0)schedulePhoneRetry(msg);
-      });
-      peer.on('disconnected',function(){
-        if(peerClosing)return;
-        schedulePhoneRetry('Broker déconnecté');
-      });
-    } catch(e) {setPairStatus('Broker injoignable — mode local disponible','disconnected');schedulePhoneRetry('Broker injoignable');}
+    roomName=roomCode;if(!roomClientId)roomClientId='phone-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
+    subscribeRoom(function(message){
+      if(message.type==='ack'&&message.client===roomClientId){setPairStatus('Télévision connectée — scores synchronisés','connected');}
+    });
+    setPairStatus('Salle '+roomCode+' — connexion au salon ntfy.sh…','waiting');
   }
-  function scheduleTvRetry(message) {
-    if(peerRetryTimer)clearTimeout(peerRetryTimer);
-    peerRetryCount=Math.min(peerRetryCount+1,6);
-    var delay=Math.min(30000,1000*Math.pow(2,peerRetryCount-1));
-    setPairStatus((message||'Téléphone ou broker indisponible')+' — nouvel essai dans '+Math.round(delay/1000)+' s','disconnected');
-    peerRetryTimer=setTimeout(function(){peerRetryTimer=null;connectTvPeer(true);},delay);
-  }
-  function connectTvPeer(isRetry) {
+  function startTvSubscription(){
     if(!isTvView||!roomCode)return;
-    if(typeof window.Peer!=='function'){setPairStatus('PeerJS local indisponible — code, QR et lien restent visibles','disconnected');return;}
-    if(peerConnection&&peerConnection.open)return;
-    closePeer();peerRole='client';if(!isRetry)peerRetryCount=0;
-    setPairStatus('Connexion au broker PeerJS…','waiting');
-    try {
-      peer=new Peer(peerCloudOptions());
-      peer.on('open',function(){
-        peerRetryCount=0;
-        try {
-          peerConnection=peer.connect(roomPeerId(roomCode),{reliable:true});
-          peerConnection.on('open',function(){peerConnected=true;setPairStatus('Téléphone connecté','connected');});
-          peerConnection.on('data',function(data){acceptTvPayload(data);});
-          peerConnection.on('close',function(){peerConnected=false;peerConnection=null;scheduleTvRetry('Connexion perdue');});
-          peerConnection.on('error',function(){peerConnected=false;peerConnection=null;scheduleTvRetry('Connexion interrompue');});
-          setTimeout(function(){if(!peerConnection||!peerConnection.open)scheduleTvRetry('Téléphone introuvable');},7000);
-        } catch(e) {scheduleTvRetry('Échec de connexion PeerJS');}
-      });
-      peer.on('error',function(err){
-        var msg=err&&['network','socket-error','socket-closed','server-error'].indexOf(err.type)>=0?'Broker PeerJS injoignable — vérifiez la connexion Internet de la TV':err&&err.type==='peer-unavailable'?'Téléphone introuvable':'Erreur PeerJS'+(err&&err.type?' ('+err.type+')':'');
-        scheduleTvRetry(msg);
-      });
-      peer.on('disconnected',function(){if(peerClosing)return;setPairStatus('Broker PeerJS injoignable — vérifiez la connexion Internet de la TV; reconnexion en cours','disconnected');try{if(peer&&!peer.destroyed)peer.reconnect();}catch(e){scheduleTvRetry('Broker PeerJS injoignable — vérifiez la connexion Internet de la TV');}});
-    } catch(e) {scheduleTvRetry('Broker PeerJS injoignable — vérifiez la connexion Internet de la TV');}
+    roomName=roomCode;
+    subscribeRoom(function(message){
+      if(message.type!=='state'||(Number(message.ts)||0)<=lastTvPayloadTs)return;
+      lastTvPayloadTs=Number(message.ts)||Date.now();
+      acceptTvPayload(message);
+      setPairStatus('Téléphone connecté — scores à jour','connected');
+      publishRoomMessage({type:'ack',room:roomName,client:message.client||'',ts:Date.now()});
+    });
+  }
+  function joinRoom(code){
+    code=String(code||'').trim().toUpperCase();
+    if(!/^[A-Z0-9]{6}$/.test(code)){setPairStatus('Saisissez un code valide de 6 caractères','disconnected');return false;}
+    closeRoomEvents();roomCode=code;roomName=code;
+    try{window.localStorage.setItem(ROOM_STORAGE_KEY,roomCode);}catch(e){}
+    try{var u=new URL(window.location.href);u.searchParams.delete('tv');u.searchParams.set('room',roomCode);window.history.replaceState({},'',u.href);}catch(e){}
+    var input=document.getElementById('phoneRoomCodeInput');if(input)input.value=roomCode;
+    refreshPairPanel();startPhoneSync();return true;
+  }
+  window.joinRoomManual=function(){var input=document.getElementById('phoneRoomCodeInput');joinRoom(input&&input.value);};
+  function restartTvWithNewCode(){
+    closeRoomEvents();roomCode=freshRoomCode();roomName=roomCode;
+    try{window.localStorage.setItem(ROOM_STORAGE_KEY,roomCode);}catch(e){}
+    refreshPairPanel();setPairStatus('Nouveau code prêt — scannez ou saisissez-le sur le téléphone','waiting');startTvSubscription();
   }
   // QR autonome : matrice locale affichée en grille, sans canvas, image ni CDN.
   function renderPairQr(holder, link) {
@@ -4301,47 +4284,40 @@ var qrcode = function() {
   }
 
   function pairingUrl() {
-    var u=new URL(window.location.href);u.searchParams.set('tv','1');u.searchParams.set('room',roomCode);return u.href;
-  }
-  function tvJoinUrl() {
     var u=new URL(window.location.href);u.searchParams.delete('tv');u.searchParams.set('room',roomCode);return u.href;
+  }
+  function tvJoinUrl() { return pairingUrl(); }
+  function refreshPairPanel(){
+    var panel=document.getElementById('tvPairingPanel'),code=document.getElementById('tvPairCode');
+    if(code)code.textContent=roomCode||'------';
+    var instructions=document.getElementById('tvPairInstructions');
+    if(instructions)instructions.textContent=isTvView?'Scannez le QR code avec le téléphone qui tient les scores, ou saisissez le code à 6 caractères sur ce téléphone.':'Saisissez le code affiché sur la TV. Si vous avez scanné le QR code, la salle se rejoint automatiquement.';
+    var url=document.getElementById('tvPairUrl');if(url)url.textContent=roomCode?pairingUrl():'';
+    var entry=document.getElementById('phoneRoomEntry');if(entry)entry.style.display=isTvView?'none':'flex';
+    var holder=document.getElementById('tvPairQr');if(holder&&roomCode)renderPairQr(holder,pairingUrl());
+    if(panel)panel.classList.add('open');
+    var input=document.getElementById('phoneRoomCodeInput');if(input)input.value=roomCode||'';
   }
   function openTvJoinPanel() {
     if(!roomCode){roomCode=freshRoomCode();roomName=roomCode;try{window.localStorage.setItem(ROOM_STORAGE_KEY,roomCode);}catch(e){}}
-    var panel=document.getElementById('tvPairingPanel'),code=document.getElementById('tvPairCode');
-    if(panel)panel.classList.add('open');if(code)code.textContent=roomCode;
-    var instructions=document.getElementById('tvPairInstructions');
-    if(instructions)instructions.textContent='Scannez pour ouvrir la salle sur votre téléphone. Le code reste affiché si le service de connexion est indisponible.';
-    var url=document.getElementById('tvPairUrl');if(url)url.textContent=tvJoinUrl();
-    var holder=document.getElementById('tvPairQr');if(holder)renderPairQr(holder,tvJoinUrl());
-    setPairStatus('Code '+roomCode+' prêt — connexion au téléphone…','waiting');
+    refreshPairPanel();
+    setPairStatus('Code '+roomCode+' prêt — ouvrez cette salle sur le téléphone','waiting');
   }
   function openPhoneRoomStatus() {
-    var panel=document.getElementById('tvPairingPanel');
-    if(panel)panel.classList.add('open');
-    var code=document.getElementById('tvPairCode');if(code)code.textContent=roomCode;
-    var instructions=document.getElementById('tvPairInstructions');
-    if(instructions)instructions.textContent='Salle '+roomCode+' : ce téléphone héberge la partie. Gardez cette page ouverte; la télévision se connectera automatiquement.';
-    var url=document.getElementById('tvPairUrl');if(url)url.textContent=pairingUrl();
-    renderPairQr(document.getElementById('tvPairQr'),pairingUrl());
-    setPairStatus('Salle '+roomCode+' — connexion au broker PeerJS…','waiting');
+    refreshPairPanel();
+    setPairStatus('Salle '+roomCode+' — connexion au salon ntfy.sh…','waiting');
   }
 
   window.openTvPairing=function(){
     if(isTvView){openTvJoinPanel();return;}
-    if(window.__slipDartsForceRefreshV22&&window.__slipDartsForceRefreshV22(true))return;
-    if(!roomCode){roomCode=Math.random().toString(36).slice(2,8).toUpperCase();roomCode=roomCode.padEnd(4,'X').slice(0,6);roomName=roomCode;window.localStorage.setItem(ROOM_STORAGE_KEY,roomCode);}
-    var panel=document.getElementById('tvPairingPanel');if(panel)panel.classList.add('open');
-    document.getElementById('tvPairCode').textContent=roomCode;
-    var link=pairingUrl();document.getElementById('tvPairUrl').textContent=link;
-    var holder=document.getElementById('tvPairQr');
-    renderPairQr(holder,link);
-    if(!peer||peerRole!=='host')startPhonePeer();else setPairStatus(peerConnected?'Télévision connectée':'En attente de la télévision',peerConnected?'connected':'waiting');
+    refreshPairPanel();
+    if(roomCode){setPairStatus('Salle '+roomCode+' — envoi des scores à la TV…','waiting');publishRoomMessage(makeTvPayload());}
+    else setPairStatus('Saisissez le code affiché sur la TV pour rejoindre sa salle','waiting');
   };
   window.closeTvPairing=function(){var p=document.getElementById('tvPairingPanel');if(p)p.classList.remove('open');};
-  window.reconnectTvHost=function(){if(!roomCode){roomCode=Math.random().toString(36).slice(2,8).toUpperCase();roomName=roomCode;window.localStorage.setItem(ROOM_STORAGE_KEY,roomCode);}document.getElementById('tvPairCode').textContent=roomCode;document.getElementById('tvPairUrl').textContent=pairingUrl();renderPairQr(document.getElementById('tvPairQr'),pairingUrl());startPhonePeer();};
-  window.newTvRoomCode=function(){closePeer();roomCode=Math.random().toString(36).slice(2,8).toUpperCase();roomName=roomCode;window.localStorage.setItem(ROOM_STORAGE_KEY,roomCode);document.getElementById('tvPairCode').textContent=roomCode;document.getElementById('tvPairUrl').textContent=pairingUrl();renderPairQr(document.getElementById('tvPairQr'),pairingUrl());startPhonePeer();};
-  window.copyTvLink=function(){var text=pairingUrl();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(function(){setPairStatus('Lien TV copié','connected');},function(){window.prompt('Copiez le lien TV :',text);});else window.prompt('Copiez le lien TV :',text);};
+  window.reconnectTvHost=function(){if(isTvView){startTvSubscription();}else if(roomCode){startPhoneSync();}else window.joinRoomManual();};
+  window.newTvRoomCode=function(){if(isTvView)restartTvWithNewCode();else setPairStatus('Le code se crée sur la télévision (?tv=1)','disconnected');};
+  window.copyTvLink=function(){var text=pairingUrl();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(function(){setPairStatus('Lien de la salle copié','connected');},function(){window.prompt('Copiez le lien de la salle :',text);});else window.prompt('Copiez le lien de la salle :',text);};
   window.exitTvView=function(e){if(e)e.stopPropagation();var u=new URL(window.location.href);u.searchParams.delete('tv');u.searchParams.delete('room');window.location.href=u.pathname+u.search+u.hash;};
   window.toggleTvOverlay=function(e){if(e&&e.target&&(/BUTTON/.test(e.target.tagName)||e.target.closest('button')))return;var bar=document.getElementById('tvOverlayBar');if(!bar)return;if(tvOverlayTimer)clearTimeout(tvOverlayTimer);if(!bar.classList.contains('hidden')){bar.classList.add('hidden');return;}bar.classList.remove('hidden');tvOverlayTimer=setTimeout(function(){bar.classList.add('hidden');},4500);};
 
@@ -6480,7 +6456,7 @@ el.classList.remove('checkout-arrive'); void el.offsetWidth; el.classList.add('c
       if (tvEl) { tvEl.style.display = 'block'; }
       renderTvView();
       openTvJoinPanel();
-      if(roomCode){connectTvPeer();}else setPairStatus('Code '+roomCode+' prêt — ouvrez la salle sur le téléphone','waiting');
+      if(roomCode)startTvSubscription();
       setTimeout(function(){var b=document.getElementById('tvOverlayBar');if(b)b.classList.add('hidden');},5000);
       setInterval(renderTvView, 400);
     } else {
@@ -6491,7 +6467,7 @@ el.classList.remove('checkout-arrive'); void el.offsetWidth; el.classList.add('c
       if (appEl2) { appEl2.style.display = 'block'; }
       renderApp();
       populateVoiceSelect();
-      if(roomCode){if(roomCodeFromUrl)openPhoneRoomStatus();startPhonePeer();}
+      if(roomCode&&roomCodeFromUrl){openPhoneRoomStatus();startPhoneSync();}
       openOnboardingIfNeeded();
     }
   } catch (e) {
@@ -6503,7 +6479,7 @@ el.classList.remove('checkout-arrive'); void el.offsetWidth; el.classList.add('c
       var safeCode=document.getElementById('tvPairCode');if(safeCode)safeCode.textContent=roomCode;
       var safeUrl=document.getElementById('tvPairUrl');if(safeUrl)safeUrl.textContent=tvJoinUrl();
       try{renderPairQr(document.getElementById('tvPairQr'),tvJoinUrl());}catch(qrError){}
-      setPairStatus('Salle '+roomCode+' prête — utilisez le QR, le code ou le lien; liaison à vérifier','disconnected');
+      setPairStatus('Salle '+roomCode+' prête — scannez le QR ou saisissez le code','waiting');
     } else {
       var safeApp = document.getElementById('appShell');
       if (safeApp) { safeApp.style.display = 'block'; }
@@ -6520,7 +6496,7 @@ el.classList.remove('checkout-arrive'); void el.offsetWidth; el.classList.add('c
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
       if(window.__slipDartsRefreshing)return;
-      navigator.serviceWorker.register('./sw.js?v=22').catch(function () {});
+      navigator.serviceWorker.register('./sw.js?v=23').catch(function () {});
     });
   }
 })();

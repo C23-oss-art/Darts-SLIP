@@ -1,12 +1,5 @@
-const CACHE_NAME = 'slip-darts-v22';
-const PRECACHE_URLS = [
-  './',
-  './index.html',
-  './peerjs.min.js',
-  './manifest.json',
-  './icon-192.png',
-  './icon-512.png'
-];
+const CACHE_NAME = 'slip-darts-v23';
+const PRECACHE_URLS = ['./index.html'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
