@@ -1,51 +1,51 @@
-const CACHE_NAME = 'slip-darts-v26';
-const PRECACHE_URLS = ['./index.html'];
+'use strict';
+
+const CACHE_NAME = 'slip-darts-v4.8';
+const PRECACHE_URLS = ['./', './index.html'];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(PRECACHE_URLS);
-    await self.skipWaiting();
-  })());
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(PRECACHE_URLS))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    const names = await caches.keys();
-    await Promise.all(names.filter((name) => name.startsWith('slip-darts-') && name !== CACHE_NAME)
-      .map((name) => caches.delete(name)));
+    const cacheNames = await caches.keys();
+    const oldAppCaches = cacheNames.filter((name) =>
+      name !== CACHE_NAME &&
+      (name.startsWith('slip-darts-') ||
+       name.startsWith('slip-darts-shell-') ||
+       name.startsWith('sl-darts-shell-'))
+    );
+    await Promise.all(oldAppCaches.map((name) => caches.delete(name)));
     await self.clients.claim();
   })());
 });
 
 self.addEventListener('fetch', (event) => {
   const request = event.request;
-  if (request.method !== 'GET') return;
-
-  if (request.mode === 'navigate') {
-    event.respondWith((async () => {
-      try {
-        const response = await fetch(request);
-        if (response && response.ok) {
-          const cache = await caches.open(CACHE_NAME);
-          cache.put(request, response.clone());
-        }
-        return response;
-      } catch (_) {
-        return (await caches.match(request)) || (await caches.match('./index.html'));
-      }
-    })());
-    return;
-  }
+  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
 
   event.respondWith((async () => {
     const cached = await caches.match(request);
     if (cached) return cached;
-    const response = await fetch(request);
-    if (response && response.ok && new URL(request.url).origin === self.location.origin) {
-      const cache = await caches.open(CACHE_NAME);
-      cache.put(request, response.clone());
+
+    try {
+      const response = await fetch(request);
+      if (response.ok && response.type !== 'opaque') {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(request, response.clone());
+      }
+      return response;
+    } catch (error) {
+      if (request.mode === 'navigate') {
+        const appShell = await caches.match('./index.html');
+        if (appShell) return appShell;
+      }
+      return Response.error();
     }
-    return response;
   })());
 });
