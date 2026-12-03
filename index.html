@@ -1000,12 +1000,20 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
           <input type="checkbox" id="voiceEnabledCheck" onchange="updateVoiceSettings()">
         </div>
         <div class="mt-2">
+          <label class="muted" for="voiceModeSelect">Type de voix</label>
+          <select id="voiceModeSelect" class="mt-1" onchange="updateVoiceSettings()" style="width:100%;">
+            <option value="neural">Naturelle (neuronale)</option>
+            <option value="device">Voix de l'appareil</option>
+          </select>
+        </div>
+        <div id="deviceVoicePicker" class="mt-2" style="display:none;">
           <label class="muted" for="voiceSelect">Choisir une voix française</label>
           <div class="row-gap mt-1">
             <select id="voiceSelect" onchange="updateVoiceSettings()" style="flex:1;min-width:0;"></select>
             <button type="button" class="btn btn-sm" onclick="previewFrenchVoice()" aria-label="Écouter un aperçu de la voix">▶ Aperçu</button>
           </div>
         </div>
+        <div id="neuralVoiceStatus" class="muted mt-2" role="status" aria-live="polite" style="font-size:.82em;">Voix française neuronale, téléchargée à la première utilisation.</div>
       </div>
 
       <div class="card">
@@ -1315,6 +1323,7 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
       },
       voice: {
         enabled: true,
+        mode: 'neural',
         voiceURI: ''
       },
       sound: { enabled: true },
@@ -1581,76 +1590,21 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
     });
   } catch (e) {}
 
-  /* Voix FR — préférence naturelle, avec choix manuel mémorisé. */
+  /* Voix FR : moteur Piper neural dans un module worker, ou voix du navigateur. */
   var activeFrenchVoice = null;
-  function getVoicesFR() {
-    try {
-      if (!('speechSynthesis' in window) || typeof window.speechSynthesis.getVoices !== 'function') { return []; }
-      return (window.speechSynthesis.getVoices() || []).filter(function (voice) {
-        return /^fr(?:-|$)/i.test(voice.lang || '');
-      });
-    } catch (e) { return []; }
+  var neuralWorker = null;
+  var neuralReady = false;
+  var neuralFailed = false;
+  var neuralInitPromise = null;
+  var neuralAudio = null;
+  var neuralRequestId = 0;
+  var neuralPending = {};
+  var neuralVoiceId = 'fr_FR-siwis-medium';
+  function setNeuralStatus(message, warning) {
+    var el = document.getElementById('neuralVoiceStatus');
+    if (el) { el.textContent = message; el.style.color = warning ? 'var(--danger, #d46b55)' : ''; }
   }
-
-  function voicePreferenceRank(voice) {
-    var name = String(voice.name || '').toLocaleLowerCase();
-    var lang = String(voice.lang || '').toLocaleLowerCase();
-    if (name.indexOf('google français') !== -1 || (name.indexOf('google') !== -1 && (name.indexOf('french') !== -1 || lang.indexOf('fr') === 0))) { return 0; }
-    if (name.indexOf('amélie') !== -1 || name.indexOf('amelie') !== -1) { return 1; }
-    if (name.indexOf('audrey') !== -1) { return 2; }
-    if (name.indexOf('thomas') !== -1) { return 3; }
-    if (name.indexOf('microsoft') !== -1 && (lang.indexOf('fr') === 0 || name.indexOf('denise') !== -1 || name.indexOf('henri') !== -1)) { return 4; }
-    if (lang === 'fr-fr') { return 5; }
-    return 6;
-  }
-
-  function choosePreferredFrenchVoice(voices) {
-    var sorted = (voices || getVoicesFR()).slice();
-    sorted.sort(function (a, b) { return voicePreferenceRank(a) - voicePreferenceRank(b); });
-    return sorted.length ? sorted[0] : null;
-  }
-
-  function resolveFrenchVoice() {
-    var voices = getVoicesFR();
-    var saved = store.voice && store.voice.voiceURI || '';
-    if (saved) {
-      for (var i = 0; i < voices.length; i++) {
-        if ((voices[i].voiceURI || voices[i].name) === saved) { activeFrenchVoice = voices[i]; return activeFrenchVoice; }
-      }
-    }
-    activeFrenchVoice = choosePreferredFrenchVoice(voices);
-    return activeFrenchVoice;
-  }
-
-  function populateVoiceSelect() {
-    var sel = document.getElementById('voiceSelect');
-    if (!sel) { return; }
-    var voices = getVoicesFR();
-    voices.sort(function (a, b) {
-      var rank = voicePreferenceRank(a) - voicePreferenceRank(b);
-      return rank || String(a.name || '').localeCompare(String(b.name || ''), 'fr');
-    });
-    var current = store.voice && store.voice.voiceURI || '';
-    sel.innerHTML = '<option value="">Automatique — voix française naturelle</option>';
-    if (!voices.length) {
-      var unavailable = document.createElement('option');
-      unavailable.disabled = true;
-      unavailable.textContent = 'Aucune voix française disponible';
-      sel.appendChild(unavailable);
-    }
-    for (var i = 0; i < voices.length; i++) {
-      var v = voices[i];
-      var opt = document.createElement('option');
-      opt.value = v.voiceURI || v.name;
-      opt.textContent = v.name + (v.lang ? ' (' + v.lang + ')' : '');
-      opt.selected = opt.value === current;
-      sel.appendChild(opt);
-    }
-    resolveFrenchVoice();
-  }
-
-  function speakFR(text, preview) {
-    if ((!preview && !store.voice.enabled) || !text) { return; }
+  function useDeviceVoice(text) {
     try {
       if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') { return; }
       var voices = getVoicesFR();
@@ -1664,25 +1618,119 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
       activeFrenchVoice = selected || choosePreferredFrenchVoice(voices);
       window.speechSynthesis.cancel();
       var u = new window.SpeechSynthesisUtterance(String(text));
-      u.lang = 'fr-FR';
-      u.rate = 0.97;
-      u.pitch = 1;
+      u.lang = 'fr-FR'; u.rate = 0.97; u.pitch = 1;
       if (activeFrenchVoice) { u.voice = activeFrenchVoice; }
       window.speechSynthesis.speak(u);
     } catch (e) {}
   }
-
-  window.previewFrenchVoice = function () { speakFR('Bonjour, ceci est un aperçu de la voix sélectionnée.', true); };
-
-  try {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.onvoiceschanged = function () {
-        populateVoiceSelect();
-        resolveFrenchVoice();
+  function ensureNeuralWorker() {
+    if (neuralReady) { return Promise.resolve(true); }
+    if (neuralFailed) { return Promise.resolve(false); }
+    if (neuralInitPromise) { return neuralInitPromise; }
+    setNeuralStatus('Téléchargement de la voix… ~60 Mo, une seule fois. Le moteur sera gardé dans le stockage local du navigateur.');
+    var workerCode = "import * as tts from 'https://esm.sh/@mintplex-labs/piper-tts-web@1.0.5?bundle';\n"+
+      "let session;let busy=[];\n"+
+      "self.onmessage=async(e)=>{const d=e.data||{};if(d.type!=='speak')return;busy.push(d);if(busy.length>1)return;while(busy.length){const job=busy[0];try{if(!session){session=new tts.TtsSession({voiceId:'fr_FR-siwis-medium',progress:p=>self.postMessage({type:'progress',loaded:p.loaded,total:p.total}),logger:()=>{}});await session.waitReady;}const wav=await session.predict(job.text);self.postMessage({type:'audio',id:job.id,audio:wav});}catch(err){self.postMessage({type:'error',id:job.id,message:String(err&&err.message||err)});}busy.shift();}};";
+    try {
+      var blob = new Blob([workerCode], {type:'text/javascript'});
+      neuralWorker = new Worker(URL.createObjectURL(blob), {type:'module'});
+      neuralWorker.onmessage = function (ev) {
+        var d=ev.data||{};
+        if (d.type==='progress') {
+          var pct=d.total>0?Math.min(100,Math.round(d.loaded*100/d.total)):0;
+          setNeuralStatus('Téléchargement de la voix… '+(pct?pct+' %':'~60 Mo')+'.');
+        } else if (d.type==='audio') {
+          var pending=neuralPending[d.id]; if(pending){delete neuralPending[d.id]; pending.resolve(d.audio);}
+        } else if (d.type==='error') {
+          var item=neuralPending[d.id]; if(item){delete neuralPending[d.id];item.reject(new Error(d.message||'Piper indisponible'));}
+        }
       };
-      populateVoiceSelect();
+      neuralWorker.onerror = function () {
+        neuralFailed=true; neuralReady=false;
+        setNeuralStatus('Voix neuronale indisponible — utilisation de la voix de l’appareil.',true);
+        Object.keys(neuralPending).forEach(function(k){neuralPending[k].reject(new Error('Worker indisponible'));delete neuralPending[k];});
+      };
+      neuralInitPromise = requestNeuralAudio('Bonjour.', true).then(function (blob) {
+        neuralReady=true; setNeuralStatus('Voix neuronale prête · modèle mis en cache sur cet appareil.'); return true;
+      }).catch(function (err) {
+        neuralFailed=true;
+        setNeuralStatus('Voix neuronale indisponible ('+(err.message||'chargement impossible')+') — voix de l’appareil utilisée.',true);
+        return false;
+      });
+      return neuralInitPromise;
+    } catch(e) {
+      neuralFailed=true;
+      setNeuralStatus('Voix neuronale indisponible — utilisation de la voix de l’appareil.',true);
+      neuralInitPromise=Promise.resolve(false); return neuralInitPromise;
     }
-  } catch (e) {}
+  }
+  function requestNeuralAudio(text, warmOnly) {
+    return new Promise(function(resolve,reject){
+      var id=++neuralRequestId; neuralPending[id]={resolve:resolve,reject:reject};
+      neuralWorker.postMessage({type:'speak',id:id,text:text});
+    }).then(function(blob){ if(!warmOnly) playNeuralBlob(blob,text); return blob; });
+  }
+  function playNeuralBlob(blob,text) {
+    if(neuralAudio){ try{neuralAudio.pause();URL.revokeObjectURL(neuralAudio.src);}catch(e){} }
+    neuralAudio=new Audio(URL.createObjectURL(blob));
+    neuralAudio.play().catch(function(){ neuralFailed=true; setNeuralStatus('Lecture neuronale bloquée par le navigateur — voix de l’appareil utilisée.',true); useDeviceVoice(text); });
+  }
+  function getVoicesFR() {
+    try {
+      if (!('speechSynthesis' in window) || typeof window.speechSynthesis.getVoices !== 'function') { return []; }
+      return (window.speechSynthesis.getVoices() || []).filter(function (voice) { return /^fr(?:-|$)/i.test(voice.lang || ''); });
+    } catch (e) { return []; }
+  }
+  function voicePreferenceRank(voice) {
+    var name = String(voice.name || '').toLocaleLowerCase();
+    var lang = String(voice.lang || '').toLocaleLowerCase();
+    if (name.indexOf('google français') !== -1 || (name.indexOf('google') !== -1 && (name.indexOf('french') !== -1 || lang.indexOf('fr') === 0))) { return 0; }
+    if (name.indexOf('amélie') !== -1 || name.indexOf('amelie') !== -1) { return 1; }
+    if (name.indexOf('audrey') !== -1) { return 2; }
+    if (name.indexOf('thomas') !== -1) { return 3; }
+    if (name.indexOf('microsoft') !== -1 && (lang.indexOf('fr') === 0 || name.indexOf('denise') !== -1 || name.indexOf('henri') !== -1)) { return 4; }
+    if (lang === 'fr-fr') { return 5; }
+    return 6;
+  }
+  function choosePreferredFrenchVoice(voices) {
+    var sorted = (voices || getVoicesFR()).slice();
+    sorted.sort(function (a, b) { return voicePreferenceRank(a) - voicePreferenceRank(b); });
+    return sorted.length ? sorted[0] : null;
+  }
+  function resolveFrenchVoice() {
+    var voices = getVoicesFR(); var saved = store.voice && store.voice.voiceURI || '';
+    if (saved) { for (var i=0;i<voices.length;i++) { if ((voices[i].voiceURI||voices[i].name)===saved) { activeFrenchVoice=voices[i]; return activeFrenchVoice; } } }
+    activeFrenchVoice=choosePreferredFrenchVoice(voices); return activeFrenchVoice;
+  }
+  function populateVoiceSelect() {
+    var sel=document.getElementById('voiceSelect'); if(!sel)return;
+    var voices=getVoicesFR(); voices.sort(function(a,b){var rank=voicePreferenceRank(a)-voicePreferenceRank(b);return rank||String(a.name||'').localeCompare(String(b.name||''),'fr');});
+    var current=store.voice&&store.voice.voiceURI||''; sel.innerHTML='<option value="">Automatique — voix française naturelle</option>';
+    if(!voices.length){var unavailable=document.createElement('option');unavailable.disabled=true;unavailable.textContent='Aucune voix française disponible';sel.appendChild(unavailable);}
+    for(var i=0;i<voices.length;i++){var v=voices[i];var opt=document.createElement('option');opt.value=v.voiceURI||v.name;opt.textContent=v.name+(v.lang?' ('+v.lang+')':'');opt.selected=opt.value===current;sel.appendChild(opt);}
+    resolveFrenchVoice();
+  }
+  function speakFR(text, preview) {
+    if ((!preview && !store.voice.enabled) || !text) { return; }
+    if (!store.voice || store.voice.mode !== 'device') {
+      if (neuralFailed) { useDeviceVoice(text); return; }
+      var wasCold = !neuralReady;
+      if (wasCold) { useDeviceVoice(text); }
+      ensureNeuralWorker().then(function(ok){
+        if (!ok) { if (!wasCold) useDeviceVoice(text); return; }
+        if (!wasCold) { requestNeuralAudio(String(text),false).catch(function(){neuralFailed=true;setNeuralStatus('Voix neuronale indisponible — voix de l’appareil utilisée.',true);useDeviceVoice(text);}); }
+      });
+      return;
+    }
+    useDeviceVoice(text);
+  }
+  window.previewFrenchVoice = function () { speakFR('Bonjour, ceci est un aperçu de la voix sélectionnée.', true); };
+  function syncVoiceModeUI() {
+    var mode=document.getElementById('voiceModeSelect'); var picker=document.getElementById('deviceVoicePicker');
+    if(mode) mode.value=(store.voice&&store.voice.mode==='device')?'device':'neural';
+    if(picker) picker.style.display=(store.voice&&store.voice.mode==='device')?'':'none';
+  }
+  try { if ('speechSynthesis' in window) { window.speechSynthesis.onvoiceschanged=function(){populateVoiceSelect();resolveFrenchVoice();};populateVoiceSelect(); } } catch(e) {}
   /* Application des ambiances */
   function applyAmbiance(targetEl, ambId, overrides) {
     if (!targetEl) { return; }
@@ -3249,6 +3297,8 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
     document.getElementById('voiceEnabledCheck').checked = !!store.voice.enabled;
     document.getElementById('soundEnabledCheck').checked = !store.sound || store.sound.enabled !== false;
     populateVoiceSelect();
+    syncVoiceModeUI();
+    if ((!store.voice || store.voice.mode !== 'device') && store.voice.enabled) { ensureNeuralWorker(); }
     document.getElementById('killerAutokillCheck').checked = !!(store.killerOpts && store.killerOpts.autokill);
 
     document.getElementById('ambianceSelect').value = store.ambiance;
@@ -3332,9 +3382,14 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
   };
 
   window.updateVoiceSettings = function () {
+    store.voice = store.voice || {};
     store.voice.enabled = !!document.getElementById('voiceEnabledCheck').checked;
+    var modeEl = document.getElementById('voiceModeSelect');
+    if (modeEl) { store.voice.mode = modeEl.value === 'device' ? 'device' : 'neural'; }
     store.voice.voiceURI = document.getElementById('voiceSelect').value || '';
     resolveFrenchVoice();
+    syncVoiceModeUI();
+    if (store.voice.mode !== 'device' && store.voice.enabled) { ensureNeuralWorker(); }
     saveStore();
   };
 
