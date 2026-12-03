@@ -1053,15 +1053,20 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
       <div class="card">
         <div class="section-label">Salon &amp; Compétition · synchronisation</div>
         <label class="muted" for="relayUrlInput">URL du relais JSON (optionnel)</label>
-        <input type="url" id="relayUrlInput" class="mt-1" placeholder="https://api.jsonstorage.net/v1/json/…" autocomplete="url">
-        <div class="muted mt-1">Créez un bin JSON public sur un service compatible GET/PUT depuis un navigateur (CORS), puis collez son URL directe. Le téléphone publie un état toutes les 10 s ; la TV interroge le bin et signale les erreurs ou données anciennes. Un bin public est lisible et modifiable par toute personne ayant son URL. Les binaires JSONBin qui exigent une clé secrète ne fonctionnent pas sans en-tête d’authentification.</div>
+        <input type="url" id="relayUrlInput" class="mt-1" placeholder="https://api.jsonstorage.net/v1/json/…" autocomplete="url" oninput="updateRelayComparison()">
+        <div class="muted mt-1">Collez l’URL directe d’un bin public compatible GET/PUT et CORS. Le téléphone publie un état toutes les 10 s ; la TV interroge le bin. Tout détenteur de l’URL peut lire/modifier son contenu. Un service exigeant une clé secrète (ex. JSONBin configuré avec clé) échouera sans authentification prise en charge.</div>
         <label class="muted mt-2" for="relayRoomInput">ID du salon</label>
-        <input type="text" id="relayRoomInput" class="mt-1" maxlength="48" placeholder="pommiers">
+        <input type="text" id="relayRoomInput" class="mt-1" maxlength="48" placeholder="pommiers" oninput="updateRelayComparison()">
+        <div id="relayCompare" class="muted mt-1" role="status" style="overflow-wrap:anywhere">Valeurs à comparer — Relais : non configuré · Salon : pommiers</div>
         <button type="button" class="btn btn-primary mt-2" onclick="saveRelaySettings()">Enregistrer le relais</button>
-        <div id="relayStatus" class="muted mt-1" role="status">Relais désactivé · BroadcastChannel local uniquement</div>
+        <div id="relayStatus" class="muted mt-1" role="status" aria-live="polite">Relais désactivé · BroadcastChannel local uniquement</div>
+        <div id="relayDiagnostics" class="muted mt-1" role="status" aria-live="polite">Publications automatiques : 0 tentative · aucune publication réussie · aucune erreur enregistrée.</div>
+        <button type="button" class="btn btn-sm mt-2" onclick="testRelayConnection()">Tester le relais</button>
+        <div class="muted mt-1">Le test fait un GET puis un PUT de l’état actuel (ou le réécrit sans modification si le GET renvoie un JSON). Si le bin contient un JSON non reconnu, le PUT y écrit l’état de l’application.</div>
+        <div id="relayTestResult" class="muted mt-1" role="status" aria-live="polite">Aucun test effectué.</div>
         <button type="button" class="btn btn-sm mt-2" onclick="makeTvRelayLink()">Créer le lien TV</button>
         <input type="text" id="relayTvLink" class="mt-1" readonly aria-label="Lien TV configuré avec le relais" placeholder="Le lien TV apparaîtra ici">
-        <div class="muted mt-1">Ouvrez ce lien sur le téléviseur. L’ID du salon doit correspondre sur le téléphone et la TV.</div>
+        <div class="muted mt-1">Ouvrez ce lien sur le téléviseur : il transporte l’URL exacte du relais et l’ID du salon. Comparez les valeurs affichées sur les deux appareils. Une page HTTPS ne peut pas appeler un relais HTTP (contenu mixte).</div>
       </div>
 
       <div class="card">
@@ -1461,6 +1466,35 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
     broadcastState();
   }
 
+  // Diagnostic visible des publications téléphone -> relais.
+  var relayDiagnostics = { attempts: 0, lastSuccess: 0, lastError: '', lastType: '', lastMessage: '' };
+  function classifyRelayError(error, status, isJson) {
+    if (isJson) return 'JSON invalide';
+    if (status >= 400 && status <= 499) return 'HTTP 4xx';
+    if (status >= 500 && status <= 599) return 'HTTP 5xx';
+    if (error && error.name === 'AbortError') return 'réseau (délai dépassé)';
+    if (error && error.name === 'TypeError') return 'CORS/réseau';
+    return 'réseau';
+  }
+  function renderRelayDiagnostics() {
+    var el = document.getElementById('relayDiagnostics');
+    if (!el) return;
+    var success = relayDiagnostics.lastSuccess ? new Date(relayDiagnostics.lastSuccess).toLocaleTimeString('fr-FR') : 'aucune publication réussie';
+    var error = relayDiagnostics.lastError ? ' · dernière erreur : ' + relayDiagnostics.lastType + ' — ' + relayDiagnostics.lastError : ' · aucune erreur enregistrée';
+    el.textContent = 'Publications automatiques : ' + relayDiagnostics.attempts + ' tentative(s) · dernière réussite : ' + success + error;
+  }
+  window.updateRelayComparison = function () {
+    var el = document.getElementById('relayCompare');
+    if (!el) return;
+    var url = ((document.getElementById('relayUrlInput') || {}).value || '').trim();
+    var room = ((document.getElementById('relayRoomInput') || {}).value || '').trim() || 'pommiers';
+    var info = 'Valeurs à comparer — Relais : ' + (url || 'NON CONFIGURÉ') + ' · Salon : ' + room;
+    try {
+      if (url && new URL(url).protocol === 'http:' && window.location.protocol === 'https:') info += ' · BLOQUÉ : relais HTTP sur page HTTPS (contenu mixte)';
+    } catch (e) {}
+    el.textContent = info;
+  };
+
   // Synchronisation locale (BroadcastChannel) + relais HTTP pour les appareils séparés.
   function createDartsSync(isTv, room, onState) {
     var channel = null, lastSignature = '', lastIncomingTs = 0, relayUrl = '';
@@ -1474,12 +1508,12 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
       relayUrl = isTv && qp.has('relay') ? (qp.get('relay') || '') : ((store.relay && store.relay.url) || '');
       if (relayUrl) {
         var relayParsed = new URL(relayUrl);
-        if (relayParsed.protocol !== 'https:') { throw new Error('HTTPS requis'); }
+        if (relayParsed.protocol !== 'https:') { throw new Error(window.location.protocol === 'https:' && relayParsed.protocol === 'http:' ? 'contenu mixte bloqué : page HTTPS, relais HTTP' : 'relais HTTPS requis'); }
         relayUrl = relayParsed.href;
       }
     } catch (e) {
       relayUrl = '';
-      lastRelayError = 'URL de relais invalide (une URL HTTPS est requise).';
+      lastRelayError = e && e.message ? e.message : 'URL de relais invalide (HTTPS requis).';
       console.warn('Relais JSON désactivé :', e);
     }
     function setRelayStatus(text) {
@@ -1489,7 +1523,8 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
     function tvStatus(text, state) {
       var el = document.getElementById('tvSyncStatus');
       if (!el || !isTv) { return; }
-      el.textContent = text;
+      el.textContent = text + (relayUrl ? ' · relais : ' + relayUrl + ' · salon : ' + room : ' · relais : non configuré · salon : ' + room);
+      el.style.overflowWrap = 'anywhere';
       el.setAttribute('data-state', state || 'waiting');
     }
     function updateTvStatus() {
@@ -1539,16 +1574,29 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
       var payload = relayWritePending; relayWritePending = null;
       var controller = typeof AbortController === 'function' ? new AbortController() : null;
       var timeout = controller ? setTimeout(function () { controller.abort(); }, 8000) : null;
+      relayDiagnostics.attempts++;
+      renderRelayDiagnostics();
       try {
         var response = await fetch(relayUrl, { method: 'PUT', mode: 'cors', cache: 'no-store',
           headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' }, body: JSON.stringify(payload), signal: controller ? controller.signal : undefined });
-        if (!response.ok) { throw new Error('HTTP ' + response.status); }
+        if (!response.ok) {
+          var responseDetail = '';
+          try { responseDetail = await response.text(); } catch (readError) {}
+          var httpError = new Error('HTTP ' + response.status + (responseDetail ? ' — ' + responseDetail : ''));
+          httpError.status = response.status; throw httpError;
+        }
         writeFailures = 0;
+        relayDiagnostics.lastSuccess = Date.now(); relayDiagnostics.lastError = ''; relayDiagnostics.lastType = ''; relayDiagnostics.lastMessage = '';
+        renderRelayDiagnostics();
         setRelayStatus('Relais connecté · dernière publication ' + new Date(payload.ts).toLocaleTimeString('fr-FR'));
       } catch (e) {
         writeFailures++;
         lastRelayError = e && e.name === 'AbortError' ? 'délai dépassé (8 s)' : (e.message || 'erreur réseau/CORS');
-        setRelayStatus('Relais indisponible (' + lastRelayError + ') · nouvelle tentative automatique');
+        if (e && (e.status === 401 || e.status === 403)) { lastRelayError += ' (authentification/clé secrète exigée possible)'; }
+        relayDiagnostics.lastType = classifyRelayError(e, e && e.status, false);
+        relayDiagnostics.lastError = lastRelayError; relayDiagnostics.lastMessage = lastRelayError;
+        renderRelayDiagnostics();
+        setRelayStatus('Relais indisponible (' + relayDiagnostics.lastType + ' : ' + lastRelayError + ') · nouvelle tentative automatique');
         if (!relayWritePending) { relayWritePending = payload; }
       } finally {
         if (timeout) { clearTimeout(timeout); }
@@ -3545,6 +3593,7 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
     document.getElementById('relayUrlInput').value = (store.relay && store.relay.url) || '';
     document.getElementById('relayRoomInput').value = roomName;
     document.getElementById('relayStatus').textContent = store.relay && store.relay.url ? 'Relais configuré · publication dès la prochaine sauvegarde' : 'Relais désactivé · BroadcastChannel local uniquement';
+    renderRelayDiagnostics(); updateRelayComparison();
 
     document.getElementById('tvFollowThemeCheck').checked = !!store.tv.followPhoneTheme;
     document.getElementById('tvOwnThemeWrap').style.display = store.tv.followPhoneTheme ? 'none' : '';
@@ -3561,25 +3610,87 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
     var room = (document.getElementById('relayRoomInput').value || '').trim();
     if (!room) { room = 'pommiers'; }
     if (url) {
-      try { var parsed = new URL(url); if (parsed.protocol !== 'https:') { throw new Error('HTTPS requis'); } url = parsed.href; }
-      catch (e) { document.getElementById('relayStatus').textContent = 'URL invalide : utilisez une URL HTTPS de bin JSON compatible GET/PUT.'; return; }
+      try {
+        var parsed = new URL(url);
+        if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') { throw new Error('protocole non pris en charge'); }
+        url = parsed.href;
+      } catch (e) { document.getElementById('relayStatus').textContent = 'URL invalide : saisissez une URL HTTP(S) directe de bin JSON.'; return; }
     }
     store.relay = { url: url, roomId: room };
     roomName = room;
     if (bc) { bc.close(); }
     bc = createDartsSync(isTvView, roomName, handleSyncedState);
     saveStore();
-    document.getElementById('relayStatus').textContent = url ? 'Relais configuré · publication active pour « ' + room + ' »' : 'Relais désactivé · BroadcastChannel local uniquement';
+    document.getElementById('relayStatus').textContent = url ? (url.indexOf('http://') === 0 && window.location.protocol === 'https:' ? 'ERREUR : contenu mixte bloqué — la page est HTTPS et le relais HTTP.' : url.indexOf('http://') === 0 ? 'ERREUR : ce relais HTTP n’est pas accepté ; utilisez HTTPS.' : 'Relais configuré · publication active pour « ' + room + ' »') : 'Relais vide : synchronisation BroadcastChannel locale uniquement.';
+    updateRelayComparison();
+    if (url && url.indexOf('https://') === 0) { bc.broadcastState(); }
+  };
+
+  window.testRelayConnection = async function () {
+    var result = document.getElementById('relayTestResult');
+    var url = (document.getElementById('relayUrlInput').value || '').trim();
+    var room = (document.getElementById('relayRoomInput').value || '').trim() || 'pommiers';
+    if (!url) { result.textContent = 'Échec : URL du relais vide. Renseignez la même URL sur téléphone et TV.'; return; }
+    var parsed;
+    try { parsed = new URL(url); } catch (e) { result.textContent = 'Échec : URL invalide — ' + e.message; return; }
+    if (parsed.protocol !== 'https:') {
+      result.textContent = parsed.protocol === 'http:' && window.location.protocol === 'https:' ? 'Échec avant requête : contenu mixte bloqué (page HTTPS, relais HTTP). Créez/utilisez une URL HTTPS.' : 'Échec avant requête : HTTPS requis pour le relais.';
+      return;
+    }
+    url = parsed.href;
+    result.textContent = 'Test en cours : GET puis PUT…';
+    function responseText(label, response, ms, body) {
+      return label + ' HTTP ' + response.status + ' · ' + ms + ' ms' + (!response.ok ? ' · erreur exacte : ' + (body || response.statusText || 'réponse sans détail') : ' · OK');
+    }
+    var getStatus = 'GET non exécuté', putStatus = 'PUT non exécuté', getBody = '';
+    try {
+      var started = Date.now();
+      var getResponse = await fetch(url, { method: 'GET', mode: 'cors', cache: 'no-store', headers: { 'Accept': 'application/json', 'Cache-Control': 'no-cache' } });
+      var getMs = Date.now() - started;
+      getBody = await getResponse.text();
+      getStatus = responseText('GET', getResponse, getMs, getBody);
+      if (!getResponse.ok) {
+        relayDiagnostics.lastType = classifyRelayError(null, getResponse.status, false);
+        relayDiagnostics.lastError = 'test GET: ' + (getBody || getResponse.statusText || 'réponse sans détail');
+        renderRelayDiagnostics();
+      }
+      var current = null, invalidJson = false;
+      if (getBody) { try { current = JSON.parse(getBody); } catch (jsonError) { invalidJson = true; getStatus += ' · JSON invalide : ' + jsonError.message; } }
+      var payload;
+      if (current && typeof current === 'object' && !Array.isArray(current)) payload = current;
+      else {
+        var snapshot = {}; try { snapshot = JSON.parse(JSON.stringify(store)); } catch (e) {}
+        payload = { app: 'darts-slip-tv', version: 1, room: room, ts: Date.now(), state: { brand: snapshot.brand, tv: snapshot.tv, activeMatch: snapshot.activeMatch } };
+      }
+      var putStarted = Date.now();
+      var putResponse = await fetch(url, { method: 'PUT', mode: 'cors', cache: 'no-store', headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' }, body: JSON.stringify(payload) });
+      var putMs = Date.now() - putStarted;
+      var putBody = await putResponse.text();
+      putStatus = responseText('PUT', putResponse, putMs, putBody);
+      if (!putResponse.ok) {
+        var putType = classifyRelayError(null, putResponse.status, false);
+        if (putResponse.status === 401 || putResponse.status === 403) putStatus += ' · authentification/clé secrète exigée possible';
+        relayDiagnostics.lastType = putType; relayDiagnostics.lastError = 'test : ' + (putBody || putResponse.statusText); renderRelayDiagnostics();
+      }
+      if (invalidJson) { relayDiagnostics.lastType = 'JSON invalide'; relayDiagnostics.lastError = 'réponse GET non analysable : ' + getBody.slice(0, 180); renderRelayDiagnostics(); }
+      result.textContent = getStatus + ' | ' + putStatus + (getResponse.status === 401 || getResponse.status === 403 || putResponse.status === 401 || putResponse.status === 403 ? ' · Le service peut exiger une clé secrète non configurée.' : '');
+    } catch (e) {
+      var type = classifyRelayError(e, e && e.status, false);
+      var exact = e && e.message ? e.message : String(e);
+      var diagnose = type === 'CORS/réseau' ? 'Le navigateur masque la distinction CORS/réseau ; vérifier CORS, connectivité et clé secrète.' : '';
+      result.textContent = getStatus + ' | ' + putStatus + ' | Échec : ' + type + ' — ' + exact + (diagnose ? ' · ' + diagnose : '');
+      relayDiagnostics.lastType = type; relayDiagnostics.lastError = 'test : ' + exact; relayDiagnostics.lastMessage = exact; renderRelayDiagnostics();
+    }
   };
 
   window.makeTvRelayLink = function () {
     var url = (document.getElementById('relayUrlInput').value || '').trim();
     var room = (document.getElementById('relayRoomInput').value || '').trim() || 'pommiers';
-    if (!url) { document.getElementById('relayStatus').textContent = 'Saisissez d’abord l’URL du relais JSON.'; return; }
+    if (!url) { document.getElementById('relayStatus').textContent = 'URL vide : saisissez le relais avant de créer le lien TV.'; updateRelayComparison(); return; }
     try {
       var tvUrl = new URL(window.location.href); tvUrl.search = ''; tvUrl.hash = '';
       tvUrl.searchParams.set('tv', '1'); tvUrl.searchParams.set('room', room); tvUrl.searchParams.set('relay', url);
-      document.getElementById('relayTvLink').value = tvUrl.href;
+      document.getElementById('relayTvLink').value = tvUrl.href; updateRelayComparison();
     } catch (e) { document.getElementById('relayStatus').textContent = 'Impossible de construire le lien TV.'; }
   };
 
