@@ -1590,9 +1590,10 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
     });
   } catch (e) {}
 
-  /* Voix FR : moteur Piper neural dans un module worker, ou voix du navigateur. */
+  /* Voix FR : Piper en worker module, avec reprise sur le cache OPFS du moteur. */
   var activeFrenchVoice = null;
   var neuralWorker = null;
+  var neuralWorkerUrl = null;
   var neuralReady = false;
   var neuralFailed = false;
   var neuralInitPromise = null;
@@ -1623,57 +1624,112 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
       window.speechSynthesis.speak(u);
     } catch (e) {}
   }
+  var neuralWorkerCode = "let tts=null,session=null,busy=false;\n"+
+    "async function init(id){if(session){self.postMessage({type:'ready',id});return;}try{tts=await import('https://esm.sh/@mintplex-labs/piper-tts-web@1.0.5?bundle');session=await tts.TtsSession.create({voiceId:'fr_FR-siwis-medium',progress:p=>self.postMessage({type:'progress',loaded:p.loaded,total:p.total,url:p.url}),logger:()=>{}});self.postMessage({type:'ready',id});}catch(e){session=null;throw new Error('Initialisation Piper: '+String(e&&e.message||e));}}\n"+
+    "self.onmessage=async e=>{const d=e.data||{};if(d.type==='init'){try{await init(d.id);}catch(err){self.postMessage({type:'error',id:d.id,stage:'initialisation',message:String(err&&err.message||err)});}return;}if(d.type!=='speak')return;while(busy)await new Promise(r=>setTimeout(r,20));busy=true;try{await init();const wav=await session.predict(d.text);if(!(wav instanceof Blob)||!wav.size)throw new Error('Piper a renvoyé un audio vide.');self.postMessage({type:'audio',id:d.id,audio:wav});}catch(err){self.postMessage({type:'error',id:d.id,stage:'synthèse',message:String(err&&err.message||err)});}finally{busy=false;}};";
+  function rejectNeuralPending(message) {
+    Object.keys(neuralPending).forEach(function(k) {
+      var item = neuralPending[k]; clearTimeout(item.timer); delete neuralPending[k];
+      item.reject(new Error(message || 'Le worker vocal s’est interrompu.'));
+    });
+  }
+  function terminateNeuralWorker() {
+    if (neuralWorker) { try { neuralWorker.terminate(); } catch (e) {} }
+    if (neuralWorkerUrl) { try { URL.revokeObjectURL(neuralWorkerUrl); } catch (e) {} }
+    neuralWorker = null; neuralWorkerUrl = null; neuralReady = false;
+    rejectNeuralPending('Le worker vocal s’est interrompu.');
+  }
+  function makeNeuralWorker() {
+    var blob = new Blob([neuralWorkerCode], {type:'text/javascript'});
+    neuralWorkerUrl = URL.createObjectURL(blob);
+    neuralWorker = new Worker(neuralWorkerUrl, {type:'module'});
+    neuralWorker.onmessage = function(ev) {
+      var d=ev.data||{};
+      if (d.type==='progress') {
+        var pct=d.total>0?Math.min(100,Math.round(d.loaded*100/d.total)):0;
+        var inference = String(d.url||'').indexOf('tts://')===0;
+        setNeuralStatus(inference ? 'Initialisation du modèle et de la phonémisation…' :
+          'Téléchargement/cache Piper… '+(pct?pct+' %':'modèle en cours')+'.');
+      } else if (d.type==='ready') {
+        neuralReady=true;
+        setNeuralStatus('Modèle chargé · test de synthèse en cours…');
+        var readyItem=neuralPending[d.id];
+        if(readyItem){clearTimeout(readyItem.timer);delete neuralPending[d.id];readyItem.resolve(true);}
+      } else if (d.type==='audio' || d.type==='error') {
+        var item=neuralPending[d.id];
+        if(item){clearTimeout(item.timer);delete neuralPending[d.id];
+          if(d.type==='audio') item.resolve(d.audio);
+          else item.reject(new Error((d.stage ? d.stage+': ' : '')+(d.message||'échec Piper')));
+        }
+      }
+    };
+    neuralWorker.onerror = function(ev) {
+      var detail=ev && ev.message ? ev.message : 'erreur de chargement du worker (CDN/CORS ou politique de sécurité)';
+      rejectNeuralPending(detail);
+      neuralReady=false;
+    };
+    neuralWorker.onmessageerror = function() { rejectNeuralPending('Réponse Piper illisible (échec de transfert audio).'); };
+  }
+  function neuralRequest(type, text) {
+    return new Promise(function(resolve,reject) {
+      if (!neuralWorker) { reject(new Error('Worker Piper non démarré.')); return; }
+      var id=++neuralRequestId;
+      var timer=setTimeout(function(){
+        if(neuralPending[id]){delete neuralPending[id];reject(new Error(type==='init'?'Délai dépassé pendant le chargement du moteur.':'Délai dépassé pendant la synthèse.'));}
+      }, 240000);
+      neuralPending[id]={resolve:resolve,reject:reject,timer:timer};
+      try { neuralWorker.postMessage({type:type,id:id,text:text}); }
+      catch(err){clearTimeout(timer);delete neuralPending[id];reject(err);}
+    });
+  }
+  function runNeuralAttempt(attempt) {
+    terminateNeuralWorker();
+    try { makeNeuralWorker(); }
+    catch(err) { return Promise.reject(new Error('Création du worker impossible: '+(err.message||err))); }
+    setNeuralStatus(attempt===1 ? 'Préparation du moteur neural… le modèle téléchargé est conservé par Piper.' :
+      'Nouvelle tentative d’initialisation (le modèle déjà téléchargé est réutilisé)…');
+    return neuralRequest('init').then(function(){
+      return neuralRequest('speak','Bonjour.');
+    }).then(function(){
+      neuralReady=true; neuralFailed=false;
+      setNeuralStatus('Voix neuronale prête · modèle conservé sur cet appareil.');
+      return true;
+    }).catch(function(err){
+      terminateNeuralWorker();
+      if(attempt<2){
+        setNeuralStatus('Échec temporaire ('+(err.message||'erreur inconnue')+') · nouvelle tentative avec le modèle en cache…',true);
+        return new Promise(function(resolve){setTimeout(resolve,900);}).then(function(){return runNeuralAttempt(attempt+1);});
+      }
+      throw err;
+    });
+  }
   function ensureNeuralWorker() {
     if (neuralReady) { return Promise.resolve(true); }
-    if (neuralFailed) { return Promise.resolve(false); }
     if (neuralInitPromise) { return neuralInitPromise; }
-    setNeuralStatus('Téléchargement de la voix… ~60 Mo, une seule fois. Le moteur sera gardé dans le stockage local du navigateur.');
-    var workerCode = "import * as tts from 'https://esm.sh/@mintplex-labs/piper-tts-web@1.0.5?bundle';\n"+
-      "let session;let busy=[];\n"+
-      "self.onmessage=async(e)=>{const d=e.data||{};if(d.type!=='speak')return;busy.push(d);if(busy.length>1)return;while(busy.length){const job=busy[0];try{if(!session){session=new tts.TtsSession({voiceId:'fr_FR-siwis-medium',progress:p=>self.postMessage({type:'progress',loaded:p.loaded,total:p.total}),logger:()=>{}});await session.waitReady;}const wav=await session.predict(job.text);self.postMessage({type:'audio',id:job.id,audio:wav});}catch(err){self.postMessage({type:'error',id:job.id,message:String(err&&err.message||err)});}busy.shift();}};";
-    try {
-      var blob = new Blob([workerCode], {type:'text/javascript'});
-      neuralWorker = new Worker(URL.createObjectURL(blob), {type:'module'});
-      neuralWorker.onmessage = function (ev) {
-        var d=ev.data||{};
-        if (d.type==='progress') {
-          var pct=d.total>0?Math.min(100,Math.round(d.loaded*100/d.total)):0;
-          setNeuralStatus('Téléchargement de la voix… '+(pct?pct+' %':'~60 Mo')+'.');
-        } else if (d.type==='audio') {
-          var pending=neuralPending[d.id]; if(pending){delete neuralPending[d.id]; pending.resolve(d.audio);}
-        } else if (d.type==='error') {
-          var item=neuralPending[d.id]; if(item){delete neuralPending[d.id];item.reject(new Error(d.message||'Piper indisponible'));}
-        }
-      };
-      neuralWorker.onerror = function () {
-        neuralFailed=true; neuralReady=false;
-        setNeuralStatus('Voix neuronale indisponible — utilisation de la voix de l’appareil.',true);
-        Object.keys(neuralPending).forEach(function(k){neuralPending[k].reject(new Error('Worker indisponible'));delete neuralPending[k];});
-      };
-      neuralInitPromise = requestNeuralAudio('Bonjour.', true).then(function (blob) {
-        neuralReady=true; setNeuralStatus('Voix neuronale prête · modèle mis en cache sur cet appareil.'); return true;
-      }).catch(function (err) {
-        neuralFailed=true;
-        setNeuralStatus('Voix neuronale indisponible ('+(err.message||'chargement impossible')+') — voix de l’appareil utilisée.',true);
-        return false;
-      });
-      return neuralInitPromise;
-    } catch(e) {
-      neuralFailed=true;
-      setNeuralStatus('Voix neuronale indisponible — utilisation de la voix de l’appareil.',true);
-      neuralInitPromise=Promise.resolve(false); return neuralInitPromise;
-    }
+    neuralFailed=false;
+    neuralInitPromise=runNeuralAttempt(1).catch(function(err){
+      neuralFailed=true; neuralReady=false; neuralWorker=null;
+      setNeuralStatus('Voix neuronale non initialisée ('+(err.message||'erreur inconnue')+'). La voix de l’appareil reste disponible.',true);
+      return false;
+    }).then(function(ok){neuralInitPromise=null;return ok;});
+    return neuralInitPromise;
   }
   function requestNeuralAudio(text, warmOnly) {
-    return new Promise(function(resolve,reject){
-      var id=++neuralRequestId; neuralPending[id]={resolve:resolve,reject:reject};
-      neuralWorker.postMessage({type:'speak',id:id,text:text});
-    }).then(function(blob){ if(!warmOnly) playNeuralBlob(blob,text); return blob; });
+    return neuralRequest('speak',String(text)).then(function(blob){
+      if(!warmOnly) playNeuralBlob(blob,text);
+      return blob;
+    });
   }
   function playNeuralBlob(blob,text) {
-    if(neuralAudio){ try{neuralAudio.pause();URL.revokeObjectURL(neuralAudio.src);}catch(e){} }
-    neuralAudio=new Audio(URL.createObjectURL(blob));
-    neuralAudio.play().catch(function(){ neuralFailed=true; setNeuralStatus('Lecture neuronale bloquée par le navigateur — voix de l’appareil utilisée.',true); useDeviceVoice(text); });
+    if(neuralAudio){try{neuralAudio.pause();URL.revokeObjectURL(neuralAudio.src);}catch(e){}}
+    var url=URL.createObjectURL(blob);
+    neuralAudio=new Audio(url);
+    neuralAudio.onended=function(){URL.revokeObjectURL(url);};
+    neuralAudio.onerror=function(){URL.revokeObjectURL(url);};
+    neuralAudio.play().catch(function(){
+      setNeuralStatus('Audio neural généré, mais lecture bloquée par le navigateur · voix de l’appareil utilisée.',true);
+      useDeviceVoice(text);
+    });
   }
   function getVoicesFR() {
     try {
@@ -1713,12 +1769,20 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
   function speakFR(text, preview) {
     if ((!preview && !store.voice.enabled) || !text) { return; }
     if (!store.voice || store.voice.mode !== 'device') {
-      if (neuralFailed) { useDeviceVoice(text); return; }
       var wasCold = !neuralReady;
       if (wasCold) { useDeviceVoice(text); }
       ensureNeuralWorker().then(function(ok){
         if (!ok) { if (!wasCold) useDeviceVoice(text); return; }
-        if (!wasCold) { requestNeuralAudio(String(text),false).catch(function(){neuralFailed=true;setNeuralStatus('Voix neuronale indisponible — voix de l’appareil utilisée.',true);useDeviceVoice(text);}); }
+        if (!wasCold) {
+          requestNeuralAudio(String(text),false).catch(function(firstError){
+            neuralFailed=false; neuralReady=false; neuralInitPromise=null;
+            setNeuralStatus('Incident de synthèse ('+(firstError.message||'erreur inconnue')+') · réinitialisation automatique…',true);
+            ensureNeuralWorker().then(function(retried){
+              if(retried){requestNeuralAudio(String(text),false).catch(function(err){neuralFailed=true;setNeuralStatus('Synthèse Piper impossible après reprise ('+(err.message||'erreur inconnue')+') · voix de l’appareil utilisée.',true);useDeviceVoice(text);});}
+              else{useDeviceVoice(text);}
+            });
+          });
+        }
       });
       return;
     }
