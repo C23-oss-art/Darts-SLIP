@@ -1589,9 +1589,10 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
   // Synchronisation locale (BroadcastChannel) + relais HTTP pour les appareils séparés.
   function createDartsSync(isTv, room, onState) {
     var channel = null, lastSignature = '', lastIncomingTs = 0, relayUrl = '', relayTarget = null;
+    var lastRelaySignature = '', relayPendingSignature = '';
     var relayPollTimer = null, relayWriteTimer = null, relayWriteRetryTimer = null;
     var relayWritePending = null, relayWriting = false, relayPolling = false;
-    var pollDelay = 1200, writeFailures = 0, lastRelaySuccess = 0, lastRelayError = '';
+    var pollDelay = 1000, writeFailures = 0, lastRelaySuccess = 0, lastRelayError = '';
     var tvLastDataTs = 0;
     var heartbeatTimer = null;
     try {
@@ -1650,12 +1651,23 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
       updateTvStatus();
       return true;
     }
-    function sendRelaySnapshot(snapshot) {
+    function sendRelaySnapshot(snapshot, forceHeartbeat, immediate) {
       if (!relayUrl || isTv) { return; }
-      relayWritePending = { app: 'darts-slip-tv', version: 1, room: room, ts: Date.now(), state: { brand: snapshot.brand, tv: snapshot.tv, activeMatch: snapshot.activeMatch } };
+      var relayState = { brand: snapshot.brand, tv: snapshot.tv, activeMatch: snapshot.activeMatch };
+      var relaySignature;
+      try { relaySignature = JSON.stringify(relayState); } catch (e) { return; }
+      // Ignore duplicate action-triggered updates; the 10 s heartbeat remains explicit.
+      if (!forceHeartbeat && (relaySignature === lastRelaySignature || relaySignature === relayPendingSignature)) { return; }
+      relayPendingSignature = relaySignature;
+      relayWritePending = { app: 'darts-slip-tv', version: 1, room: room, ts: Date.now(), state: relayState };
       if (relayWriteTimer) { clearTimeout(relayWriteTimer); }
       if (relayWriteRetryTimer) { clearTimeout(relayWriteRetryTimer); relayWriteRetryTimer = null; }
-      relayWriteTimer = setTimeout(flushRelayWrite, 250);
+      if (immediate) {
+        // L’état initial et les réponses aux reconnexions ne doivent pas attendre le debounce.
+        flushRelayWrite();
+      } else {
+        relayWriteTimer = setTimeout(flushRelayWrite, 400);
+      }
     }
     async function flushRelayWrite() {
       relayWriteTimer = null;
@@ -1675,6 +1687,8 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
           httpError.status = response.status; throw httpError;
         }
         writeFailures = 0;
+        try { lastRelaySignature = JSON.stringify(payload.state); } catch (e) {}
+        if (relayPendingSignature === lastRelaySignature) { relayPendingSignature = ''; }
         relayDiagnostics.lastSuccess = Date.now(); relayDiagnostics.lastError = ''; relayDiagnostics.lastType = ''; relayDiagnostics.lastMessage = '';
         renderRelayDiagnostics();
         setRelayStatus('Relais connecté · dernière publication ' + new Date(payload.ts).toLocaleTimeString('fr-FR'));
@@ -1685,7 +1699,7 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
         relayDiagnostics.lastError = lastRelayError; relayDiagnostics.lastMessage = lastRelayError;
         renderRelayDiagnostics();
         setRelayStatus('Relais indisponible (' + relayDiagnostics.lastType + ' : ' + lastRelayError + ') · nouvelle tentative automatique');
-        if (!relayWritePending) { relayWritePending = payload; }
+        if (!relayWritePending) { relayWritePending = payload; relayPendingSignature = JSON.stringify(payload.state); }
       } finally {
         if (timeout) { clearTimeout(timeout); }
         relayWriting = false;
@@ -1721,9 +1735,12 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
         }
         lastRelaySuccess = Date.now();
         lastRelayError = '';
+        var incomingSignature;
+        try { incomingSignature = JSON.stringify(data.state); } catch (e) { incomingSignature = ''; }
+        var stateChanged = !!incomingSignature && incomingSignature !== lastSignature;
         var applied = applyState(data.state, data.ts, 'relay');
         if (!applied && Number(data.ts) < lastIncomingTs) { /* réponse plus ancienne, sans régression d’état */ }
-        pollDelay = 1200;
+        pollDelay = stateChanged ? 500 : 1000;
         updateTvStatus();
       } catch (e) {
         pollDelay = Math.min(30000, Math.max(1500, pollDelay * 2));
@@ -1735,14 +1752,14 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
         scheduleRelayPoll(pollDelay);
       }
     }
-    function sendState() {
+    function sendState(immediate, forceRelayWrite) {
       var snapshot;
       try { snapshot = JSON.parse(JSON.stringify(store)); } catch (e) { return; }
       if (!isTv && channel) {
         try { channel.postMessage({ type: 'state', version: 1, room: room, ts: Date.now(), state: snapshot }); }
         catch (e) { console.warn('BroadcastChannel: échec de diffusion de l’état.', e); }
       }
-      sendRelaySnapshot(snapshot);
+      sendRelaySnapshot(snapshot, !!forceRelayWrite, !!immediate);
     }
     function requestState() {
       if (!isTv) { return; }
@@ -1760,7 +1777,7 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
         channel.onmessage = function (ev) {
           var message = ev && ev.data;
           if (!message || typeof message !== 'object' || (message.room && message.room !== room)) { return; }
-          if (!isTv && (message.type === 'hello' || message.type === 'state-request')) { sendState(); return; }
+          if (!isTv && (message.type === 'hello' || message.type === 'state-request')) { sendState(true, true); return; }
           if (isTv && message.type === 'state') { applyState(message.state, message.ts, 'broadcast'); }
         };
       }
@@ -1775,8 +1792,14 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
       if (relayUrl) setRelayStatus('Relais prêt · publication active pour « ' + room + ' »');
       // Renouvelle l’horodatage même pendant une partie sans action, pour signaler la fraîcheur.
       // Publier immédiatement l’état courant, puis maintenir le heartbeat toutes les 10 s.
-      sendState();
-      heartbeatTimer = setInterval(sendState, 10000);
+      sendState(true);
+      // Une reconnexion réseau du téléphone republie sans attendre le debounce.
+      window.addEventListener('online', function () { sendState(true); });
+      heartbeatTimer = setInterval(function () {
+        var snapshot;
+        try { snapshot = JSON.parse(JSON.stringify(store)); } catch (e) { return; }
+        sendRelaySnapshot(snapshot, true);
+      }, 10000);
     }
     return { broadcastState: sendState, requestState: requestState, close: function () {
       if (channel) channel.close();
