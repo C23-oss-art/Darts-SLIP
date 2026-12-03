@@ -3635,7 +3635,15 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
       result.textContent = 'Relais créé : ' + relayUrl;
     } catch (error) {
       var detail = error && error.message ? error.message : String(error);
-      result.textContent = 'Échec de création (CORS/réseau ou réponse invalide) : ' + detail + ' · Secours manuel : allez sur jsonblob.com, collez le JSON {}, créez le blob puis copiez son URL de l’API dans le champ URL du relais.';
+      var cause = '';
+      if (error && error.name === 'TypeError') {
+        cause = navigator.onLine === false
+          ? 'Connexion hors ligne : rétablissez l’accès Internet puis réessayez.'
+          : 'Échec réseau ou CORS : vous semblez être en ligne, mais le navigateur n’a pas pu accéder à la réponse de jsonblob.com (service bloqué/injoignable ou CORS).';
+      } else if (error && error.name === 'AbortError') {
+        cause = 'Délai réseau dépassé : vérifiez votre connexion puis réessayez.';
+      }
+      result.textContent = 'Échec de création' + (cause ? ' — ' + cause : ' : ' + detail) + ' · Secours manuel : allez sur jsonblob.com, collez le JSON {}, créez le blob puis copiez son URL de l’API dans le champ URL du relais.';
     } finally {
       button.disabled = false;
     }
