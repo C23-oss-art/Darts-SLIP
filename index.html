@@ -1054,7 +1054,7 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
         <div class="section-label">Salon &amp; Compétition · synchronisation</div>
         <label class="muted" for="relayUrlInput">URL du relais JSON (optionnel)</label>
         <input type="url" id="relayUrlInput" class="mt-1" placeholder="https://api.jsonstorage.net/v1/json/…" autocomplete="url">
-        <div class="muted mt-1">Créez un bin JSON public sur un service compatible GET/PUT avec CORS (ex. JSONStorage). Toute personne connaissant son URL peut lire/écrire le score.</div>
+        <div class="muted mt-1">Créez un bin JSON public sur un service compatible GET/PUT depuis un navigateur (CORS), puis collez son URL directe. Le téléphone publie un état toutes les 10 s ; la TV interroge le bin et signale les erreurs ou données anciennes. Un bin public est lisible et modifiable par toute personne ayant son URL. Les binaires JSONBin qui exigent une clé secrète ne fonctionnent pas sans en-tête d’authentification.</div>
         <label class="muted mt-2" for="relayRoomInput">ID du salon</label>
         <input type="text" id="relayRoomInput" class="mt-1" maxlength="48" placeholder="pommiers">
         <button type="button" class="btn btn-primary mt-2" onclick="saveRelaySettings()">Enregistrer le relais</button>
@@ -1143,6 +1143,7 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
     </div>
   </header>
   <main class="tv-main">
+    <div id="tvSyncStatus" class="tv-sync-status" data-state="waiting" role="status" aria-live="polite">Synchronisation en attente…</div>
     <div class="tv-scoreboard-top"><div id="tvLegSet" class="tv-leg-set">EN ATTENTE</div><button type="button" id="tvFullscreenButton" class="tv-fullscreen" aria-label="Passer en plein écran" title="Passer en plein écran">⛶ <span>Plein écran</span></button></div>
     <section id="tvAmbient" class="tv-ambient" style="display:none;" aria-live="polite"></section>
     <section id="tvLiveBoard" class="tv-live-board">
@@ -1460,47 +1461,75 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
     broadcastState();
   }
 
-  // Synchronisation locale prioritaire, relais JSON optionnel entre appareils.
+  // Synchronisation locale (BroadcastChannel) + relais HTTP pour les appareils séparés.
   function createDartsSync(isTv, room, onState) {
-    var channel = null;
-    var lastSignature = '';
-    var lastIncomingTs = 0;
-    var relayUrl = '';
-    var relayPollTimer = null;
-    var relayWriteTimer = null;
-    var relayWritePending = null;
-    var relayWriting = false;
-    var relayPolling = false;
+    var channel = null, lastSignature = '', lastIncomingTs = 0, relayUrl = '';
+    var relayPollTimer = null, relayWriteTimer = null, relayWriteRetryTimer = null;
+    var relayWritePending = null, relayWriting = false, relayPolling = false;
+    var pollDelay = 1200, writeFailures = 0, lastRelaySuccess = 0, lastRelayError = '';
+    var tvLastDataTs = 0;
+    var heartbeatTimer = null;
     try {
       var qp = new URLSearchParams(window.location.search || '');
-      relayUrl = isTv && qp.get('relay') ? qp.get('relay') : ((store.relay && store.relay.url) || '');
+      relayUrl = isTv && qp.has('relay') ? (qp.get('relay') || '') : ((store.relay && store.relay.url) || '');
       if (relayUrl) {
         var relayParsed = new URL(relayUrl);
         if (relayParsed.protocol !== 'https:') { throw new Error('HTTPS requis'); }
         relayUrl = relayParsed.href;
       }
-    } catch (e) { relayUrl = ''; console.warn('Relais JSON désactivé : URL invalide (HTTPS requis).'); }
+    } catch (e) {
+      relayUrl = '';
+      lastRelayError = 'URL de relais invalide (une URL HTTPS est requise).';
+      console.warn('Relais JSON désactivé :', e);
+    }
     function setRelayStatus(text) {
       var el = document.getElementById('relayStatus');
       if (el && !isTv) { el.textContent = text; }
     }
-    function applyState(state, ts) {
-      if (!state || typeof state !== 'object' || Array.isArray(state)) { return; }
-      var received = Number(ts) || Date.now();
-      if (received < lastIncomingTs) { return; }
-      lastIncomingTs = received;
+    function tvStatus(text, state) {
+      var el = document.getElementById('tvSyncStatus');
+      if (!el || !isTv) { return; }
+      el.textContent = text;
+      el.setAttribute('data-state', state || 'waiting');
+    }
+    function updateTvStatus() {
+      if (!isTv) { return; }
+      if (!relayUrl) {
+        tvStatus(lastRelayError || 'Relais non configuré · seule la synchronisation locale BroadcastChannel est disponible.', lastRelayError ? 'error' : 'waiting');
+        return;
+      }
+      if (lastRelayError) {
+        var ageErr = tvLastStateAt ? Math.max(0, Math.floor((Date.now() - tvLastStateAt) / 1000)) : null;
+        tvStatus('Relais inaccessible : ' + lastRelayError + (ageErr !== null ? ' · dernier état reçu il y a ' + ageErr + ' s' : ' · aucune donnée reçue'), 'error');
+        return;
+      }
+      if (!tvLastStateAt) { tvStatus('Connexion au relais · en attente du premier état du téléphone…', 'waiting'); return; }
+      var age = Math.max(0, Math.floor((Date.now() - tvLastDataTs) / 1000));
+      if (age > 20) { tvStatus('Données anciennes (' + age + ' s) · vérifiez le téléphone et le relais ; nouvelle tentative automatique en cours.', 'stale'); return; }
+      var via = lastRelaySuccess ? 'Relais connecté' : 'BroadcastChannel local';
+      tvStatus(via + ' · état reçu il y a ' + age + ' s' + (lastRelaySuccess ? ' · dernier contrôle ' + new Date(lastRelaySuccess).toLocaleTimeString('fr-FR') : ''), 'ok');
+    }
+    function applyState(state, ts, source) {
+      if (!state || typeof state !== 'object' || Array.isArray(state)) { return false; }
+      var received = Number(ts);
+      if (!isFinite(received) || received <= 0 || received < lastIncomingTs) { return false; }
       var signature;
-      try { signature = JSON.stringify(state); } catch (e) { return; }
+      try { signature = JSON.stringify(state); } catch (e) { return false; }
       var changed = signature !== lastSignature;
+      lastIncomingTs = received;
       lastSignature = signature;
       tvLastStateAt = Date.now();
+      tvLastDataTs = received;
+      if (source === 'relay') { lastRelayError = ''; }
       onState(state, changed);
+      updateTvStatus();
+      return true;
     }
     function sendRelaySnapshot(snapshot) {
       if (!relayUrl || isTv) { return; }
-      var relayState = { brand: snapshot.brand, tv: snapshot.tv, activeMatch: snapshot.activeMatch };
-      relayWritePending = { app: 'darts-slip-tv', version: 1, room: room, ts: Date.now(), state: relayState };
+      relayWritePending = { app: 'darts-slip-tv', version: 1, room: room, ts: Date.now(), state: { brand: snapshot.brand, tv: snapshot.tv, activeMatch: snapshot.activeMatch } };
       if (relayWriteTimer) { clearTimeout(relayWriteTimer); }
+      if (relayWriteRetryTimer) { clearTimeout(relayWriteRetryTimer); relayWriteRetryTimer = null; }
       relayWriteTimer = setTimeout(flushRelayWrite, 250);
     }
     async function flushRelayWrite() {
@@ -1508,31 +1537,64 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
       if (relayWriting || !relayWritePending || !relayUrl) { return; }
       relayWriting = true;
       var payload = relayWritePending; relayWritePending = null;
+      var controller = typeof AbortController === 'function' ? new AbortController() : null;
+      var timeout = controller ? setTimeout(function () { controller.abort(); }, 8000) : null;
       try {
-        var controller = typeof AbortController === 'function' ? new AbortController() : null;
-        var timeout = controller ? setTimeout(function(){controller.abort();}, 6000) : null;
         var response = await fetch(relayUrl, { method: 'PUT', mode: 'cors', cache: 'no-store',
-          headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: controller ? controller.signal : undefined });
-        if (timeout) { clearTimeout(timeout); }
+          headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' }, body: JSON.stringify(payload), signal: controller ? controller.signal : undefined });
         if (!response.ok) { throw new Error('HTTP ' + response.status); }
+        writeFailures = 0;
         setRelayStatus('Relais connecté · dernière publication ' + new Date(payload.ts).toLocaleTimeString('fr-FR'));
       } catch (e) {
-        setRelayStatus('Relais indisponible (' + (e.message || 'erreur réseau') + ') · BroadcastChannel local reste actif');
+        writeFailures++;
+        lastRelayError = e && e.name === 'AbortError' ? 'délai dépassé (8 s)' : (e.message || 'erreur réseau/CORS');
+        setRelayStatus('Relais indisponible (' + lastRelayError + ') · nouvelle tentative automatique');
+        if (!relayWritePending) { relayWritePending = payload; }
       } finally {
+        if (timeout) { clearTimeout(timeout); }
         relayWriting = false;
-        if (relayWritePending) { flushRelayWrite(); }
+        if (relayWritePending) {
+          if (writeFailures) {
+            var retry = Math.min(30000, 1000 * Math.pow(2, Math.min(writeFailures, 5)));
+            relayWriteRetryTimer = setTimeout(function () { relayWriteRetryTimer = null; flushRelayWrite(); }, retry);
+          } else { flushRelayWrite(); }
+        }
       }
+    }
+    function scheduleRelayPoll(delay) {
+      if (!isTv || !relayUrl) { return; }
+      if (relayPollTimer) { clearTimeout(relayPollTimer); }
+      relayPollTimer = setTimeout(function () { relayPollTimer = null; pollRelay(); }, delay);
     }
     async function pollRelay() {
       if (!relayUrl || !isTv || relayPolling) { return; }
       relayPolling = true;
+      var controller = typeof AbortController === 'function' ? new AbortController() : null;
+      var timeout = controller ? setTimeout(function () { controller.abort(); }, 8000) : null;
       try {
-        var response = await fetch(relayUrl, { method: 'GET', mode: 'cors', cache: 'no-store', headers: { 'Accept': 'application/json' } });
+        var response = await fetch(relayUrl, { method: 'GET', mode: 'cors', cache: 'no-store', headers: { 'Accept': 'application/json', 'Cache-Control': 'no-cache' }, signal: controller ? controller.signal : undefined });
         if (!response.ok) { throw new Error('HTTP ' + response.status); }
         var data = await response.json();
-        if (data && data.app === 'darts-slip-tv' && data.version === 1 && data.room === room) { applyState(data.state, data.ts); }
-      } catch (e) { /* réseau indisponible : le canal local reste utilisable */ }
-      finally { relayPolling = false; }
+        // Prise en charge des réponses directes et des enveloppes {record: ...} de certains bins.
+        if (data && data.record && typeof data.record === 'object') { data = data.record; }
+        if (!data || data.app !== 'darts-slip-tv' || data.version !== 1 || data.room !== room || !data.state || typeof data.state !== 'object') {
+          throw new Error('réponse JSON invalide ou ID du salon différent');
+        }
+        lastRelaySuccess = Date.now();
+        lastRelayError = '';
+        var applied = applyState(data.state, data.ts, 'relay');
+        if (!applied && Number(data.ts) < lastIncomingTs) { /* réponse plus ancienne, sans régression d’état */ }
+        pollDelay = 1200;
+        updateTvStatus();
+      } catch (e) {
+        pollDelay = Math.min(30000, Math.max(1500, pollDelay * 2));
+        lastRelayError = e && e.name === 'AbortError' ? 'délai dépassé (8 s)' : (e.message || 'erreur réseau/CORS');
+        updateTvStatus();
+      } finally {
+        if (timeout) { clearTimeout(timeout); }
+        relayPolling = false;
+        scheduleRelayPoll(pollDelay);
+      }
     }
     function sendState() {
       var snapshot;
@@ -1546,27 +1608,41 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
     function requestState() {
       if (!isTv) { return; }
       tvLastRequestAt = Date.now();
-      if (channel) ['hello', 'state-request'].forEach(function(type) {
+      if (channel) ['hello', 'state-request'].forEach(function (type) {
         try { channel.postMessage({ type: type, version: 1, room: room, ts: Date.now() }); }
         catch (e) { console.warn('BroadcastChannel: échec d’envoi de ' + type + '.', e); }
       });
-      pollRelay();
+      // Ne pas court-circuiter le backoff du relais à chaque demande BroadcastChannel.
+      if (relayUrl && !relayPollTimer && !relayPolling) { pollRelay(); }
     }
     try {
       if (typeof window.BroadcastChannel === 'function') {
         channel = new window.BroadcastChannel(BROADCAST_CHANNEL);
-        channel.onmessage = function(ev) {
+        channel.onmessage = function (ev) {
           var message = ev && ev.data;
           if (!message || typeof message !== 'object' || (message.room && message.room !== room)) { return; }
           if (!isTv && (message.type === 'hello' || message.type === 'state-request')) { sendState(); return; }
-          if (isTv && message.type === 'state') { applyState(message.state, message.ts); }
+          if (isTv && message.type === 'state') { applyState(message.state, message.ts, 'broadcast'); }
         };
       }
     } catch (e) { console.warn('BroadcastChannel: échec de création du canal.', e); channel = null; }
-    if (isTv && relayUrl) { relayPollTimer = setInterval(pollRelay, 1200); }
-    if (!isTv && relayUrl) { setRelayStatus('Relais prêt · publication active pour « ' + room + ' »'); }
-    return { broadcastState: sendState, requestState: requestState, close: function(){
-      if(channel) channel.close(); if(relayPollTimer) clearInterval(relayPollTimer); if(relayWriteTimer) clearTimeout(relayWriteTimer);
+    if (isTv) {
+      if (relayUrl) { tvStatus('Connexion au relais · en attente du premier état du téléphone…', 'waiting'); scheduleRelayPoll(0); }
+      else { updateTvStatus(); }
+      setInterval(updateTvStatus, 5000);
+      window.addEventListener('online', function () { lastRelayError = ''; scheduleRelayPoll(0); updateTvStatus(); });
+      window.addEventListener('offline', function () { lastRelayError = 'appareil hors ligne'; updateTvStatus(); });
+    } else {
+      if (relayUrl) setRelayStatus('Relais prêt · publication active pour « ' + room + ' »');
+      // Renouvelle l’horodatage même pendant une partie sans action, pour signaler la fraîcheur.
+      heartbeatTimer = setInterval(sendState, 10000);
+    }
+    return { broadcastState: sendState, requestState: requestState, close: function () {
+      if (channel) channel.close();
+      if (relayPollTimer) clearTimeout(relayPollTimer);
+      if (relayWriteTimer) clearTimeout(relayWriteTimer);
+      if (relayWriteRetryTimer) clearTimeout(relayWriteRetryTimer);
+      if (heartbeatTimer) clearInterval(heartbeatTimer);
     } };
   }
 
