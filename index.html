@@ -2811,8 +2811,9 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
         p.pointsScoredTotal += pts;
         p._turnPtsAcc += pts;
         m.lastTurnText = p.name + ' : ' + pts + ' (reste ' + p.score + ')';
-        // Annonce le cumul de la volée en cours, pas le restant X01.
-        spoken = String(p._turnPtsAcc);
+        // Annonce une seule fois le total X01, à la troisième fléchette de la volée.
+        // Les annonces de bust, checkout et victoire ci-dessous gardent priorité.
+        spoken = m.dartsInTurn >= 2 ? String(p._turnPtsAcc) : '';
         if (p.score === 0) {
           var checkoutValue = p._turnStartScore || pts;
           if (checkoutValue > (p.bestCheckout || 0)) { p.bestCheckout = checkoutValue; }
