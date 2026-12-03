@@ -752,6 +752,22 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
 @keyframes tv-enter { from { opacity:0; transform:translateY(22px) scale(.97); } to { opacity:1; transform:translateY(0) scale(1); } }
 @media(max-width:900px) { .tv-live-board { grid-template-columns:1fr; } .tv-live-rail { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); } .tv-stats-panel { grid-column:1/-1; } .tv-last-turn { grid-column:1/-1; } }
 @media(max-width:560px) { .tv-live-rail { display:flex; } body.tv-mode .player-card { min-height:165px; } }
+
+  /* Statistics — atelier de précision */
+  .stats-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;padding:22px 20px;margin:0 0 14px;border:1px solid var(--border);border-radius:var(--radius);background:radial-gradient(ellipse at 85% 15%,color-mix(in srgb,var(--accent) 17%,transparent),transparent 42%),linear-gradient(130deg,var(--surface),var(--bg));}
+  .stats-hero h2{font-size:clamp(23px,5vw,38px);letter-spacing:-.045em;line-height:1.04;margin:7px 0;color:var(--text)} .stats-hero h2 i{color:var(--accent);font-family:Georgia,serif;font-weight:500}
+  .stats-hero p{margin:0;color:var(--muted);font-size:12px}.stats-eyebrow,.stats-player-label{font-size:9px;font-weight:900;letter-spacing:.16em;color:var(--accent)}
+  .stats-player-label{display:grid;gap:6px;min-width:155px}.stats-player-label select{font:inherit;letter-spacing:0;color:var(--text);font-size:14px;min-width:160px}
+  .stats-section{margin:12px 0;padding:16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+  .stats-section-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:13px}.stats-section-head h3{font-size:14px;letter-spacing:.01em;margin:0}.stats-section-head span{font-size:10px;color:var(--muted)}
+  .stats-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.stats-kpi{min-height:94px;padding:13px 12px;border-radius:calc(var(--radius) - 2px);background:var(--surface-2);position:relative;overflow:hidden}.stats-kpi.primary{grid-column:span 2;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 18%,var(--surface-2)),var(--surface-2))}
+  .stats-kpi small{display:block;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}.stats-kpi strong{display:block;margin-top:8px;font-size:clamp(21px,5vw,32px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.04em}.stats-kpi em{display:block;margin-top:5px;font-size:10px;color:var(--muted);font-style:normal}
+  .stats-mood{padding:11px 13px;border-left:2px solid var(--accent);background:var(--surface-2);font-size:12px;color:var(--text);margin-top:12px}.stats-mood b{color:var(--accent)}
+  .stats-chart{width:100%;height:106px;display:block;overflow:visible}.stats-chart text{fill:var(--muted);font:9px sans-serif}.stats-chart .chart-grid{stroke:var(--border);stroke-dasharray:3 5}.stats-chart .chart-line{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.stats-chart .chart-area{fill:var(--accent);opacity:.10}.stats-chart .chart-point{fill:var(--surface);stroke:var(--accent);stroke-width:2}
+  .stats-heat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.stats-hit{--heat:0%;padding:10px 9px;border-radius:8px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) var(--heat),var(--surface-2)),var(--surface-2));border:1px solid var(--border);min-width:0}.stats-hit b{display:block;font-size:14px}.stats-hit span{display:block;margin-top:4px;color:var(--muted);font-size:10px}.stats-hit small{display:block;color:var(--accent);font-size:10px;font-weight:800;margin-top:7px}.stats-heat-note{color:var(--muted);font-size:10px;margin:10px 0 0}
+  .stats-empty{padding:30px 18px;text-align:center;border:1px dashed var(--border);border-radius:var(--radius);color:var(--muted);background:var(--surface)}.stats-empty strong{display:block;color:var(--text);font-size:16px;margin-bottom:6px}.stats-legend{font-size:10px;color:var(--muted)}
+  @media(max-width:520px){.stats-hero{align-items:stretch;flex-direction:column}.stats-player-label{width:100%}.stats-player-label select{width:100%}.stats-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.stats-kpi.primary{grid-column:span 2}.stats-heat{grid-template-columns:repeat(3,minmax(0,1fr))}.stats-section{padding:13px}}
+
 </style>
 </head>
 <body class="has-bottom-nav">
@@ -931,36 +947,11 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
 
     <!-- ONGLET 3 : STATISTIQUES -->
     <section id="tab-stats" class="tab-panel" style="display:none;">
-      <div class="card">
-        <div class="row-gap" style="justify-content:space-between;">
-          <span class="section-label" style="margin:0;">Statistiques</span>
-          <select id="statsFilterSelect" onchange="renderStats()" style="width:auto;">
-            <option value="ALL">Tous les jeux</option>
-            <option value="X01">X01</option>
-            <option value="CRICKET">Cricket</option>
-            <option value="KILLER">Killer (+3 / -3)</option>
-          </select>
-        </div>
-        <div class="mt-2" style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Joueur</th>
-                <th><button type="button" class="stats-sort-button" onclick="sortStatsByElo()">ELO <span id="statsEloSortMark">↓</span></button></th>
-                <th>Meilleur checkout</th>
-                <th>Parties</th>
-                <th>Victoires</th>
-                <th>%</th>
-                <th>Moy/3</th>
-                <th>Finish %</th>
-                <th>Meilleur tour</th>
-                <th>180</th><th>140+</th><th>100+</th><th>Réussite doubles</th><th>Forme (5 X01)</th>
-              </tr>
-            </thead>
-            <tbody id="statsTableBody"></tbody>
-          </table>
-        </div>
+      <div class="stats-hero">
+        <div><div class="stats-eyebrow">CARNET D’ENTRAÎNEMENT · X01</div><h2>Vos chiffres, <i>sans détour.</i></h2><p>Chaque fléchette compte. Analyse locale, réservée à ce joueur.</p></div>
+        <label class="stats-player-label" for="statsPlayerSelect">JOUEUR<select id="statsPlayerSelect" onchange="renderStats()"></select></label>
       </div>
+      <div id="statsContent" aria-live="polite"></div>
     </section>
 
     <!-- ONGLET 4 : TOUS LES JEUX (HISTORIQUE & MODES) -->
@@ -2379,6 +2370,7 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
         doubleHits: 0,
         finish180: 0, finish140: 0, finish100: 0,
         _turnScores: [],
+        _statDarts: [], _statVisits: [], _statLegs: [], _legDarts: 0, _statFirst9Points: 0,
         bestCheckout: 0,
         bestTurn: 0,
         _turnPtsAcc: 0,
@@ -2701,6 +2693,13 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
 
   // ---- Fin de manche / set en X01 ----
   function finalizeX01Leg(m, winner) {
+    m.players.forEach(function(pl){
+      pl._statLegs = Array.isArray(pl._statLegs) ? pl._statLegs : [];
+      var dartsUsed = Number(pl._legDarts)||0;
+      pl._statLegs.push({ darts: dartsUsed, won: pl === winner, date: m.date });
+      if (pl._statLegs.length > 500) { pl._statLegs.shift(); }
+      pl._legDarts = 0;
+    });
     winner.legsWon += 1;
     var total = m.players.length;
     var setWon = winner.legsWon >= m.legsToWin;
@@ -2768,6 +2767,14 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
     }
     m.turnDarts = Array.isArray(m.turnDarts) ? m.turnDarts : [];
     m.turnDarts.push({ label: dartLabel, points: dartPoints, seg: seg, multiplier: multUsed });
+    if (m.modeType === 'X01') {
+      p._statDarts = Array.isArray(p._statDarts) ? p._statDarts : [];
+      p._statVisits = Array.isArray(p._statVisits) ? p._statVisits : [];
+      p._statLegs = Array.isArray(p._statLegs) ? p._statLegs : [];
+      p._legDarts = (Number(p._legDarts) || 0) + 1;
+      p._statDarts.push({ seg: Number(seg)||0, multiplier: Number(multUsed)||1, points: Number(dartPoints)||0, label: dartLabel, leg: Number(m.legNumber)||1 });
+      if (p._statDarts.length > 2500) { p._statDarts.shift(); }
+    }
     if (m.turnDarts.length > 3) { m.turnDarts = m.turnDarts.slice(-3); }
 
     if (m.dartsInTurn === 0) {
@@ -3022,6 +3029,16 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
     var score = Math.max(0, Number(player._turnPtsAcc) || 0);
     player._turnScores = Array.isArray(player._turnScores) ? player._turnScores : [];
     player._turnScores.push(score);
+    player._statVisits = Array.isArray(player._statVisits) ? player._statVisits : [];
+    var visitDarts = Array.isArray(match.turnDarts) ? match.turnDarts.slice() : [];
+    var dartBefore = (player._statDarts || []).length - visitDarts.length;
+    if (player._turnStartScore !== undefined && Number(player._turnStartScore) <= 501) {
+      player._statVisits.push({ points: score, darts: visitDarts.length, leg: Number(match.legNumber)||1, dartsDetail: visitDarts.map(function(d){return {seg:Number(d.seg)||0,multiplier:Number(d.multiplier)||1,points:Number(d.points)||0,label:d.label||''};}) });
+      var savedDarts = player._statDarts.slice(-visitDarts.length);
+      savedDarts.forEach(function(d){d.visitTotal=score;d.visitDarts=visitDarts.length;});
+      if (player._statVisits.length > 1200) { player._statVisits.shift(); }
+      if ((player._statVisits.length === 1 || player._statDarts.length <= 9) && player._statDarts.length <= 9) { player._statFirst9Points = (Number(player._statFirst9Points)||0) + score; }
+    }
     if (score === 180) { player.finish180 = (player.finish180 || 0) + 1; }
     if (score >= 140) { player.finish140 = (player.finish140 || 0) + 1; }
     if (score >= 100) { player.finish100 = (player.finish100 || 0) + 1; }
@@ -3070,7 +3087,7 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
       winnerName: winner ? winner.name : '—',
       replayConfig: match.replayConfig || null,
       replayPlayers: match.replayPlayers || match.players.map(function(pl){return {id:pl.id,name:pl.name,isBot:!!pl.isBot};}),
-      playerStats: match.players.map(function(pl){ return { id:pl.id, name:pl.name, dartsThrownTotal:pl.dartsThrownTotal||0, pointsScoredTotal:pl.pointsScoredTotal||0, turnScores:Array.isArray(pl._turnScores)?pl._turnScores.slice():[], doubleAttempts:pl.doubleAttempts||0, doubleHits:pl.doubleHits||0, finish180:pl.finish180||0, finish140:pl.finish140||0, finish100:pl.finish100||0 }; })
+      playerStats: match.players.map(function(pl){ return { id:pl.id, name:pl.name, dartsThrownTotal:pl.dartsThrownTotal||0, pointsScoredTotal:pl.pointsScoredTotal||0, turnScores:Array.isArray(pl._turnScores)?pl._turnScores.slice():[], doubleAttempts:pl.doubleAttempts||0, doubleHits:pl.doubleHits||0, finish180:pl.finish180||0, finish140:pl.finish140||0, finish100:pl.finish100||0, statDarts:Array.isArray(pl._statDarts)?pl._statDarts.slice():[], statVisits:Array.isArray(pl._statVisits)?pl._statVisits.slice():[], statLegs:Array.isArray(pl._statLegs)?pl._statLegs.slice():[], first9Points:Number(pl._statFirst9Points)||0 }; })
     });
     if (store.history.length > 50) { store.history.length = 50; }
 
@@ -3108,6 +3125,7 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
         st.bestTurn = Number(st.bestTurn) || 0; st.bestCheckout = Number(st.bestCheckout) || 0;
         st.doubleAttempts = Number(st.doubleAttempts) || 0; st.doubleHits = Number(st.doubleHits) || 0;
         st.finish180 = Number(st.finish180) || 0; st.finish140 = Number(st.finish140) || 0; st.finish100 = Number(st.finish100) || 0;
+        st.x01Legs = Number(st.x01Legs) || 0; st.x01BestLeg = Number(st.x01BestLeg) || 0; st.targetHits = st.targetHits && typeof st.targetHits === 'object' ? st.targetHits : {};
         st.games += 1;
         var isWin = winner && winner.name === pl.name;
         if (isWin) { st.wins += 1; }
@@ -3117,6 +3135,12 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
         st.checkoutHits += (pl.checkoutHits || 0);
         st.doubleAttempts += (pl.doubleAttempts || 0); st.doubleHits += (pl.doubleHits || 0);
         st.finish180 += (pl.finish180 || 0); st.finish140 += (pl.finish140 || 0); st.finish100 += (pl.finish100 || 0);
+        if (match.modeType === 'X01') {
+          st.x01Legs = Number(st.x01Legs)||0; st.x01BestLeg = Number(st.x01BestLeg)||0;
+          st.targetHits = st.targetHits && typeof st.targetHits === 'object' ? st.targetHits : {};
+          (pl._statLegs||[]).forEach(function(leg){st.x01Legs++; if(Number(leg.darts)>0 && (!st.x01BestLeg || Number(leg.darts)<st.x01BestLeg)) st.x01BestLeg=Number(leg.darts);});
+          (pl._statDarts||[]).forEach(function(d){var label=Number(d.seg)===25?(Number(d.multiplier)===2?'Bull':Number(d.multiplier)===1?'25':'D25'):((Number(d.multiplier)===3?'T':Number(d.multiplier)===2?'D':'S')+Number(d.seg)); st.targetHits[label]=(Number(st.targetHits[label])||0)+1;});
+        }
         if ((pl.bestTurn || 0) > st.bestTurn) { st.bestTurn = pl.bestTurn; }
         if (match.modeType === 'X01' && (pl.bestCheckout || 0) > (st.bestCheckout || 0)) { st.bestCheckout = pl.bestCheckout; }
         st.elo = pl.elo || getPlayerElo(pl);
@@ -3289,42 +3313,66 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
   }
 
   window.renderStats = function () {
-    var filter = document.getElementById('statsFilterSelect').value;
-    var tbody = document.getElementById('statsTableBody');
-    var names = Object.keys(store.stats);
-    if (!names.length) {
-      tbody.innerHTML = '<tr><td colspan="14" class="muted">Aucune statistique enregistrée.</td></tr>'; 
+    var select = document.getElementById('statsPlayerSelect');
+    var content = document.getElementById('statsContent');
+    if (!select || !content) { return; }
+    var names = (store.roster || []).map(function(p){return {id:p.id||p.name,name:String(p.name||'').trim()};}).filter(function(p){return p.name;});
+    (store.history || []).forEach(function(h){(h.playerStats||[]).forEach(function(p){if(p.name && !names.some(function(n){return n.name===p.name;})) names.push({id:p.id||p.name,name:p.name});});});
+    if (!names.length) names = [{id:'',name:'Joueur'}];
+    var previous = select.value;
+    select.innerHTML = names.map(function(p){return '<option value="'+escapeHtml(p.id)+'" '+(String(p.id)===String(previous)?'selected':'')+'>'+escapeHtml(p.name)+'</option>';}).join('');
+    var chosen = names.filter(function(p){return String(p.id)===String(select.value);})[0] || names[0];
+    if (!select.value && chosen) select.value = chosen.id;
+    var playerName = chosen.name;
+    var games = (store.history || []).filter(function(h){return /^X01(?:\s|$)/.test(h.mode||'') && h.status === 'done' && Array.isArray(h.playerStats) && h.playerStats.some(function(p){return p.name===playerName;});}).slice().reverse();
+    var legacyStats = store.stats && store.stats[playerName];
+    if (!games.length && !(legacyStats && Number(legacyStats.games)>0)) {
+      content.innerHTML = '<div class="stats-empty"><strong>Pas encore de données pour '+escapeHtml(playerName)+'.</strong>Terminez une partie X01 pour commencer votre carnet de progression. Vos données restent sur cet appareil.</div>';
       return;
     }
-    var rows = names.map(function (name) {
-      var st = store.stats[name];
-      var src = st;
-      if (filter !== 'ALL') {
-        src = (st.byMode && st.byMode[filter]) || { games: 0, wins: 0, dartsThrown: 0, pointsScored: 0, checkoutAttempts: 0, checkoutHits: 0, bestTurn: 0 };
+    if (!games.length && legacyStats) {
+      var legacyMode=legacyStats.byMode&&legacyStats.byMode.X01 || {};
+      games=[{date:new Date().toISOString(),status:'done',mode:'X01',playerStats:[{name:playerName,dartsThrownTotal:Number(legacyMode.dartsThrown)||0,pointsScoredTotal:Number(legacyMode.pointsScored)||0,checkoutAttempts:Number(legacyMode.checkoutAttempts)||0,checkoutHits:Number(legacyMode.checkoutHits)||0,bestCheckout:Number(legacyMode.bestCheckout)||0,finish100:Number(legacyMode.finish100)||0,finish140:Number(legacyMode.finish140)||0,finish180:Number(legacyMode.finish180)||0}]}];
+    }
+    var played=[], totalDarts=0,totalPoints=0, first9Points=0,first9Darts=0, attempts=0,hits=0,bestFinish=0, c100=0,c140=0,c180=0, legs=[], hitCounts=Object.create(null), series=[];
+    var keys=['25','Bull','D25'];
+    for(var targetNum=1;targetNum<=20;targetNum++){keys.push('S'+targetNum,'D'+targetNum,'T'+targetNum);}
+    keys.forEach(function(k){hitCounts[k]=0;});
+    games.forEach(function(game){
+      var p=(game.playerStats||[]).filter(function(q){return q.name===playerName;})[0]; if(!p)return; played.push(game);
+      totalDarts+=Number(p.dartsThrownTotal)||0; totalPoints+=Number(p.pointsScoredTotal)||0;
+      c100+=Number(p.finish100)||0;c140+=Number(p.finish140)||0;c180+=Number(p.finish180)||0;
+      if(Array.isArray(p.statDarts) && p.statDarts.length){
+        p.statDarts.slice(0,9).forEach(function(d){first9Darts++;if(Number(d.visitTotal)>0)first9Points+=Number(d.points)||0;});
+      } else if(Array.isArray(p.statVisits)){
+        p.statVisits.forEach(function(v){var n=Math.max(0,Number(v.darts)||0);if(first9Darts<9){var take=Math.min(9-first9Darts,n);var effective=n?Number(v.points||0)*take/n:0;first9Points+=effective;first9Darts+=take;} });
       }
-      var g = src.games || 0;
-      var w = src.wins || 0;
-      var pct = g > 0 ? Math.round((w / g) * 100) : 0;
-      var thrown = Number(src.dartsThrown) || 0;
-      var scored = Number(src.pointsScored) || 0;
-      var avg3 = thrown > 0 ? (scored / thrown * 3).toFixed(1) : '—';
-      var finishPct = (src.checkoutAttempts || 0) > 0 ? Math.round((src.checkoutHits || 0) / src.checkoutAttempts * 100) + '%' : '—';
-      var bestTurn = (src.bestTurn || 0) > 0 ? src.bestTurn : '—';
-      var checkoutSource = filter === 'ALL' ? st : ((st.byMode && st.byMode[filter]) || {});
-      var bestCheckout = (checkoutSource.bestCheckout || 0) > 0 ? checkoutSource.bestCheckout : '—';
-      var x01src = filter === 'X01' ? src : ((st.byMode && st.byMode.X01) || {});
-      var doubles = Number(x01src.doubleAttempts) > 0 ? Math.round((Number(x01src.doubleHits)||0) / Number(x01src.doubleAttempts) * 100) + '%' : '—';
-      var recent = store.history.filter(function(h){ return /^X01(?:\s|$)/.test(h.mode||'') && Array.isArray(h.playerStats) && h.playerStats.some(function(q){return q.name===name;}); }).slice(0,5);
-      var recentVals = recent.map(function(h){var q=h.playerStats.filter(function(v){return v.name===name;})[0]; var darts=Number(q.dartsThrownTotal)||0; return darts ? (Number(q.pointsScoredTotal)||0)/darts*3 : null;}).filter(function(v){return v!==null;});
-      var recentAvg = recentVals.length ? (recentVals.reduce(function(a,b){return a+b;},0)/recentVals.length).toFixed(1) : '—';
-      var elo = isFinite(Number(st.elo)) ? Math.round(Number(st.elo)) : getPlayerElo({ name: name });
-      return { name: name, elo: elo, bestCheckout: bestCheckout, games: g, wins: w, pct: pct, avg3: avg3, finishPct: finishPct, bestTurn: bestTurn, c180:Number(src.finish180)||0, c140:Number(src.finish140)||0, c100:Number(src.finish100)||0, doubles:doubles, recentAvg:recentAvg };
-    }).sort(function (a, b) { return statsEloSortDescending ? b.elo - a.elo || b.wins - a.wins : a.elo - b.elo || b.wins - a.wins; });
-
-    tbody.innerHTML = rows.map(function (r) {
-      return '<tr><td>' + escapeHtml(r.name) + '</td><td>' + r.elo + '</td><td>' + r.bestCheckout + '</td><td>' + r.games + '</td><td>' + r.wins + '</td><td>' + r.pct + '%</td>' +
-        '<td>' + r.avg3 + '</td><td>' + r.finishPct + '</td><td>' + r.bestTurn + '</td><td>' + r.c180 + '</td><td>' + r.c140 + '</td><td>' + r.c100 + '</td><td>' + r.doubles + '</td><td>' + r.recentAvg + '</td></tr>';
-    }).join('');
+      attempts+=Number(p.checkoutAttempts)||0;hits+=Number(p.checkoutHits)||0;bestFinish=Math.max(bestFinish,Number(p.bestCheckout)||0);
+      (Array.isArray(p.statLegs)?p.statLegs:[]).forEach(function(l){if(Number(l.darts)>0)legs.push(Number(l.darts));});
+      (Array.isArray(p.statDarts)?p.statDarts:[]).forEach(function(d){var seg=Number(d.seg)||0,mult=Number(d.multiplier)||1,label=seg===25?(mult===2?'Bull':(mult===1?'25':'D25')):((mult===3?'T':mult===2?'D':'S')+seg); if(hitCounts[label]!==undefined)hitCounts[label]++;});
+      var darts=Number(p.dartsThrownTotal)||0,points=Number(p.pointsScoredTotal)||0;
+      series.push({date:game.date,avg:darts?points/darts*3:null});
+    });
+    // Backward compatibility: legacy games lack dart-level arrays; retain existing aggregate checkout and turn records.
+    var old=store.stats && store.stats[playerName] || {}; var x01=old.byMode&&old.byMode.X01 || {};
+    attempts=Math.max(attempts,Number(x01.checkoutAttempts)||0);hits=Math.max(hits,Number(x01.checkoutHits)||0);bestFinish=Math.max(bestFinish,Number(x01.bestCheckout)||0);
+    var avg3=totalDarts?totalPoints/totalDarts*3:0, avg1=totalDarts?totalPoints/totalDarts:0, first9=first9Darts?first9Points/first9Darts*3:0;
+    var finishPct=attempts?hits/attempts*100:0, bestLeg=legs.length?Math.min.apply(null,legs):0;
+    var now=Date.now(),recent30=[],prior30=[];
+    series.forEach(function(d){var t=Date.parse(d.date);if(!isFinite(t)||d.avg===null)return;var age=now-t;if(age>=0&&age<=30*86400000)recent30.push(d.avg);else if(age>30*86400000&&age<=60*86400000)prior30.push(d.avg);});
+    var delta=recent30.length&&prior30.length?recent30.reduce(function(a,b){return a+b;},0)/recent30.length-prior30.reduce(function(a,b){return a+b;},0)/prior30.length:null;
+    var changeText=delta===null?'Jouez sur deux périodes de 30 jours pour mesurer votre tendance.':(delta>=0?'+':'')+delta.toFixed(1)+' pts de moyenne ce mois-ci, comparé aux 30 jours précédents.';
+    var vals=series.slice(-12).filter(function(d){return d.avg!==null;}).map(function(d){return d.avg;});
+    var chart='';
+    if(vals.length){var min=Math.min.apply(null,vals),max=Math.max.apply(null,vals),span=max-min||1,pts=vals.map(function(v,i){return {x:12+i*(276/Math.max(1,vals.length-1)),y:77-(v-min)/span*53,v:v};});var poly=pts.map(function(p){return p.x+','+p.y;}).join(' '); chart='<svg class="stats-chart" viewBox="0 0 300 100" role="img" aria-label="Moyenne par partie"><line class="chart-grid" x1="8" y1="24" x2="290" y2="24"/><line class="chart-grid" x1="8" y1="77" x2="290" y2="77"/><polygon class="chart-area" points="'+pts[0].x+',82 '+poly+' '+pts[pts.length-1].x+',82"/><polyline class="chart-line" points="'+poly+'"/>'+pts.map(function(p){return '<circle class="chart-point" cx="'+p.x+'" cy="'+p.y+'" r="3"/>';}).join('')+'<text x="8" y="96">'+vals.length+' dernières parties</text><text x="250" y="18">'+max.toFixed(1)+'</text></svg>';}
+    var sectorHits=function(n){return (hitCounts['S'+n]||0)+(hitCounts['D'+n]||0)+(hitCounts['T'+n]||0);};
+    var heatItems=[['T20',hitCounts.T20||0],['20',sectorHits(20)],['19',sectorHits(19)],['Bull',hitCounts.Bull||0],['25',hitCounts['25']||0],['D20',hitCounts.D20||0],['D16',hitCounts.D16||0],['D19',hitCounts.D19||0],['D18',hitCounts.D18||0],['D17',hitCounts.D17||0],['D15',hitCounts.D15||0]];
+    var heatHtml=heatItems.map(function(item){var k=item[0],count=item[1],rate=totalDarts?count/totalDarts*100:0,intensity=Math.min(38,6+rate*4);return '<div class="stats-hit" style="--heat:'+intensity+'%"><b>'+escapeHtml(k)+'</b><span>'+count+' touché'+(count===1?'e':'es')+'</span><small>'+rate.toFixed(1)+'% des fléchettes</small></div>';}).join('');
+    // Also show commonly trained doubles even when not yet hit.
+    var totalLegs=legs.length, gameCount=played.length;
+    content.innerHTML='<section class="stats-section"><div class="stats-section-head"><h3>Rendement X01</h3><span>'+gameCount+' partie'+(gameCount===1?'':'s')+' analysée'+(gameCount===1?'':'s')+'</span></div><div class="stats-kpis"><div class="stats-kpi primary"><small>Moyenne / 3 fléchettes</small><strong>'+avg3.toFixed(1)+'</strong><em>PPR · '+avg1.toFixed(2)+' point par fléchette</em></div><div class="stats-kpi"><small>Premières 9</small><strong>'+ (first9Darts>=9?first9.toFixed(1):'—')+'</strong><em>moyenne / 3 fléchettes</em></div><div class="stats-kpi"><small>Checkouts</small><strong>'+finishPct.toFixed(0)+'%</strong><em>'+hits+' / '+attempts+' tentatives enregistrées</em></div><div class="stats-kpi"><small>Meilleure sortie</small><strong>'+ (bestFinish||'—')+'</strong><em>checkout maximal</em></div><div class="stats-kpi"><small>Manches jouées</small><strong>'+totalLegs+'</strong><em>meilleure : '+(bestLeg?bestLeg+' fléchettes':'—')+'</em></div><div class="stats-kpi"><small>100+ · 140+ · 180</small><strong>'+c100+' · '+c140+' · '+c180+'</strong><em>volées remarquables</em></div></div></section>'+
+      '<section class="stats-section"><div class="stats-section-head"><h3>La forme, dans le temps</h3><span>Moyenne 3 fléchettes · par partie</span></div>'+chart+'<div class="stats-mood"><b>'+escapeHtml(changeText)+'</b></div></section>'+
+      '<section class="stats-section"><div class="stats-section-head"><h3>Précision par cible</h3><span>Touches / fléchettes lancées · historique détaillé</span></div><div class="stats-heat">'+heatHtml+'</div><p class="stats-heat-note">Les segments sont comptés à chaque fléchette, y compris les volées bust. Les anciennes parties ne disposent pas de détail segment par segment.</p></section>';
   };
 
   window.replayMostRecentGame = function() {
