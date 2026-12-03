@@ -1053,10 +1053,11 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
       <div class="card">
         <div class="section-label">Salon &amp; Compétition · synchronisation</div>
         <label class="muted" for="relayUrlInput">URL du relais JSON (optionnel)</label>
-        <input type="url" id="relayUrlInput" class="mt-1" placeholder="https://api.jsonstorage.net/v1/json/…" autocomplete="url" oninput="updateRelayComparison()">
+        <input type="text" id="relayUrlInput" class="mt-1" placeholder="https://api.jsonstorage.net/v1/json/…" autocomplete="url" inputmode="url" autocapitalize="off" spellcheck="false" oninput="updateRelayComparison()">
         <div class="muted mt-1">Collez l’URL directe d’un bin public compatible GET/PUT et CORS. Le téléphone publie un état toutes les 10 s ; la TV interroge le bin. Tout détenteur de l’URL peut lire/modifier son contenu. Un service exigeant une clé secrète (ex. JSONBin configuré avec clé) échouera sans authentification prise en charge.</div>
         <label class="muted mt-2" for="relayRoomInput">ID du salon</label>
-        <input type="text" id="relayRoomInput" class="mt-1" maxlength="48" placeholder="pommiers" oninput="updateRelayComparison()">
+        <input type="text" id="relayRoomInput" class="mt-1" placeholder="pommiers" oninput="updateRelayComparison()" onpaste="setTimeout(handleRelayRoomInput, 0)">
+        <div id="relayRoomPasteMessage" class="muted mt-1" role="status" aria-live="polite"></div>
         <div id="relayCompare" class="muted mt-1" role="status" style="overflow-wrap:anywhere">Valeurs à comparer — Relais : non configuré · Salon : pommiers</div>
         <button type="button" class="btn btn-primary mt-2" onclick="saveRelaySettings()">Enregistrer le relais</button>
         <button type="button" id="createRelayButton" class="btn btn-sm mt-2" onclick="createRelayAutomatically()">Créer le relais automatiquement</button>
@@ -1495,6 +1496,47 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
       if (url && new URL(url).protocol === 'http:' && window.location.protocol === 'https:') info += ' · BLOQUÉ : relais HTTP sur page HTTPS (contenu mixte)';
     } catch (e) {}
     el.textContent = info;
+  };
+
+  // Si une URL a été collée dans « ID du salon », la transférer au champ relais.
+  window.handleRelayRoomInput = function () {
+    var roomInput = document.getElementById('relayRoomInput');
+    var relayInput = document.getElementById('relayUrlInput');
+    var message = document.getElementById('relayRoomPasteMessage');
+    if (!roomInput || !relayInput) return;
+    var value = (roomInput.value || '').trim();
+    var looksLikeUrl = /^https?:\/\//i.test(value) || /jsonblob\.com\/api/i.test(value);
+    if (looksLikeUrl) {
+      var relayUrl = value;
+      var normalizedJsonBlob = false;
+      try {
+        var candidate = /^https?:\/\//i.test(value) ? new URL(value) : new URL('https://' + value);
+        var parts = candidate.pathname.split('/').filter(Boolean);
+        var binId = '';
+        if (candidate.hostname.toLowerCase() === 'jsonblob.com') {
+          if (parts.length >= 3 && parts[0].toLowerCase() === 'api' && parts[1].toLowerCase() === 'jsonblob') {
+            binId = parts[2];
+          } else if (parts.length >= 1 && parts[0].toLowerCase() !== 'api') {
+            binId = parts[0];
+          }
+        }
+        if (binId) {
+          try { binId = decodeURIComponent(binId); } catch (e) {}
+          relayUrl = 'https://jsonblob.com/api/jsonBlob/' + encodeURIComponent(binId);
+          normalizedJsonBlob = true;
+        }
+      } catch (e) {
+        // Garder le texte collé pour qu’il reste éditable et que l’enregistrement le valide.
+      }
+      relayInput.value = relayUrl;
+      roomInput.value = '';
+      if (message) message.textContent = normalizedJsonBlob
+        ? 'URL détectée dans l’ID du salon : relais jsonblob transféré et normalisé. Saisissez l’ID du salon.'
+        : 'URL détectée dans l’ID du salon : transférée vers « URL du relais JSON ». Saisissez l’ID du salon.';
+    } else if (message) {
+      message.textContent = '';
+    }
+    updateRelayComparison();
   };
 
   // Synchronisation locale (BroadcastChannel) + relais HTTP pour les appareils séparés.
@@ -3611,44 +3653,80 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
     var button = document.getElementById('createRelayButton');
     var result = document.getElementById('relayAutoCreateResult');
     var input = document.getElementById('relayUrlInput');
+    var payload = JSON.stringify({ room: '', ts: 0 });
+    var failures = [];
     button.disabled = true;
     result.textContent = 'Création du relais en cours…';
-    try {
+
+    async function createOnExtendsClass() {
+      var response = await fetch('https://json.extendsclass.com/bin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: payload
+      });
+      var text = await response.text();
+      var data = {};
+      try { data = text ? JSON.parse(text) : {}; } catch (_) {}
+      if (!response.ok) {
+        throw new Error('ExtendsClass HTTP ' + response.status + (data.message || text ? ' — ' + (data.message || text) : ''));
+      }
+      var location = response.headers.get('Location') || data.uri || data.url;
+      var id = data.id || data.binId || data._id;
+      if (location) {
+        var resolved = new URL(location, 'https://json.extendsclass.com');
+        if (/^https?:$/.test(resolved.protocol)) { return resolved.href; }
+      }
+      if (id) { return 'https://json.extendsclass.com/bin/' + encodeURIComponent(id); }
+      throw new Error('ExtendsClass : réponse sans URI, URL ni identifiant de bin.');
+    }
+
+    async function createOnJsonblob() {
       var response = await fetch('https://jsonblob.com/api/jsonBlob', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ room: '', ts: 0 })
+        body: payload
       });
-      if (!response.ok) {
-        var errorBody = await response.text();
-        throw new Error('HTTP ' + response.status + (errorBody ? ' — ' + errorBody : ''));
-      }
+      var text = await response.text();
+      if (!response.ok) { throw new Error('jsonblob HTTP ' + response.status + (text ? ' — ' + text : '')); }
       var location = response.headers.get('Location');
-      if (!location) { throw new Error('La réponse ne contient pas l’en-tête Location.'); }
+      if (!location) { throw new Error('jsonblob : réponse sans en-tête Location.'); }
       var locationUrl = new URL(location, 'https://jsonblob.com');
       var id = locationUrl.pathname.split('/').filter(Boolean).pop();
-      if (!id) { throw new Error('Impossible d’extraire l’identifiant depuis Location.'); }
-      var relayUrl = 'https://jsonblob.com/api/jsonBlob/' + encodeURIComponent(id);
+      if (!id) { throw new Error('jsonblob : identifiant impossible à extraire de Location.'); }
+      return 'https://jsonblob.com/api/jsonBlob/' + encodeURIComponent(id);
+    }
+
+    try {
+      var relayUrl;
+      try {
+        relayUrl = await createOnExtendsClass();
+      } catch (error) {
+        failures.push(error && error.message ? error.message : String(error));
+        try {
+          relayUrl = await createOnJsonblob();
+        } catch (fallbackError) {
+          failures.push(fallbackError && fallbackError.message ? fallbackError.message : String(fallbackError));
+          throw fallbackError;
+        }
+      }
       input.value = relayUrl;
       updateRelayComparison();
       saveRelaySettings();
       result.textContent = 'Relais créé : ' + relayUrl;
     } catch (error) {
-      var detail = error && error.message ? error.message : String(error);
-      var cause = '';
-      if (error && error.name === 'TypeError') {
-        cause = navigator.onLine === false
+      var detail = failures.join(' · ') || (error && error.message ? error.message : String(error));
+      var isNetworkError = error && error.name === 'TypeError';
+      var cause = isNetworkError
+        ? (navigator.onLine === false
           ? 'Connexion hors ligne : rétablissez l’accès Internet puis réessayez.'
-          : 'Échec réseau ou CORS : vous semblez être en ligne, mais le navigateur n’a pas pu accéder à la réponse de jsonblob.com (service bloqué/injoignable ou CORS).';
-      } else if (error && error.name === 'AbortError') {
-        cause = 'Délai réseau dépassé : vérifiez votre connexion puis réessayez.';
-      }
-      result.textContent = 'Échec de création' + (cause ? ' — ' + cause : ' : ' + detail) + ' · Secours manuel : allez sur jsonblob.com, collez le JSON {}, créez le blob puis copiez son URL de l’API dans le champ URL du relais.';
+          : 'Échec réseau ou CORS : le navigateur n’a pas pu lire la réponse des services de relais.')
+        : detail;
+      result.textContent = 'Échec de création — ' + cause + '. jsonblob.com peut parfois être bloqué (notamment par Cloudflare) ou inaccessible en CORS ; les deux tentatives automatiques ont échoué. ' +
+        'Secours manuel : créez un bin avec un service compatible, puis copiez son URL directe dans le champ URL du relais. Détails : ' + detail;
     } finally {
       button.disabled = false;
     }
   };
-
   window.saveRelaySettings = function () {
     var url = (document.getElementById('relayUrlInput').value || '').trim();
     var room = (document.getElementById('relayRoomInput').value || '').trim();
