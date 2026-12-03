@@ -1000,8 +1000,11 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
           <input type="checkbox" id="voiceEnabledCheck" onchange="updateVoiceSettings()">
         </div>
         <div class="mt-2">
-          <label class="muted">Voix disponible</label>
-          <select id="voiceSelect" class="mt-1" onchange="updateVoiceSettings()"></select>
+          <label class="muted" for="voiceSelect">Choisir une voix française</label>
+          <div class="row-gap mt-1">
+            <select id="voiceSelect" onchange="updateVoiceSettings()" style="flex:1;min-width:0;"></select>
+            <button type="button" class="btn btn-sm" onclick="previewFrenchVoice()" aria-label="Écouter un aperçu de la voix">▶ Aperçu</button>
+          </div>
         </div>
       </div>
 
@@ -1578,70 +1581,108 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
     });
   } catch (e) {}
 
-  /* Voix FR (zéro bruitage parasite) */
+  /* Voix FR — préférence naturelle, avec choix manuel mémorisé. */
+  var activeFrenchVoice = null;
   function getVoicesFR() {
     try {
-      if (!('speechSynthesis' in window) || typeof window.speechSynthesis.getVoices !== 'function') {
-        return [];
+      if (!('speechSynthesis' in window) || typeof window.speechSynthesis.getVoices !== 'function') { return []; }
+      return (window.speechSynthesis.getVoices() || []).filter(function (voice) {
+        return /^fr(?:-|$)/i.test(voice.lang || '');
+      });
+    } catch (e) { return []; }
+  }
+
+  function voicePreferenceRank(voice) {
+    var name = String(voice.name || '').toLocaleLowerCase();
+    var lang = String(voice.lang || '').toLocaleLowerCase();
+    if (name.indexOf('google français') !== -1 || (name.indexOf('google') !== -1 && (name.indexOf('french') !== -1 || lang.indexOf('fr') === 0))) { return 0; }
+    if (name.indexOf('amélie') !== -1 || name.indexOf('amelie') !== -1) { return 1; }
+    if (name.indexOf('audrey') !== -1) { return 2; }
+    if (name.indexOf('thomas') !== -1) { return 3; }
+    if (name.indexOf('microsoft') !== -1 && (lang.indexOf('fr') === 0 || name.indexOf('denise') !== -1 || name.indexOf('henri') !== -1)) { return 4; }
+    if (lang === 'fr-fr') { return 5; }
+    return 6;
+  }
+
+  function choosePreferredFrenchVoice(voices) {
+    var sorted = (voices || getVoicesFR()).slice();
+    sorted.sort(function (a, b) { return voicePreferenceRank(a) - voicePreferenceRank(b); });
+    return sorted.length ? sorted[0] : null;
+  }
+
+  function resolveFrenchVoice() {
+    var voices = getVoicesFR();
+    var saved = store.voice && store.voice.voiceURI || '';
+    if (saved) {
+      for (var i = 0; i < voices.length; i++) {
+        if ((voices[i].voiceURI || voices[i].name) === saved) { activeFrenchVoice = voices[i]; return activeFrenchVoice; }
       }
-      var list = window.speechSynthesis.getVoices() || [];
-      var fr = [];
-      for (var i = 0; i < list.length; i++) {
-        if ((list[i].lang || '').toLowerCase().indexOf('fr') === 0) {
-          fr.push(list[i]);
-        }
-      }
-      return fr.length > 0 ? fr : list;
-    } catch (e) {
-      return [];
     }
+    activeFrenchVoice = choosePreferredFrenchVoice(voices);
+    return activeFrenchVoice;
   }
 
   function populateVoiceSelect() {
     var sel = document.getElementById('voiceSelect');
     if (!sel) { return; }
     var voices = getVoicesFR();
-    var current = store.voice.voiceURI || '';
-    sel.innerHTML = '<option value="">Voix par défaut (FR)</option>';
+    voices.sort(function (a, b) {
+      var rank = voicePreferenceRank(a) - voicePreferenceRank(b);
+      return rank || String(a.name || '').localeCompare(String(b.name || ''), 'fr');
+    });
+    var current = store.voice && store.voice.voiceURI || '';
+    sel.innerHTML = '<option value="">Automatique — voix française naturelle</option>';
+    if (!voices.length) {
+      var unavailable = document.createElement('option');
+      unavailable.disabled = true;
+      unavailable.textContent = 'Aucune voix française disponible';
+      sel.appendChild(unavailable);
+    }
     for (var i = 0; i < voices.length; i++) {
       var v = voices[i];
       var opt = document.createElement('option');
       opt.value = v.voiceURI || v.name;
       opt.textContent = v.name + (v.lang ? ' (' + v.lang + ')' : '');
-      if (opt.value === current) { opt.selected = true; }
+      opt.selected = opt.value === current;
       sel.appendChild(opt);
     }
+    resolveFrenchVoice();
   }
 
-  function speakFR(text) {
-    if (!store.voice.enabled || !text) { return; }
+  function speakFR(text, preview) {
+    if ((!preview && !store.voice.enabled) || !text) { return; }
     try {
       if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') { return; }
+      var voices = getVoicesFR();
+      var selected = null;
+      var saved = store.voice && store.voice.voiceURI || '';
+      if (saved) {
+        for (var i = 0; i < voices.length; i++) {
+          if ((voices[i].voiceURI || voices[i].name) === saved) { selected = voices[i]; break; }
+        }
+      }
+      activeFrenchVoice = selected || choosePreferredFrenchVoice(voices);
       window.speechSynthesis.cancel();
       var u = new window.SpeechSynthesisUtterance(String(text));
       u.lang = 'fr-FR';
-      var voices = getVoicesFR();
-      if (store.voice.voiceURI && voices.length > 0) {
-        for (var i = 0; i < voices.length; i++) {
-          var key = voices[i].voiceURI || voices[i].name;
-          if (key === store.voice.voiceURI) {
-            u.voice = voices[i];
-            break;
-          }
-        }
-      } else if (voices.length > 0) {
-        u.voice = voices[0];
-      }
+      u.rate = 0.97;
+      u.pitch = 1;
+      if (activeFrenchVoice) { u.voice = activeFrenchVoice; }
       window.speechSynthesis.speak(u);
     } catch (e) {}
   }
 
+  window.previewFrenchVoice = function () { speakFR('Bonjour, ceci est un aperçu de la voix sélectionnée.', true); };
+
   try {
     if ('speechSynthesis' in window) {
-      window.speechSynthesis.onvoiceschanged = populateVoiceSelect;
+      window.speechSynthesis.onvoiceschanged = function () {
+        populateVoiceSelect();
+        resolveFrenchVoice();
+      };
+      populateVoiceSelect();
     }
   } catch (e) {}
-
   /* Application des ambiances */
   function applyAmbiance(targetEl, ambId, overrides) {
     if (!targetEl) { return; }
@@ -2655,7 +2696,8 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
         p.pointsScoredTotal += pts;
         p._turnPtsAcc += pts;
         m.lastTurnText = p.name + ' : ' + pts + ' (reste ' + p.score + ')';
-        spoken = String(p.score);
+        // Annonce le cumul de la volée en cours, pas le restant X01.
+        spoken = String(p._turnPtsAcc);
         if (p.score === 0) {
           var checkoutValue = p._turnStartScore || pts;
           if (checkoutValue > (p.bestCheckout || 0)) { p.bestCheckout = checkoutValue; }
@@ -3292,6 +3334,7 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
   window.updateVoiceSettings = function () {
     store.voice.enabled = !!document.getElementById('voiceEnabledCheck').checked;
     store.voice.voiceURI = document.getElementById('voiceSelect').value || '';
+    resolveFrenchVoice();
     saveStore();
   };
 
@@ -3518,5 +3561,6 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
   }
 })();
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"8607d2a720d14b038279025b2b5a82e5","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
