@@ -771,6 +771,8 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
 
   .stats-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}.stats-tools .btn{min-height:38px}.stats-compare{margin:0 0 14px}.stats-compare-select{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.stats-compare-select label{display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--border);border-radius:999px;background:var(--surface-2);font-size:12px}.stats-compare-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.stats-compare-card{padding:14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-2)}.stats-compare-card h4{margin:0 0 11px;font-size:16px}.stats-compare-row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--border);font-size:11px}.stats-compare-row b{font-variant-numeric:tabular-nums}.stats-compare-row .is-best{color:var(--accent);font-weight:900}.stats-bar-chart{display:grid;gap:8px;margin-top:12px}.stats-bar-row{display:grid;grid-template-columns:minmax(70px,1fr) 3fr 42px;align-items:center;gap:8px;font-size:11px}.stats-bar-track{height:10px;background:var(--surface-2);border-radius:99px;overflow:hidden}.stats-bar-fill{height:100%;border-radius:99px;background:var(--accent)}.stats-print-only{display:none}
   @media(max-width:520px){.stats-tools{display:grid;grid-template-columns:1fr 1fr}.stats-tools button{width:100%}}
+  .tv-quick-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:15px;margin:0 0 16px;padding:clamp(17px,4vw,26px);border:1px solid color-mix(in srgb,var(--accent) 44%,var(--border));border-radius:var(--radius);background:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,var(--accent) 21%,transparent),transparent 58%),linear-gradient(125deg,var(--surface),var(--bg));box-shadow:0 12px 30px rgba(0,0,0,.16)}
+  .tv-quick-copy{min-width:0}.tv-quick-kicker{font-size:9px;font-weight:900;letter-spacing:.18em;color:var(--accent)}.tv-quick-copy h2{margin:5px 0;font-size:clamp(20px,4vw,29px);letter-spacing:-.04em}.tv-quick-copy p{margin:0;color:var(--muted);font-size:12px;line-height:1.45}.tv-quick-button{min-height:56px;padding:0 22px;border:0;border-radius:var(--radius);background:var(--accent);color:#fff;font:inherit;font-size:16px;font-weight:900;white-space:nowrap;box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 35%,transparent);cursor:pointer}.tv-quick-button span{margin-right:7px;font-size:19px}.tv-quick-button:hover{filter:brightness(1.1);transform:translateY(-1px)}.tv-quick-link-panel{grid-column:1/-1;padding-top:12px;border-top:1px solid var(--border)}.tv-quick-link-panel label{display:block;margin-bottom:7px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.04em}.tv-quick-link-row{display:flex;gap:8px}.tv-quick-link-row input{min-width:0;flex:1;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);color:var(--text);font-size:clamp(13px,2.5vw,17px);font-weight:750;user-select:all}.tv-quick-link-row button{min-width:98px}.tv-quick-link-panel .muted{margin-top:7px;font-size:11px}@media(max-width:520px){.tv-quick-card{grid-template-columns:1fr;gap:12px}.tv-quick-button{width:100%}.tv-quick-link-row{align-items:stretch}.tv-quick-link-row button{min-width:85px;padding:0 12px}}
   @media print{body.stats-printing>*{display:none!important}body.stats-printing #appShell{display:contents!important}body.stats-printing #appShell *{display:none!important}body.stats-printing #tab-stats{display:contents!important}body.stats-printing #statsPrintView{display:block!important;position:fixed;inset:0;background:white;color:#111;padding:20px;font:12px/1.4 sans-serif}#statsPrintView h1{font-size:24px;margin:0 0 4px}#statsPrintView h2{font-size:16px;margin:20px 0 6px;border-bottom:1px solid #999;padding-bottom:4px}#statsPrintView table{width:100%;border-collapse:collapse;margin:6px 0 12px}#statsPrintView th,#statsPrintView td{border:1px solid #bbb;padding:4px 6px;text-align:left}#statsPrintView th{background:#eee}#statsPrintView .print-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#statsPrintView .print-kpis div{border:1px solid #bbb;padding:7px}#statsPrintView .print-kpis b{display:block;font-size:16px}}
 
 </style>
@@ -833,6 +835,15 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
   <main class="container">
     <!-- ONGLET 1 : DÉBUT -->
     <section id="tab-home" class="tab-panel">
+      <section class="tv-quick-card" aria-labelledby="tvQuickTitle">
+        <div class="tv-quick-copy"><span class="tv-quick-kicker">DIFFUSION SUR GRAND ÉCRAN</span><h2 id="tvQuickTitle">La partie, côté TV.</h2><p>Un clic crée le lien à ouvrir sur le téléviseur. La clé partagée des Pommiers est utilisée par défaut.</p></div>
+        <button type="button" id="openTvModeButton" class="tv-quick-button" onclick="openTvMode()"><span aria-hidden="true">▣</span> Mode TV</button>
+        <div id="tvQuickLinkPanel" class="tv-quick-link-panel" hidden>
+          <label for="tvQuickLink">Lien à ouvrir sur le téléviseur</label>
+          <div class="tv-quick-link-row"><input id="tvQuickLink" type="text" readonly aria-label="Lien du mode TV" spellcheck="false"><button type="button" id="copyTvQuickLink" class="btn btn-primary" onclick="copyTvQuickLink()">Copier</button></div>
+          <div id="tvQuickLinkStatus" class="muted" role="status" aria-live="polite">Sélectionnez ou copiez ce lien, puis ouvrez-le sur le téléviseur.</div>
+        </div>
+      </section>
       <div class="home-mode-chooser" aria-label="Choisir un mode de jeu">
         <button type="button" id="playMode-training" class="home-mode-card" onclick="selectPlayMode('training')"><span class="home-mode-kicker">01 · LIBRE</span><strong>Entraînement</strong><span>High Score · sans pression</span></button>
         <button type="button" id="playMode-friends" class="home-mode-card" onclick="selectPlayMode('friends')"><span class="home-mode-kicker">02 · CONVIVIAL</span><strong>Entre amis</strong><span>X01 501 · Straight Out</span></button>
@@ -1054,7 +1065,7 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
         <div class="section-label">Salon &amp; Compétition · synchronisation</div>
         <label class="muted" for="relayUrlInput">Clé / URL du relais</label>
         <input type="text" id="relayUrlInput" class="mt-1" placeholder="slip-darts-pommiers" autocomplete="off" inputmode="text" autocapitalize="off" spellcheck="false" oninput="updateRelayComparison()">
-        <div class="muted mt-1">Saisissez la même clé partagée (ex. <strong>slip-darts-pommiers</strong>) sur le téléphone et la TV : aucun service externe à configurer. Le téléphone publie un état toutes les 10 s et la TV le lit. Toute personne connaissant la clé peut consulter ou modifier les données. Une ancienne URL jsonblob /api/jsonBlob/ reste acceptée en secours.</div>
+        <div class="muted mt-1">Le bouton « Mode TV » sur l’accueil prépare le lien en un clic avec la clé partagée <strong>slip-darts-pommiers</strong> si aucune clé n’est configurée. Pour personnaliser la clé ou l’ID du salon, modifiez-les ici puis enregistrez. Le téléphone publie un état toutes les 10 s et la TV le lit. Toute personne connaissant la clé peut consulter ou modifier les données. Une ancienne URL jsonblob /api/jsonBlob/ reste acceptée en secours.</div>
         <label class="muted mt-2" for="relayRoomInput">ID du salon</label>
         <input type="text" id="relayRoomInput" class="mt-1" placeholder="pommiers" oninput="updateRelayComparison()" onpaste="setTimeout(handleRelayRoomInput, 0)">
         <div id="relayRoomPasteMessage" class="muted mt-1" role="status" aria-live="polite"></div>
@@ -1069,7 +1080,7 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
         <div id="relayTestResult" class="muted mt-1" role="status" aria-live="polite">Aucun test effectué.</div>
         <button type="button" class="btn btn-sm mt-2" onclick="makeTvRelayLink()">Créer le lien TV</button>
         <input type="text" id="relayTvLink" class="mt-1" readonly aria-label="Lien TV configuré avec le relais" placeholder="Le lien TV apparaîtra ici">
-        <div class="muted mt-1">Ouvrez ce lien sur le téléviseur : il transporte la clé / URL du relais et l’ID du salon. Comparez les valeurs affichées sur les deux appareils. Une page HTTPS ne peut pas appeler un relais HTTP (contenu mixte).</div>
+        <div class="muted mt-1">Le bouton « Mode TV » de l’accueil génère et affiche immédiatement un lien prêt à copier. Ce panneau avancé reste disponible pour créer un lien après personnalisation de la clé ou du salon. Une page HTTPS ne peut pas appeler un relais HTTP (contenu mixte).</div>
       </div>
 
       <div class="card">
@@ -3749,6 +3760,47 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
     renderRelayDiagnostics();
   };
 
+  window.openTvMode = function () {
+    var url = store.relay && String(store.relay.url || '').trim();
+    var room = store.relay && String(store.relay.roomId || '').trim();
+    if (!url) { url = 'slip-darts-pommiers'; }
+    if (!room) { room = 'pommiers'; }
+    var relayInput = document.getElementById('relayUrlInput');
+    var roomInput = document.getElementById('relayRoomInput');
+    if (relayInput) relayInput.value = url;
+    if (roomInput) roomInput.value = room;
+    // Persiste aussi la valeur par défaut au premier clic et active la synchronisation du relais.
+    window.saveRelaySettings();
+    window.makeTvRelayLink();
+    var quickLink = document.getElementById('tvQuickLink');
+    var panel = document.getElementById('tvQuickLinkPanel');
+    if (quickLink && panel) {
+      quickLink.value = (document.getElementById('relayTvLink') || {}).value || '';
+      panel.hidden = false;
+      document.getElementById('tvQuickLinkStatus').textContent = 'Sélectionnez ou copiez ce lien, puis ouvrez-le sur le téléviseur.';
+      quickLink.focus(); quickLink.select();
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  };
+
+  window.copyTvQuickLink = async function () {
+    var input = document.getElementById('tvQuickLink');
+    var status = document.getElementById('tvQuickLinkStatus');
+    if (!input || !input.value) return;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(input.value);
+      } else {
+        input.focus(); input.select();
+        if (!document.execCommand('copy')) throw new Error('Copie non prise en charge');
+      }
+      status.textContent = 'Lien copié. Ouvrez-le sur le téléviseur.';
+    } catch (e) {
+      input.focus(); input.select();
+      status.textContent = 'Copie automatique indisponible : le lien est sélectionné, copiez-le manuellement.';
+    }
+  };
+
   window.makeTvRelayLink = function () {
     var url = (document.getElementById('relayUrlInput').value || '').trim();
     var room = (document.getElementById('relayRoomInput').value || '').trim() || 'pommiers';
@@ -3756,7 +3808,10 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
     try {
       var tvUrl = new URL(window.location.href); tvUrl.search = ''; tvUrl.hash = '';
       tvUrl.searchParams.set('tv', '1'); tvUrl.searchParams.set('room', room); tvUrl.searchParams.set('relay', url);
-      document.getElementById('relayTvLink').value = tvUrl.href; updateRelayComparison();
+      document.getElementById('relayTvLink').value = tvUrl.href;
+      var quickLink = document.getElementById('tvQuickLink');
+      if (quickLink) quickLink.value = tvUrl.href;
+      updateRelayComparison();
     } catch (e) { document.getElementById('relayStatus').textContent = 'Impossible de construire le lien TV.'; }
   };
 

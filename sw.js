@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'slip-darts-v4.16';
+const CACHE_NAME = 'slip-darts-v4.17';
 const PRECACHE_URLS = ['./', './index.html'];
 
 self.addEventListener('install', (event) => {
