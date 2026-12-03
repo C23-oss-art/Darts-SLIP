@@ -1059,6 +1059,8 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
         <input type="text" id="relayRoomInput" class="mt-1" maxlength="48" placeholder="pommiers" oninput="updateRelayComparison()">
         <div id="relayCompare" class="muted mt-1" role="status" style="overflow-wrap:anywhere">Valeurs à comparer — Relais : non configuré · Salon : pommiers</div>
         <button type="button" class="btn btn-primary mt-2" onclick="saveRelaySettings()">Enregistrer le relais</button>
+        <button type="button" id="createRelayButton" class="btn btn-sm mt-2" onclick="createRelayAutomatically()">Créer le relais automatiquement</button>
+        <div id="relayAutoCreateResult" class="muted mt-1" role="status" aria-live="polite"></div>
         <div id="relayStatus" class="muted mt-1" role="status" aria-live="polite">Relais désactivé · BroadcastChannel local uniquement</div>
         <div id="relayDiagnostics" class="muted mt-1" role="status" aria-live="polite">Publications automatiques : 0 tentative · aucune publication réussie · aucune erreur enregistrée.</div>
         <button type="button" class="btn btn-sm mt-2" onclick="testRelayConnection()">Tester le relais</button>
@@ -3604,6 +3606,40 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
     document.getElementById('tvShowLastTurnCheck').checked = store.tv.showLastTurn !== false;
     document.getElementById('tvShowClockCheck').checked = store.tv.showClock !== false;
   }
+
+  window.createRelayAutomatically = async function () {
+    var button = document.getElementById('createRelayButton');
+    var result = document.getElementById('relayAutoCreateResult');
+    var input = document.getElementById('relayUrlInput');
+    button.disabled = true;
+    result.textContent = 'Création du relais en cours…';
+    try {
+      var response = await fetch('https://jsonblob.com/api/jsonBlob', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ room: '', ts: 0 })
+      });
+      if (!response.ok) {
+        var errorBody = await response.text();
+        throw new Error('HTTP ' + response.status + (errorBody ? ' — ' + errorBody : ''));
+      }
+      var location = response.headers.get('Location');
+      if (!location) { throw new Error('La réponse ne contient pas l’en-tête Location.'); }
+      var locationUrl = new URL(location, 'https://jsonblob.com');
+      var id = locationUrl.pathname.split('/').filter(Boolean).pop();
+      if (!id) { throw new Error('Impossible d’extraire l’identifiant depuis Location.'); }
+      var relayUrl = 'https://jsonblob.com/api/jsonBlob/' + encodeURIComponent(id);
+      input.value = relayUrl;
+      updateRelayComparison();
+      saveRelaySettings();
+      result.textContent = 'Relais créé : ' + relayUrl;
+    } catch (error) {
+      var detail = error && error.message ? error.message : String(error);
+      result.textContent = 'Échec de création (CORS/réseau ou réponse invalide) : ' + detail + ' · Secours manuel : allez sur jsonblob.com, collez le JSON {}, créez le blob puis copiez son URL de l’API dans le champ URL du relais.';
+    } finally {
+      button.disabled = false;
+    }
+  };
 
   window.saveRelaySettings = function () {
     var url = (document.getElementById('relayUrlInput').value || '').trim();
