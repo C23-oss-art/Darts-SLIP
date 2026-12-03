@@ -1566,13 +1566,13 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
   function relayReadUrl(target) {
     return target.type === 'textdb' ? 'https://textdb.online/' + encodeURIComponent(target.key) : target.url;
   }
-  async function relayWrite(target, payload) {
+  async function relayWrite(target, payload, signal) {
     if (target.type === 'textdb') {
       var writeUrl = 'https://api.textdb.online/update/?key=' + encodeURIComponent(target.key) + '&value=' + encodeURIComponent(JSON.stringify(payload));
       // POST simple : ne pas ajouter Content-Type, sinon OPTIONS preflight.
-      return fetch(writeUrl, { method: 'POST', mode: 'cors', cache: 'no-store' });
+      return fetch(writeUrl, { method: 'POST', mode: 'cors', cache: 'no-store', signal: signal });
     }
-    return fetch(target.url, { method: 'PUT', mode: 'cors', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    return fetch(target.url, { method: 'PUT', mode: 'cors', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: signal });
   }
 
   // Synchronisation locale (BroadcastChannel) + relais HTTP pour les appareils séparés.
@@ -1656,7 +1656,7 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
       relayDiagnostics.attempts++;
       renderRelayDiagnostics();
       try {
-        var response = await relayWrite(relayTarget, payload);
+        var response = await relayWrite(relayTarget, payload, controller ? controller.signal : undefined);
         if (!response.ok) {
           var responseDetail = '';
           try { responseDetail = await response.text(); } catch (readError) {}
@@ -1702,7 +1702,7 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
         var responseBody = await response.text();
         if (!responseBody || !responseBody.trim()) { lastRelayError = ''; updateTvStatus(); return; }
         var data;
-        try { data = JSON.parse(responseBody); } catch (parseError) { lastRelayError = ''; updateTvStatus(); return; }
+        try { data = JSON.parse(responseBody); } catch (parseError) { lastRelayError = 'réponse JSON invalide'; updateTvStatus(); return; }
         // Prise en charge des réponses directes et des enveloppes {record: ...} de certains bins.
         if (data && data.record && typeof data.record === 'object') { data = data.record; }
         if (!data || data.app !== 'darts-slip-tv' || data.version !== 1 || data.room !== room || !data.state || typeof data.state !== 'object') {
@@ -1763,6 +1763,8 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
     } else {
       if (relayUrl) setRelayStatus('Relais prêt · publication active pour « ' + room + ' »');
       // Renouvelle l’horodatage même pendant une partie sans action, pour signaler la fraîcheur.
+      // Publier immédiatement l’état courant, puis maintenir le heartbeat toutes les 10 s.
+      sendState();
       heartbeatTimer = setInterval(sendState, 10000);
     }
     return { broadcastState: sendState, requestState: requestState, close: function () {
