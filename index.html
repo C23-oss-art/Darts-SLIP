@@ -40,13 +40,13 @@
   }
 
   body.has-bottom-nav {
-    padding-bottom: 76px;
+    padding-bottom: 0;
   }
-  body.game-playing { height:100vh; height:100dvh; overflow:hidden; padding-bottom:0; display:flex; flex-direction:column; }
-  body.game-playing #appShell { min-height:0; flex:1; display:flex; flex-direction:column; }
+  body.game-playing { min-height:100vh; min-height:100dvh; overflow-x:hidden; padding-bottom:0; display:block; }
+  body.game-playing #appShell { min-height:100vh; min-height:100dvh; flex:none; display:block; }
   body.game-playing .topbar { flex:0 0 auto; padding:7px 12px; }
-  body.game-playing .container { width:100%; max-width:960px; flex:1; min-height:0; display:flex; flex-direction:column; padding:6px 10px 8px; overflow:hidden; }
-  body.game-playing #tab-game { flex:1; min-height:0; display:flex; flex-direction:column; gap:5px; }
+  body.game-playing .container { width:100%; max-width:960px; flex:none; min-height:auto; display:block; padding:6px 10px calc(140px + env(safe-area-inset-bottom)); overflow:visible; }
+  body.game-playing #tab-game { flex:none; min-height:auto; display:flex; flex-direction:column; gap:5px; overflow:visible; }
   body.game-playing #tab-game > .card { margin:0; padding:8px 10px; }
   body.game-playing .bottom-nav { display:none; }
 
@@ -396,7 +396,7 @@
     body.game-playing #cricketBoard { max-height:13dvh; }
   }
   /* Partie : densité de tableau de score, jamais de défilement de page. */
-  body.game-playing #tab-game { overflow:hidden; }
+  body.game-playing #tab-game { overflow:visible; }
   body.game-playing #tab-game > .card:first-child { flex:0 0 auto; }
   body.game-playing #tab-game > .card:first-child > div { align-items:center; }
   body.game-playing #gameModeTitle { font-size:14px !important; line-height:1.15; }
@@ -797,6 +797,7 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+body { padding-top: env(safe-area-inset-top); overflow-y: auto; }
 body:not(.tv-mode) {
   background: radial-gradient(ellipse at 86% -12%, color-mix(in srgb,var(--accent) 11%,transparent), transparent 42%), var(--bg);
   font-family: var(--font) !important;
@@ -817,7 +818,7 @@ body:not(.tv-mode) {
 .brand-logo { border-radius: 12px; box-shadow: inset 0 1px rgba(255,255,255,.12); }
 .brand-title { font-size: 18px; letter-spacing: .035em; line-height: 1.1; }
 .brand-sub { margin-top: 3px; font-size: 12px; letter-spacing: .035em; }
-.container { width: min(100%, 1040px); max-width: 1040px; padding: 22px clamp(14px,3vw,28px) calc(100px + env(safe-area-inset-bottom)); }
+.container { width: min(100%, 1040px); max-width: 1040px; padding: 22px clamp(14px,3vw,28px) calc(140px + env(safe-area-inset-bottom)); }
 .card, .player-card, .stats-section, .champ-round, .modal-card, .tv-panel {
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -947,7 +948,7 @@ input::placeholder { color: color-mix(in srgb,var(--muted) 78%,transparent); }
 .nav-icon { font-size: 17px; }
 .nav-item.active { color: var(--accent); }
 .nav-item.active .nav-icon { transform: translateY(-1px); }
-body.has-bottom-nav { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+body.has-bottom-nav { padding-bottom: 0; }
 /* Scoreboard TV : surface sombre fixe, chiffres généreux et hiérarchie de diffusion. */
 body.tv-mode { font-family: var(--font) !important; }
 body.tv-mode .tv-header { border-bottom: 1px solid rgba(255,255,255,.13); }
@@ -965,7 +966,7 @@ body.tv-mode .tv-panel { border-radius: 16px; }
   #tab-game .player-name { font-size: 16px; }
 }
 @media (max-width: 680px) {
-  body:not(.game-playing):not(.tv-mode) .container { padding: 14px 13px calc(92px + env(safe-area-inset-bottom)); }
+  body:not(.game-playing):not(.tv-mode) .container { padding: 14px 13px calc(140px + env(safe-area-inset-bottom)); }
   .home-mode-chooser { grid-template-columns: 1fr; gap: 9px; }
   .home-mode-card { min-height: 86px; padding: 14px 16px; }
   .tv-quick-card { grid-template-columns: 1fr; gap: 13px; }
@@ -989,6 +990,156 @@ body.tv-mode .tv-panel { border-radius: 16px; }
 [data-ambiance="pub"] .card, [data-ambiance="pub"] .player-card { border-style: solid !important; border-width: 1px !important; }
 body.game-playing .num-btn { min-height: 38px; font-size: 14px; border-radius: 10px; }
 body.game-playing .mult-btn, body.game-playing .action-row .btn { min-height: 38px; }
+
+/* SLIP / maquette-navigation — skin fidèle, strictement isolé à l’application mobile. */
+#appShell{--bg:#10120f;--panel:#191c18;--panel-hi:#20241e;--panel-soft:#151814;--line:#30352d;--ink:#f2f3ed;--ink-soft:#d8dccf;--muted:#8d9387;--dim:#60675c;--accent:#d7ff55;--accent-dim:#29351a;--red:#ff645a;--red-dim:#492522;--teal:#62d9c0;--amber:#f4bc59;--on-accent:#171a11;--r-sm:12px;--r-md:18px;--r-lg:24px;--r-pill:999px;--s1:6px;--s2:10px;--s3:14px;--s4:18px;--s5:24px;--s6:32px;--display:Impact,Haettenschweiler,'Arial Narrow Bold',sans-serif;--body:'Avenir Next',Avenir,'Segoe UI',sans-serif;--surface:var(--panel);--surface-2:var(--panel-hi);--text:var(--ink);--border:var(--line);--font:var(--body);--radius:var(--r-md);position:relative;max-width:480px;min-height:100vh;min-height:100dvh;margin:0 auto;padding-bottom:calc(80px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--accent) 8%,var(--panel-hi)),var(--bg) 55%);color:var(--ink);font-family:var(--body);-webkit-font-smoothing:antialiased;isolation:isolate}
+#appShell *{box-sizing:border-box}
+html[data-ambiance="pub"] #appShell{--bg:#17120d;--panel:#211a13;--panel-hi:#2c2117;--panel-soft:#1b160f;--line:#493a29;--ink:#fff4e2;--ink-soft:#e5d2b5;--muted:#b7a386;--dim:#83725a;--accent:#ffb627;--accent-dim:#49300f;--red:#ffb627;--red-dim:#49300f;--on-accent:#241707;--bg:#17120d!important;--panel:#211a13!important;--panel-hi:#2c2117!important;--panel-soft:#1b160f!important;--line:#493a29!important;--ink:#fff4e2!important;--ink-soft:#e5d2b5!important;--muted:#b7a386!important;--dim:#83725a!important;--accent:#ffb627!important;--accent-dim:#49300f!important;--red:#ffb627!important;--red-dim:#49300f!important;--on-accent:#241707!important}
+html[data-ambiance="tv_pro"] #appShell{--bg:#10120f!important;--panel:#191c18!important;--panel-hi:#20241e!important;--panel-soft:#151814!important;--line:#30352d!important;--ink:#f2f3ed!important;--ink-soft:#d8dccf!important;--muted:#8d9387!important;--dim:#60675c!important;--accent:#d7ff55!important;--accent-dim:#29351a!important;--red:#ff645a!important;--red-dim:#492522!important;--on-accent:#171a11!important}
+html[data-ambiance="carbone"] #appShell{--bg:#140f10!important;--panel:#211718!important;--panel-hi:#2c1d1e!important;--panel-soft:#1b1314!important;--line:#493032!important;--ink:#fff0ef!important;--ink-soft:#e7cecf!important;--muted:#b39a9b!important;--dim:#806c6d!important;--accent:#ef4444!important;--accent-dim:#4b2022!important;--red:#ef4444!important;--red-dim:#4b2022!important;--on-accent:#fff8f7!important}
+html[data-ambiance="neon"] #appShell{--bg:#09141b!important;--panel:#10212a!important;--panel-hi:#172b35!important;--panel-soft:#0d1b23!important;--line:#29424d!important;--ink:#eafaff!important;--ink-soft:#c4e1e9!important;--muted:#8eabb5!important;--dim:#607983!important;--accent:#22d3ee!important;--accent-dim:#103c49!important;--red:#22d3ee!important;--red-dim:#103c49!important;--on-accent:#06212a!important}
+html[data-ambiance="arene"] #appShell{--bg:#f2f1eb!important;--panel:#fffefa!important;--panel-hi:#e9e8e0!important;--panel-soft:#f7f6f0!important;--line:#d3d2c8!important;--ink:#1e2824!important;--ink-soft:#35413b!important;--muted:#66736c!important;--dim:#7d8982!important;--accent:#315f48!important;--accent-dim:#dce9df!important;--red:#315f48!important;--red-dim:#dce9df!important;--on-accent:#fff!important}
+#appShell .topbar{position:relative;z-index:4;min-height:68px;padding:12px 58px 12px 20px;background:transparent;border:0;box-shadow:none}
+#appShell .brand-logo{width:36px;height:36px;border-radius:12px;background:var(--accent);border:0;position:relative;overflow:hidden;color:transparent;font-size:0;box-shadow:0 0 20px color-mix(in srgb,var(--accent) 18%,transparent)}
+#appShell .brand-logo:not(:has(img))::before{content:"";position:absolute;inset:8px;border:1px solid var(--on-accent);border-radius:50%;background:radial-gradient(circle,var(--on-accent) 0 2px,transparent 2.5px 5px,var(--on-accent) 5.5px 6px,transparent 6.5px)}
+#appShell .brand-logo:not(:has(img))::after{content:"";position:absolute;width:12px;height:1.5px;background:var(--on-accent);top:8px;right:1px;transform:rotate(-45deg);transform-origin:right}
+#appShell .brand-title{font:20px/.9 var(--display);letter-spacing:.045em;text-transform:uppercase;color:var(--ink);white-space:normal}
+#appShell .brand-sub{display:block;margin-top:5px;font:700 8px/1.3 var(--body);letter-spacing:.16em;color:var(--muted)}
+#appShell .topbar-actions{gap:6px}#appShell #tvSyncBadge{font-size:8px;padding:4px 6px}
+#appShell .theme-cycle{position:absolute;z-index:8;top:11px;right:9px;width:44px;height:44px;padding:10px;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
+#appShell .theme-cycle::before{content:"";display:block;width:23px;height:23px;border:1px solid color-mix(in srgb,var(--accent) 52%,var(--line));border-radius:50%;background:var(--accent);box-shadow:0 2px 8px color-mix(in srgb,var(--accent) 25%,transparent);transition:transform .18s,box-shadow .18s}
+#appShell .theme-cycle:hover::before{transform:scale(1.08);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 16%,transparent)}#appShell .theme-cycle:active::before{transform:scale(.94)}
+#appShell .container{width:100%;max-width:none;margin:0;padding:8px 20px calc(30px + env(safe-area-inset-bottom));overflow:visible}
+#appShell .section-intro{display:flex;align-items:flex-end;justify-content:space-between;margin:4px 0 18px;padding-bottom:2px}
+#appShell .section-intro .eyebrow{margin-bottom:7px;font:800 9px/1.2 var(--body);letter-spacing:.17em;text-transform:uppercase;color:var(--muted)}
+#appShell .section-intro h1{margin:0;font:34px/.92 var(--display);letter-spacing:.02em;text-transform:uppercase;color:var(--ink)}
+#appShell .section-index{padding-bottom:2px;font:700 11px/1 var(--body);letter-spacing:.08em;color:var(--ink-soft)}#appShell .section-index i{font-style:normal;color:var(--dim)}
+#appShell .section-label,#appShell .stats-eyebrow,#appShell .stats-player-label,#appShell .champ-eyebrow{font:800 9px/1.35 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+#appShell .card{margin:0 0 10px;padding:13px;border:1px solid var(--line);border-radius:var(--r-md);background:linear-gradient(145deg,var(--panel-hi),var(--panel) 72%);box-shadow:0 10px 24px #0002;color:var(--ink)}
+#appShell .tv-quick-card{margin-bottom:14px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-md);background:linear-gradient(140deg,var(--panel-hi),var(--panel-soft));box-shadow:none}
+#appShell .tv-quick-kicker{font-size:8px;letter-spacing:.15em;color:var(--muted)}#appShell .tv-quick-copy h2{margin:4px 0;font:19px/.98 var(--display);text-transform:uppercase;letter-spacing:.03em;color:var(--ink)}#appShell .tv-quick-copy p{margin:5px 0 10px;color:var(--muted);font-size:10px;line-height:1.45}
+#appShell .tv-quick-button{min-height:35px;padding:7px 12px;border-radius:10px;background:var(--accent);color:var(--on-accent);font:18px/.95 var(--display);letter-spacing:.08em;text-transform:uppercase;box-shadow:none}
+#appShell .home-mode-chooser{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 0 18px;padding:4px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+#appShell .home-mode-card{min-width:0;min-height:66px;padding:8px 4px;border:0;border-radius:10px;background:transparent;text-align:center;box-shadow:none;color:var(--muted)}
+#appShell .home-mode-card.active{background:var(--accent);color:var(--on-accent);box-shadow:0 2px 12px color-mix(in srgb,var(--accent) 13%,transparent)}
+#appShell .home-mode-card .home-mode-kicker{display:block;margin:0 0 5px;font:800 7px/1 var(--body);letter-spacing:.08em;color:inherit;opacity:.75}
+#appShell .home-mode-card strong{display:block;font:15px/.95 var(--display);text-transform:uppercase;letter-spacing:.025em;color:inherit}
+#appShell .home-mode-card span:last-child{display:block;margin-top:4px;font:600 7px/1.2 var(--body);color:inherit;opacity:.76}
+#appShell .mode-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:0 0 13px}
+#appShell .mode-pill{min-height:36px;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--muted);font-size:10px;font-weight:750}
+#appShell .mode-pill.active{background:var(--accent-dim);border-color:var(--accent);color:var(--accent);box-shadow:none}
+#appShell .competition-format{margin-bottom:10px;padding:12px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--panel)}
+#appShell .config-grid{gap:8px;margin-bottom:10px}
+#appShell .config-box{min-height:72px;padding:10px 11px;border:1px solid var(--line);border-radius:13px;background:var(--panel-hi);box-shadow:none}
+#appShell .config-box-title{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+#appShell .config-val-btn{min-height:40px;border-radius:10px;background:var(--panel-soft);border:1px solid var(--line);color:var(--accent);font:24px/.92 var(--display);letter-spacing:.04em}
+#appShell .config-box button,#appShell .config-box select{color:var(--accent)}
+#appShell .btn-start{width:100%;min-height:53px;margin:8px 0 15px;padding:10px;border:0;border-radius:15px;background:var(--accent);color:var(--on-accent);font:23px/.9 var(--display);letter-spacing:.12em;text-transform:uppercase;box-shadow:0 8px 26px color-mix(in srgb,var(--accent) 16%,transparent)}
+#appShell #tab-home .section-label{margin-bottom:9px}
+#appShell #homeSelectedPlayers{gap:7px}
+#appShell .selected-item{min-height:46px;padding:8px 11px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink)}
+#appShell .btn{min-height:38px;padding:8px 12px;border-radius:10px;border-color:var(--line);background:var(--panel-hi);color:var(--ink-soft);font-size:12px}
+#appShell .btn-primary{border-color:var(--accent);background:var(--accent);color:var(--on-accent);font-weight:850;box-shadow:0 5px 16px color-mix(in srgb,var(--accent) 14%,transparent)}
+#appShell input[type="text"],#appShell input[type="number"],#appShell select{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel-soft);color:var(--ink);font-size:13px}
+#appShell .bottom-nav{position:fixed;z-index:30;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,480px);height:calc(69px + env(safe-area-inset-bottom));padding:7px 8px max(7px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:color-mix(in srgb,var(--panel) 94%,transparent);box-shadow:none;backdrop-filter:blur(16px)}
+#appShell .nav-item{position:relative;min-width:0;padding:3px 1px;border:0;background:none;color:var(--muted);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;cursor:pointer}
+#appShell .nav-item::before{content:"";position:absolute;top:-7px;width:26px;height:2px;border-radius:4px;background:transparent}
+#appShell .nav-item.active{color:var(--accent)}#appShell .nav-item.active::before{background:var(--accent)}
+#appShell .nav-icon{height:20px;font-size:0;line-height:1}#appShell .nav-icon svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#appShell .nav-item>span:last-child{font:750 8px/1 var(--body);letter-spacing:.02em}
+body.game-playing #appShell .bottom-nav{display:none}
+#appShell .stats-hero{margin:0 0 10px;padding:16px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:18px;background:linear-gradient(135deg,var(--accent-dim),var(--panel-hi));color:var(--ink)}
+#appShell .stats-hero h2{font:26px/.98 var(--display);text-transform:uppercase;letter-spacing:.025em;color:var(--ink)}#appShell .stats-hero p,#appShell .muted{color:var(--muted)}
+#appShell .stats-section,#appShell .stats-kpi,#appShell .stats-compare-card{border-color:var(--line);border-radius:14px;background:var(--panel)}
+#appShell .stats-tools{gap:7px}#appShell .stats-tools .btn{flex:1}
+#appShell .player-card{border-color:var(--line);border-radius:15px;background:linear-gradient(145deg,var(--panel-hi),var(--panel));box-shadow:0 8px 22px #0002}
+#appShell .history-list,#appShell .selected-list{gap:8px}
+#appShell .history-item,#appShell #historyList .selected-item{border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+#appShell .settings-list{gap:8px}#appShell #tab-settings>.card .section-label{padding-bottom:8px;border-bottom:1px solid var(--line)}
+#appShell :where(button,[tabindex="0"],input,select):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#appShell .game-shell,#appShell .championship-panel,#appShell .champ-card{border-color:var(--line);border-radius:var(--r-lg);background:linear-gradient(145deg,var(--panel-hi),var(--panel-soft));color:var(--ink)}
+#appShell .badge{background:var(--accent-dim);color:var(--accent)}
+#appShell #tvSyncBadge{background:var(--panel-hi);color:var(--muted)}
+@media(max-width:700px){#appShell{border:0;border-radius:0}#appShell .container{padding-left:20px;padding-right:20px}#appShell .topbar{padding-left:20px}}
+@media(min-width:481px){#appShell{border-left:1px solid var(--line);border-right:1px solid var(--line);box-shadow:0 0 80px #0003}}
+@media(prefers-reduced-motion:reduce){#appShell *,#appShell *::before,#appShell *::after{scroll-behavior:auto;transition-duration:.01ms!important}}
+
+
+/* Onboarding : même vocabulaire visuel et palette que l'application. */
+#onboardingModal .modal-card {
+  --welcome-panel: #191c18;
+  --welcome-panel-hi: #20241e;
+  --welcome-line: #30352d;
+  --welcome-ink: #f2f3ed;
+  --welcome-muted: #8d9387;
+  --welcome-accent: var(--accent);
+  --welcome-on-accent: var(--text);
+  background: linear-gradient(145deg, var(--welcome-panel-hi), var(--welcome-panel));
+  color: var(--welcome-ink);
+  border-color: var(--welcome-line);
+  border-radius: 24px;
+  box-shadow: 0 24px 80px rgba(0,0,0,.45), inset 0 1px rgba(255,255,255,.035);
+  font-family: var(--font);
+}
+html[data-ambiance="pub"] #onboardingModal .modal-card {
+  --welcome-panel: #211a13; --welcome-panel-hi: #2c2117; --welcome-line: #493a29;
+  --welcome-ink: #fff4e2; --welcome-muted: #b7a386; --welcome-accent: var(--accent); --welcome-on-accent: #241707;
+}
+html[data-ambiance="tv_pro"] #onboardingModal .modal-card {
+  --welcome-panel: #191c18; --welcome-panel-hi: #20241e; --welcome-line: #30352d;
+  --welcome-ink: #f2f3ed; --welcome-muted: #8d9387; --welcome-accent: var(--accent); --welcome-on-accent: #171a11;
+}
+html[data-ambiance="carbone"] #onboardingModal .modal-card {
+  --welcome-panel: #211718; --welcome-panel-hi: #2c1d1e; --welcome-line: #493032;
+  --welcome-ink: #fff0ef; --welcome-muted: #b39a9b; --welcome-accent: var(--accent); --welcome-on-accent: #fff8f7;
+}
+html[data-ambiance="neon"] #onboardingModal .modal-card {
+  --welcome-panel: #10212a; --welcome-panel-hi: #172b35; --welcome-line: #29424d;
+  --welcome-ink: #eafaff; --welcome-muted: #8eabb5; --welcome-accent: var(--accent); --welcome-on-accent: #06212a;
+}
+html[data-ambiance="arene"] #onboardingModal .modal-card {
+  --welcome-panel: #19231d; --welcome-panel-hi: #222e26; --welcome-line: #35483b;
+  --welcome-ink: #f1f5f0; --welcome-muted: #a3b3a7; --welcome-accent: var(--accent); --welcome-on-accent: #fff;
+}
+#onboardingModal .modal-card h2 {
+  color: var(--welcome-ink);
+  font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+  font-size: 27px;
+  line-height: 1;
+  letter-spacing: .025em;
+  text-transform: uppercase;
+}
+#onboardingModal .modal-card .muted,
+#onboardingModal .modal-card .section-label { color: var(--welcome-muted); }
+#onboardingModal .modal-card input:not([type="file"]) {
+  border: 1px solid var(--welcome-line);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--welcome-panel-hi) 88%, transparent);
+  color: var(--welcome-ink);
+  font-family: var(--font);
+}
+#onboardingModal .modal-card input:not([type="file"]):focus {
+  border-color: var(--welcome-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--welcome-accent) 24%, transparent);
+  outline: none;
+}
+#onboardingModal .modal-card .btn-primary {
+  border-color: var(--welcome-accent);
+  background: var(--welcome-accent);
+  color: var(--welcome-on-accent);
+  font-family: var(--font);
+  font-weight: 800;
+}
+/* Libellé convivial : garde une ligne et s'adapte à l'espace des petits écrans. */
+#appShell #playMode-friends { min-width: 0; }
+#appShell #playMode-friends strong {
+  max-width: 100%;
+  overflow: visible;
+  white-space: nowrap;
+  font-size: clamp(9px, 3.1vw, 14px);
+  letter-spacing: 0;
+}
+
 </style>
 </head>
 <body class="has-bottom-nav">
@@ -996,12 +1147,12 @@ body.game-playing .mult-btn, body.game-playing .action-row .btn { min-height: 38
 <!-- ONBOARDING PREMIER LANCEMENT -->
 <div id="onboardingModal" class="modal-backdrop">
   <div class="modal-card">
-    <h2 style="margin:0 0 6px;">Bienvenue sur SLIP-Darts</h2>
+    <h2 style="margin:0 0 6px;">Bienvenue</h2>
     <p class="muted" style="margin:0 0 14px;">Configurez votre identité une première fois. Vous pourrez la modifier à tout moment dans Réglages.</p>
     <div class="section-label">Nom (obligatoire)</div>
-    <input type="text" id="obNameInput" placeholder="Ex. Club des Pommiers" maxlength="40">
+    <input type="text" id="obNameInput" placeholder="" maxlength="40">
     <div class="section-label mt-2">Sous-titre (optionnel)</div>
-    <input type="text" id="obSubInput" placeholder="Ex. Pommiers-Moulons" maxlength="50">
+    <input type="text" id="obSubInput" placeholder="" maxlength="50">
     <div class="section-label mt-2">Logo (optionnel)</div>
     <div class="row-gap">
       <div id="obLogoPreview" class="brand-logo" style="width:52px;height:52px;">SL</div>
@@ -1038,6 +1189,8 @@ body.game-playing .mult-btn, body.game-playing .action-row .btn { min-height: 38
         <div id="topBrandSub" class="brand-sub">Pommiers-Moulons</div>
       </div>
     </div>
+    <button type="button" class="theme-cycle" aria-label="Changer de thème" title="Changer de thème"
+      onclick="(function(){var s=document.getElementById('ambianceSelect'),order=['tv_pro','pub','carbone','neon','arene'],i=order.indexOf(s.value),next=order[(i+1)%order.length];try{localStorage.setItem('darts-mockup-theme',next)}catch(e){}changeAmbiance(next)})()"></button>
     <div class="topbar-actions">
       <span id="tvSyncBadge" class="badge">TV</span>
       <button type="button" id="fullscreenToggle" class="icon-btn" aria-label="Passer en plein écran" title="Passer en plein écran">
@@ -1049,17 +1202,10 @@ body.game-playing .mult-btn, body.game-playing .action-row .btn { min-height: 38
   <main class="container">
     <!-- ONGLET 1 : DÉBUT -->
     <section id="tab-home" class="tab-panel">
-      <section class="tv-quick-card" aria-labelledby="tvQuickTitle">
-        <div class="tv-quick-copy"><span class="tv-quick-kicker">DIFFUSION SUR GRAND ÉCRAN</span><h2 id="tvQuickTitle">La partie, côté TV.</h2><p>Un clic crée le lien à ouvrir sur le téléviseur. La clé partagée des Pommiers est utilisée par défaut.</p></div>
-        <button type="button" id="openTvModeButton" class="tv-quick-button" onclick="openTvMode()"><span aria-hidden="true">▣</span> Mode TV</button>
-        <div id="tvQuickLinkPanel" class="tv-quick-link-panel" hidden>
-          <label for="tvQuickLink">Lien à ouvrir sur le téléviseur</label>
-          <div class="tv-quick-link-row"><input id="tvQuickLink" type="text" readonly aria-label="Lien du mode TV" spellcheck="false"><button type="button" id="copyTvQuickLink" class="btn btn-primary" onclick="copyTvQuickLink()">Copier</button></div>
-          <div id="tvQuickLinkStatus" class="muted" role="status" aria-live="polite">Sélectionnez ou copiez ce lien, puis ouvrez-le sur le téléviseur.</div>
-        </div>
-      </section>
+      <div class="section-intro"><div><div class="eyebrow">Configurer une partie</div><h1>À vous de jouer</h1></div><span class="section-index">01 <i>/ 05</i></span></div>
+
       <div class="home-mode-chooser" aria-label="Choisir un mode de jeu">
-        <button type="button" id="playMode-training" class="home-mode-card" onclick="selectPlayMode('training')"><span class="home-mode-kicker">01 · LIBRE</span><strong>Entraînement</strong><span>High Score · sans pression</span></button>
+        <button type="button" id="playMode-training" class="home-mode-card" onclick="selectPlayMode('training')"><span class="home-mode-kicker">01 · LIBRE</span><strong>Solo</strong><span>High Score · sans pression</span></button>
         <button type="button" id="playMode-friends" class="home-mode-card" onclick="selectPlayMode('friends')"><span class="home-mode-kicker">02 · CONVIVIAL</span><strong>Entre amis</strong><span>X01 501 · Straight Out</span></button>
         <button type="button" id="playMode-competition" class="home-mode-card" onclick="selectPlayMode('competition')"><span class="home-mode-kicker">03 · TOURNOI</span><strong>Compétition</strong><span>X01 501 · Double Out</span></button>
       </div>
@@ -1099,7 +1245,7 @@ body.game-playing .mult-btn, body.game-playing .action-row .btn { min-height: 38
             <button type="button" class="btn btn-sm btn-primary" onclick="openPlayerPicker()">+ Ajouter</button>
           </div>
         </div>
-        <div class="section-label">Joueurs</div>
+        <div class="section-label">Sur la ligne</div>
         <div id="homeSelectedPlayers" class="selected-list"></div>
       </div>
     </section>
@@ -1161,7 +1307,7 @@ body.game-playing .mult-btn, body.game-playing .action-row .btn { min-height: 38
     </section>
 
     <!-- ONGLET 2 : JOUEURS -->
-    <section id="tab-players" class="tab-panel" style="display:none;">
+    <section id="tab-players" class="tab-panel" style="display:none;"><div class="section-intro"><div><div class="eyebrow">Le carnet des joueurs</div><h1>Joueurs</h1></div><span class="section-index">02 <i>/ 05</i></span></div>
       <div class="card">
         <div class="section-label">Nouveau joueur</div>
         <div class="row-gap">
@@ -1176,7 +1322,7 @@ body.game-playing .mult-btn, body.game-playing .action-row .btn { min-height: 38
     </section>
 
     <!-- ONGLET 3 : STATISTIQUES -->
-    <section id="tab-stats" class="tab-panel" style="display:none;">
+    <section id="tab-stats" class="tab-panel" style="display:none;"><div class="section-intro"><div><div class="eyebrow">Votre progression</div><h1>Stats</h1></div><span class="section-index">03 <i>/ 05</i></span></div>
       <div class="stats-hero">
         <div><div class="stats-eyebrow">CARNET D’ENTRAÎNEMENT · X01</div><h2>Vos chiffres, <i>sans détour.</i></h2><p>Chaque fléchette compte. Analyse locale, réservée à ce joueur.</p></div>
         <label class="stats-player-label" for="statsPlayerSelect">JOUEUR<select id="statsPlayerSelect" onchange="renderStats()"></select></label>
@@ -1192,7 +1338,7 @@ body.game-playing .mult-btn, body.game-playing .action-row .btn { min-height: 38
     </section>
 
     <!-- ONGLET 4 : TOUS LES JEUX (HISTORIQUE & MODES) -->
-    <section id="tab-history" class="tab-panel" style="display:none;">
+    <section id="tab-history" class="tab-panel" style="display:none;"><div class="section-intro"><div><div class="eyebrow">Retour sur vos soirées</div><h1>Historique</h1></div><span class="section-index">04 <i>/ 05</i></span></div>
       <div class="card">
         <div class="section-label">Historique des parties</div>
         <div id="historyList" class="selected-list"></div>
@@ -1200,7 +1346,16 @@ body.game-playing .mult-btn, body.game-playing .action-row .btn { min-height: 38
     </section>
 
     <!-- ONGLET 5 : RÉGLAGES -->
-    <section id="tab-settings" class="tab-panel" style="display:none;">
+    <section id="tab-settings" class="tab-panel" style="display:none;"><div class="section-intro"><div><div class="eyebrow">Préférences de l’application</div>
+      <section class="tv-quick-card" aria-labelledby="tvQuickTitle">
+        <div class="tv-quick-copy"><span class="tv-quick-kicker">DIFFUSION SUR GRAND ÉCRAN</span><h2 id="tvQuickTitle">La partie, côté TV.</h2><p>Un clic crée le lien à ouvrir sur le téléviseur. La clé partagée des Pommiers est utilisée par défaut.</p></div>
+        <button type="button" id="openTvModeButton" class="tv-quick-button" onclick="openTvMode()"><span aria-hidden="true">▣</span> Mode TV</button>
+        <div id="tvQuickLinkPanel" class="tv-quick-link-panel" hidden>
+          <label for="tvQuickLink">Lien à ouvrir sur le téléviseur</label>
+          <div class="tv-quick-link-row"><input id="tvQuickLink" type="text" readonly aria-label="Lien du mode TV" spellcheck="false"><button type="button" id="copyTvQuickLink" class="btn btn-primary" onclick="copyTvQuickLink()">Copier</button></div>
+          <div id="tvQuickLinkStatus" class="muted" role="status" aria-live="polite">Sélectionnez ou copiez ce lien, puis ouvrez-le sur le téléviseur.</div>
+        </div>
+      </section><h1>Réglages</h1></div><span class="section-index">05 <i>/ 05</i></span></div>
       <div class="card">
         <div class="section-label">Identité (Nom, Sous-titre, Logo)</div>
         <label class="muted">Nom (obligatoire)</label>
@@ -1252,34 +1407,23 @@ body.game-playing .mult-btn, body.game-playing .action-row .btn { min-height: 38
         </div>
       </div>
 
-      <div class="card">
-        <div class="section-label">Ambiance &amp; Personnalisation</div>
-        <label class="muted">Ambiance prédéfinie</label>
-        <select id="ambianceSelect" class="mt-1" onchange="changeAmbiance(this.value)">
+      <div hidden aria-hidden="true">
+        <select id="ambianceSelect" onchange="changeAmbiance(this.value)">
           <option value="pub">Pub Anglais (Bois &amp; Laiton)</option>
           <option value="tv_pro">Tournoi TV Pro</option>
           <option value="neon">Néon Arcade</option>
           <option value="carbone">Minimaliste Carbone</option>
           <option value="arene">Arène Classique</option>
         </select>
-        <div class="config-grid mt-2">
-          <div>
-            <label class="muted">Fond</label>
-            <input type="color" id="customBgColor" onchange="updateCustomColors()">
-          </div>
-          <div>
-            <label class="muted">Accent principal</label>
-            <input type="color" id="customAccentColor" onchange="updateCustomColors()">
-          </div>
-        </div>
-        <button type="button" class="btn btn-sm mt-2" onclick="resetCustomColors()">Réinitialiser les couleurs de l&apos;ambiance</button>
+        <input type="color" id="customBgColor" onchange="updateCustomColors()">
+        <input type="color" id="customAccentColor" onchange="updateCustomColors()">
       </div>
 
       <div class="card">
         <div class="section-label">Salon &amp; Compétition · synchronisation</div>
         <label class="muted" for="relayUrlInput">Clé / URL du relais</label>
         <input type="text" id="relayUrlInput" class="mt-1" placeholder="slip-darts-pommiers" autocomplete="off" inputmode="text" autocapitalize="off" spellcheck="false" oninput="updateRelayComparison()">
-        <div class="muted mt-1">Le bouton « Mode TV » sur l’accueil prépare le lien en un clic avec la clé partagée <strong>slip-darts-pommiers</strong> si aucune clé n’est configurée. Pour personnaliser la clé ou l’ID du salon, modifiez-les ici puis enregistrez. Le téléphone publie un état toutes les 10 s et la TV le lit. Toute personne connaissant la clé peut consulter ou modifier les données. Une ancienne URL jsonblob /api/jsonBlob/ reste acceptée en secours.</div>
+        <div class="muted mt-1">Le bouton « Mode TV » dans les Réglages prépare le lien en un clic avec la clé partagée <strong>slip-darts-pommiers</strong> si aucune clé n’est configurée. Pour personnaliser la clé ou l’ID du salon, modifiez-les ici puis enregistrez. Le téléphone publie un état toutes les 10 s et la TV le lit. Toute personne connaissant la clé peut consulter ou modifier les données. Une ancienne URL jsonblob /api/jsonBlob/ reste acceptée en secours.</div>
         <label class="muted mt-2" for="relayRoomInput">ID du salon</label>
         <input type="text" id="relayRoomInput" class="mt-1" placeholder="pommiers" oninput="updateRelayComparison()" onpaste="setTimeout(handleRelayRoomInput, 0)">
         <div id="relayRoomPasteMessage" class="muted mt-1" role="status" aria-live="polite"></div>
@@ -1294,7 +1438,7 @@ body.game-playing .mult-btn, body.game-playing .action-row .btn { min-height: 38
         <div id="relayTestResult" class="muted mt-1" role="status" aria-live="polite">Aucun test effectué.</div>
         <button type="button" class="btn btn-sm mt-2" onclick="makeTvRelayLink()">Créer le lien TV</button>
         <input type="text" id="relayTvLink" class="mt-1" readonly aria-label="Lien TV configuré avec le relais" placeholder="Le lien TV apparaîtra ici">
-        <div class="muted mt-1">Le bouton « Mode TV » de l’accueil génère et affiche immédiatement un lien prêt à copier. Ce panneau avancé reste disponible pour créer un lien après personnalisation de la clé ou du salon. Une page HTTPS ne peut pas appeler un relais HTTP (contenu mixte).</div>
+        <div class="muted mt-1">Le bouton « Mode TV » des Réglages génère et affiche immédiatement un lien prêt à copier. Ce panneau avancé reste disponible pour créer un lien après personnalisation de la clé ou du salon. Une page HTTPS ne peut pas appeler un relais HTTP (contenu mixte).</div>
       </div>
 
       <div class="card">
@@ -1343,19 +1487,19 @@ body.game-playing .mult-btn, body.game-playing .action-row .btn { min-height: 38
 
   <nav class="bottom-nav">
     <button type="button" id="nav-home" class="nav-item active" onclick="switchTab('home')">
-      <span class="nav-icon">🏠</span><span>Début</span>
+      <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><span>Jouer</span>
     </button>
     <button type="button" id="nav-players" class="nav-item" onclick="switchTab('players')">
-      <span class="nav-icon">👥</span><span>Joueurs</span>
+      <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1m2-9a3 3 0 1 0 0-6m1 9a5 5 0 0 1 3 5v1"/></svg></span><span>Joueurs</span>
     </button>
     <button type="button" id="nav-stats" class="nav-item" onclick="switchTab('stats')">
-      <span class="nav-icon">📊</span><span>Statistiques</span>
+      <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V9m5 10V5m5 14v-7m5 7V3"/></svg></span><span>Stats</span>
     </button>
     <button type="button" id="nav-history" class="nav-item" onclick="switchTab('history')">
-      <span class="nav-icon">🕒</span><span>Tous les jeux</span>
+      <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span>Historique</span>
     </button>
     <button type="button" id="nav-settings" class="nav-item" onclick="switchTab('settings')">
-      <span class="nav-icon">⚙️</span><span>Réglages</span>
+      <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19 13 2 1.5-2 3.5-2.2-.8a8 8 0 0 1-2 1.2L14.4 21h-4.8l-.4-2.6a8 8 0 0 1-2-1.2L5 18l-2-3.5L5 13a8 8 0 0 1 0-2L3 9.5 5 6l2.2.8a8 8 0 0 1 2-1.2L9.6 3h4.8l.4 2.6a8 8 0 0 1 2 1.2L19 6l2 3.5L19 11a8 8 0 0 1 0 2Z"/></svg></span><span>Réglages</span>
     </button>
   </nav>
 </div>
@@ -1539,8 +1683,8 @@ body.game-playing .mult-btn, body.game-playing .action-row .btn { min-height: 38
     return {
       brand: {
         onboardingDone: false,
-        title: 'S.L.I.P.',
-        subtitle: 'Pommiers-Moulons',
+        title: '',
+        subtitle: '',
         logoDataUrl: ''
       },
       ambiance: 'tv_pro',
@@ -2347,8 +2491,8 @@ body.game-playing .mult-btn, body.game-playing .action-row .btn { min-height: 38
     if (!modal) { return; }
     if (!store.brand.onboardingDone) {
       pendingOnboardingLogo = store.brand.logoDataUrl || '';
-      document.getElementById('obNameInput').value = store.brand.title || '';
-      document.getElementById('obSubInput').value = store.brand.subtitle || '';
+      document.getElementById('obNameInput').value = '';
+      document.getElementById('obSubInput').value = '';
       renderBrandIntoDom(document.getElementById('obLogoPreview'), null, null, true);
       if (pendingOnboardingLogo) {
         document.getElementById('obLogoPreview').innerHTML = '<img src="' + pendingOnboardingLogo + '" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">';

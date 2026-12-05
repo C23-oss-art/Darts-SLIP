@@ -1,30 +1,47 @@
-# Darts-SLIP — TV V3.0 (relais inter-appareils)
+# Darts-SLIP
 
-Application statique prête à publier sur GitHub Pages. Décompressez l’archive et téléversez tout son contenu à la racine publiée.
+Application web de score de fléchettes, publiée sur GitHub Pages : <https://c23-oss-art.github.io/Darts-SLIP/>. L’application est intégrée dans `index.html`; aucun framework ni étape de compilation n’est requis pour publier la version web.
 
-## Mode TV
+## Modes de jeu
 
-1. Sur le téléphone scoreur, ouvrez **Réglages > Salon & Compétition · synchronisation**.
-2. Pour synchroniser deux appareils distincts, configurez un endpoint de relais JSON public compatible **GET/PUT** et CORS, puis le même ID de salon sur téléphone et TV. Un choix possible est [JSONStorage](https://www.jsonstorage.net/) : son site annonce une API JSON sans authentification pour les essais, avec création (POST), lecture (GET), mise à jour (PUT) et CORS. Créez le bin avec l’interface/API du fournisseur et copiez son URL complète de lecture/écriture dans **URL du relais JSON**. La durée et les quotas de son offre peuvent évoluer; consultez le fournisseur.
-3. Enregistrez, puis appuyez sur **Créer le lien TV**. Ouvrez le lien affiché sur l’autre appareil (il comprend `?tv=1`, l’ID `room` et l’URL du relais). Vous pouvez également construire l’URL manuellement en reprenant ces paramètres.
-4. Gardez le même relais et le même ID de salon sur les appareils. La TV interroge le relais environ toutes les 1,2 seconde; le scoreur publie le store après sauvegarde, avec une courte temporisation pour regrouper les changements.
+- **Solo** : mode High Score, pour jouer sans adversaire.
+- **Entre amis** : partie X01 (501 par défaut), avec Straight Out par défaut.
+- **Compétition** : parties X01 (501 par défaut) en Double Out par défaut; les écrans proposent aussi championnat/format de compétition.
+- Dans la configuration du championnat X01, on peut choisir **301, 501 ou 701**, **Straight Out ou Double Out** et activer **Double In** (entrée en double). Les modes Entre amis et Compétition démarrent par défaut respectivement en Straight Out et Double Out.
 
-**Important — relais public :** l’URL de bin agit comme un secret partagé de fait : quiconque la connaît peut généralement consulter/remplacer le JSON. N’y placez aucune donnée confidentielle et ne partagez pas le lien TV publiquement. N’utilisez qu’un service dont les modalités vous conviennent. Ce relais est une commodité personnelle, pas un canal authentifié ou chiffré de bout en bout.
+L’interface comprend cinq onglets : Jouer, Joueurs, Stats, Historique et Réglages. Le Mode TV se trouve dans Réglages. Le suivi est enregistré localement dans le navigateur; la synchronisation TV entre appareils peut nécessiter le relais configuré dans les réglages. Ne placez pas de données confidentielles dans un relais public.
 
-### Sans relais
+## Installation comme application web (PWA)
 
-Laissez l’URL vide : la synchronisation existante par **BroadcastChannel** reste active dans les onglets/fenêtres de même origine, navigateur et profil. Elle ne traverse pas les appareils. Le relais est optionnel; si sa configuration ou le réseau échoue, le canal local reste utilisable.
+1. Ouvrez le site en HTTPS avec un navigateur compatible, par exemple Chrome ou Edge.
+2. Dans le menu du navigateur, choisissez **Installer l’application** ou **Ajouter à l’écran d’accueil**. Le libellé dépend du navigateur et du téléphone.
+3. Confirmez. L’icône Darts-SLIP apparaît sur l’écran d’accueil.
 
-### Réglages TV
+Le manifeste et le service worker fournissent les éléments PWA. Le service worker met en cache la page principale pour aider au chargement ultérieur/hors ligne; une première visite en ligne est nécessaire. Certains contenus distants éventuels ne sont pas garantis hors ligne.
 
-Les paramètres d’affichage TV se trouvent dans **Réglages > Affichage TV** sur le téléphone scoreur (ambiance, mise en page, logo, règles, dernier lancer, horloge). L’écran TV `?tv=1` est en lecture seule; il n’a pas de bouton paramètres/engrenage en haut à droite.
+## Application Android avec Capacitor (option pour développeur)
 
-## Si la TV n’affiche rien
+Cette méthode nécessite un ordinateur avec Node.js/npm et Android Studio (SDK Android). Elle n’est pas nécessaire pour utiliser la PWA dans un navigateur.
 
-Vérifiez que le scoreur et la TV utilisent le même ID de salon et la même URL de relais, que l’endpoint accepte GET/PUT depuis le navigateur (CORS) et que le bin est accessible. Une ancienne version peut être en cache : **Application > Service Workers > Unregister**, puis **Clear storage**, puis rechargez. Le service worker a été incrémenté pour invalider l’ancien cache.
+1. Téléversez/clônez ce dépôt sur l’ordinateur et ouvrez un terminal dans le dossier du dépôt.
+2. Installez les dépendances du projet avec `npm install`.
+3. Créez le dossier web attendu par Capacitor et copiez dedans les fichiers du site : `index.html`, `manifest.json`, `sw.js`, `icon-192.png` et `icon-512.png` dans un dossier nommé `www`.
+4. Initialisez la plateforme Android une seule fois avec `npx cap add android`.
+5. Après chaque mise à jour du site, recopiez ces fichiers dans `www`, puis lancez `npx cap sync android`.
+6. Ouvrez le projet Android avec `npx cap open android`, puis utilisez Android Studio pour le tester ou créer l’application Android.
 
-## Fichiers
+`package.json` et `capacitor.config.json` sont inclus comme point de départ. Le dossier `www` et le projet natif `android/` ne sont pas fournis dans cette livraison : ils sont créés localement selon les étapes ci-dessus. L’APK/la publication sur Google Play demandent des étapes Android distinctes.
 
-- `index.html` : application complète, styles et scripts embarqués, téléphone et TV.
-- `sw.js` : cache PWA, version incrémentée.
-- `manifest.json`, `icon-192.png`, `icon-512.png` : métadonnées PWA et icônes.
+## Mettre à jour le site à partir d’un ZIP
+
+Téléchargez une nouvelle archive de release et **décompressez-la d’abord** sur votre ordinateur. Dans le dépôt GitHub, remplacez les fichiers de la racine publiée par les fichiers de la nouvelle release (ne déposez pas le ZIP seul en espérant que GitHub le décompresse). Vérifiez que `index.html`, `manifest.json`, `sw.js` et les deux icônes sont à la racine. Voir `INSTRUCTIONS-GITHUB.md` pour la procédure sans ligne de commande.
+
+## Fichiers du dépôt
+
+- `index.html` — application complète (HTML, CSS et JavaScript intégrés).
+- `sw.js` — service worker PWA, enregistré par `index.html`.
+- `manifest.json`, `icon-192.png`, `icon-512.png` — manifeste et icônes PWA.
+- `package.json`, `capacitor.config.json` — fichiers de départ optionnels pour Capacitor/Android.
+- `INSTRUCTIONS-GITHUB.md` — publication et vérification de GitHub Pages pas à pas.
+
+Les anciens prototypes, variantes d’index, archives précédentes et fichiers `app.js`/`app.css` séparés ne font pas partie de cette version : ils ne sont pas appelés par l’index final et risqueraient de créer de la confusion.
