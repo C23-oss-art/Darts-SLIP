@@ -1348,7 +1348,7 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
     <!-- ONGLET 5 : RÉGLAGES -->
     <section id="tab-settings" class="tab-panel" style="display:none;"><div class="section-intro"><div><div class="eyebrow">Préférences de l’application</div>
       <section class="tv-quick-card" aria-labelledby="tvQuickTitle">
-        <div class="tv-quick-copy"><span class="tv-quick-kicker">DIFFUSION SUR GRAND ÉCRAN</span><h2 id="tvQuickTitle">La partie, côté TV.</h2><p>Un clic crée le lien à ouvrir sur le téléviseur. La clé partagée des Pommiers est utilisée par défaut.</p></div>
+        <div class="tv-quick-copy"><span class="tv-quick-kicker">DIFFUSION SUR GRAND ÉCRAN</span><h2 id="tvQuickTitle">La partie, côté TV.</h2><p>Un clic prépare une page web Mode TV (pas Chromecast/AirPlay). Ouvrez le lien sur un navigateur TV : les appareils séparés synchronisent via le relais HTTPS configuré.</p></div>
         <button type="button" id="openTvModeButton" class="tv-quick-button" onclick="openTvMode()"><span aria-hidden="true">▣</span> Mode TV</button>
         <div id="tvQuickLinkPanel" class="tv-quick-link-panel" hidden>
           <label for="tvQuickLink">Lien à ouvrir sur le téléviseur</label>
@@ -1535,6 +1535,8 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
   </main>
 </div>
 
+<script src="./moulin.js"></script>
+<script src="./treasure.js"></script>
 <script>
 (function () {
   var STORAGE_KEY = 'slip_darts_v29_state';
@@ -1719,6 +1721,7 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
         playMode: 'friends',
         sets: 1,
         legs: 1,
+        rounds: 5,
         randomOrder: false,
         selectedPlayers: []
       },
@@ -2603,12 +2606,14 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
   };
 
   var X01_POINTS = ['301', '501', '701'];
-  var OTHER_MODES = ['KILLER', 'HIGH_SCORE', 'AROUND_CLOCK', 'SHANGHAI', 'BOBS27', 'HALVE_IT'];
+  var OTHER_MODES = ['KILLER', 'HIGH_SCORE', 'AROUND_CLOCK', 'MOULIN', 'TREASURE_HUNT', 'SHANGHAI', 'BOBS27', 'HALVE_IT'];
   var OTHER_MODE_LABELS = {
     CRICKET: 'Cricket · Standard',
     KILLER: 'Killer (+3 / -3)',
     HIGH_SCORE: 'High Score',
     AROUND_CLOCK: "Tour de l'horloge",
+    MOULIN: 'Le moulin · cible commune, 6/10 manches',
+    TREASURE_HUNT: 'La chasse au trésor · 5/7 manches',
     SHANGHAI: 'Shanghai',
     BOBS27: "Bob's 27",
     HALVE_IT: 'Halve It'
@@ -2628,6 +2633,10 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
     } else if (key === 'otherMode') {
       var oIdx = OTHER_MODES.indexOf(cfg.subMode);
       cfg.subMode = OTHER_MODES[(oIdx + 1) % OTHER_MODES.length];
+      if (cfg.subMode === 'MOULIN') { cfg.rounds = 6; }
+      else if (cfg.subMode === 'TREASURE_HUNT') { cfg.rounds = 5; }
+    } else if (key === 'rounds') {
+      cfg.rounds = cfg.subMode === 'MOULIN' ? (Number(cfg.rounds) === 6 ? 10 : 6) : (Number(cfg.rounds) === 5 ? 7 : 5);
     }
     saveStore();
     renderHomeConfig();
@@ -2781,8 +2790,9 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
         '<div class="config-box"><div class="config-box-title">Sets</div><button type="button" class="config-val-btn" onclick="cycleConfigOption(\'sets\')">' + cfg.sets + '</button></div>';
     } else {
       var labelMode = OTHER_MODE_LABELS[cfg.subMode] || cfg.subMode;
+      var roundsConfig = (cfg.subMode === 'MOULIN' || cfg.subMode === 'TREASURE_HUNT') ? '<div class="config-box"><div class="config-box-title">Manches</div><button type="button" class="config-val-btn" onclick="cycleConfigOption(\'rounds\')">' + (Number(cfg.rounds) || (cfg.subMode === 'MOULIN' ? 6 : 5)) + '</button></div>' : '';
       grid.innerHTML =
-        '<div class="config-box" style="grid-column:span 2;"><div class="config-box-title">Mode</div><button type="button" class="config-val-btn" onclick="cycleConfigOption(\'otherMode\')">' + labelMode + '</button></div>';
+        '<div class="config-box" style="grid-column:span 2;"><div class="config-box-title">Mode</div><button type="button" class="config-val-btn" onclick="cycleConfigOption(\'otherMode\')">' + labelMode + '</button></div>' + roundsConfig;
     }
 
     document.getElementById('randomOrderCheck').checked = !!cfg.randomOrder;
@@ -3017,7 +3027,8 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
       turnDarts: [],
       roundNumber: 1,
       turnsInRound: 0,
-      maxRounds: roundModeMaxRounds(modeType),
+      maxRounds: roundModeMaxRounds(modeType, cfg.rounds),
+      roundTargets: modeType === 'TREASURE_HUNT' ? window.TreasureRules.drawTargets(roundModeMaxRounds(modeType, cfg.rounds)) : (modeType === 'MOULIN' ? window.MoulinRules.drawTargets(roundModeMaxRounds(modeType, cfg.rounds)) : []),
       replayConfig: JSON.parse(JSON.stringify(cfg)),
       replayPlayers: selected.map(function (pl) { return { id: pl.id, name: pl.name, isBot: !!pl.isBot }; })
     };
@@ -3099,6 +3110,9 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
     if (m.modeType === 'AROUND_CLOCK') {
       return { seg: Math.min(20, p.clockTarget), mult: 1 };
     }
+    if (m.modeType === 'MOULIN' || m.modeType === 'TREASURE_HUNT') {
+      return { seg: m.roundTargets[Math.min(m.roundNumber - 1, m.roundTargets.length - 1)], mult: 3 };
+    }
     if (m.modeType === 'SHANGHAI') {
       var missing = !p._roundHit[1] ? 1 : (!p._roundHit[2] ? 2 : (!p._roundHit[3] ? 3 : 3));
       return { seg: m.roundNumber, mult: missing };
@@ -3152,10 +3166,12 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
   var CRICKET_NUMS = [20, 19, 18, 17, 16, 15, 25];
   var HALVE_IT_TARGETS = [20, 19, 18, 17, 16, 15, 'D', 'T', 'B'];
 
-  function roundModeMaxRounds(modeType) {
+  function roundModeMaxRounds(modeType, configuredRounds) {
     if (modeType === 'SHANGHAI') { return 7; }
     if (modeType === 'BOBS27') { return 10; }
     if (modeType === 'HALVE_IT') { return 9; }
+    if (modeType === 'TREASURE_HUNT') { return Number(configuredRounds) === 7 ? 7 : 5; }
+    if (modeType === 'MOULIN') { return Number(configuredRounds) === 10 ? 10 : 6; }
     return 0;
   }
 
@@ -3163,6 +3179,7 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
     var rn = Math.min(m.roundNumber, m.maxRounds || m.roundNumber);
     if (m.modeType === 'SHANGHAI') { return String(rn); }
     if (m.modeType === 'BOBS27') { return 'D' + rn; }
+    if (m.modeType === 'TREASURE_HUNT' || m.modeType === 'MOULIN') { return String(m.roundTargets[Math.min(rn - 1, m.roundTargets.length - 1)]); }
     if (m.modeType === 'HALVE_IT') {
       var t = HALVE_IT_TARGETS[rn - 1];
       if (t === 'D') { return 'un Double'; }
@@ -3253,6 +3270,8 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
     return arr;
   })();
 
+  function maxCheckoutForMode(checkoutMode) { return checkoutMode === 'Double' ? 170 : 180; }
+
   function tryFinishCombo(score, checkoutMode, dartsLeft) {
     if (score <= 0) { return null; }
     if (dartsLeft === 1) {
@@ -3287,7 +3306,7 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
     if (!el) { return; }
     var m = store.activeMatch;
     var p = m && m.status === 'playing' ? m.players[m.turnIndex] : null;
-    if (!m || !p || m.modeType !== 'X01' || p.score <= 0 || p.score > 170) { el.style.display = 'none'; return; }
+    if (!m || !p || m.modeType !== 'X01' || p.score <= 0 || p.score > maxCheckoutForMode(m.checkout)) { el.style.display = 'none'; return; }
     var dartsLeft = 3 - m.dartsInTurn;
     var combo = getFinishSuggestion(p.score, m.checkout, dartsLeft);
     if (!combo) { el.style.display = 'none'; return; }
@@ -3354,6 +3373,7 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
       finCounter: m.finCounter, status: m.status, lastTurnText: m.lastTurnText,
       legNumber: m.legNumber, setNumber: m.setNumber, startingPlayerIdx: m.startingPlayerIdx,
       roundNumber: m.roundNumber, turnsInRound: m.turnsInRound,
+      roundTargets: m.roundTargets, maxRounds: m.maxRounds,
       turnDarts: Array.isArray(m.turnDarts) ? m.turnDarts : [],
       recorded: !!m._recorded, eloUpdated: !!m._eloUpdated
     }));
@@ -3391,7 +3411,7 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
       p._turnPtsAcc = 0;
       p._turnStatRecorded = false;
       p._turnStartScore = p.score;
-      p._checkoutEligible = (m.modeType === 'X01' && p.score <= 170);
+      p._checkoutEligible = (m.modeType === 'X01' && p.score <= maxCheckoutForMode(m.checkout));
       p._checkoutCounted = false;
       p._roundHit = {};
       p._roundPts = 0;
@@ -3462,6 +3482,21 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
       } else {
         m.lastTurnText = p.name + ' : visait ' + p.clockTarget + ', touché ' + seg;
       }
+    } else if (m.modeType === 'MOULIN') {
+      var moulinTarget = m.roundTargets[m.roundNumber - 1];
+      var moulinPoints = window.MoulinRules.scoreDart(moulinTarget, seg, multUsed);
+      p.score += moulinPoints; p.pointsScoredTotal += moulinPoints;
+      m.turnDarts[m.turnDarts.length - 1].points = moulinPoints;
+      p._roundHit[String(moulinTarget)] = (p._roundHit[String(moulinTarget)] || 0) + (seg === moulinTarget ? 1 : 0);
+      m.lastTurnText = p.name + ' : ' + dartLabel + ' · cible ' + moulinTarget + ' · +' + moulinPoints + ' pts';
+      spoken = String(moulinPoints);
+    } else if (m.modeType === 'TREASURE_HUNT') {
+      var treasureTarget = m.roundTargets[m.roundNumber - 1];
+      var treasurePoints = window.TreasureRules.scoreDart(treasureTarget, seg, multUsed);
+      p.score += treasurePoints; p.pointsScoredTotal += treasurePoints;
+      m.turnDarts[m.turnDarts.length - 1].points = treasurePoints;
+      m.lastTurnText = p.name + ' : ' + dartLabel + ' · trésor ' + treasureTarget + ' · +' + treasurePoints + ' pts';
+      spoken = treasurePoints ? String(treasurePoints) : (seg === 0 ? 'Manqué' : '');
     } else if (m.modeType === 'CRICKET') {
       if (CRICKET_NUMS.indexOf(seg) === -1) {
         m.lastTurnText = p.name + ' : Manqué';
@@ -3561,13 +3596,26 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
           } else if (m.modeType === 'HALVE_IT') {
             if ((p._roundPts || 0) > 0) { p.score += p._roundPts; p.pointsScoredTotal += p._roundPts; }
             else { p.score = Math.floor(p.score / 2); }
+          } else if (m.modeType === 'MOULIN') {
+            var targetForBonus = m.roundTargets[m.roundNumber - 1];
+            var bonus = window.MoulinRules.visitBonus(targetForBonus, m.turnDarts);
+            if (bonus) { p.score += bonus; p.pointsScoredTotal += bonus; m.lastTurnText += ' · Moulin +50'; spoken = 'Moulin ! Plus cinquante'; }
           }
           if (m.maxRounds) {
             m.turnsInRound = (m.turnsInRound || 0) + 1;
             if (m.turnsInRound >= m.players.length) {
               m.turnsInRound = 0;
               m.roundNumber += 1;
-              if (m.roundNumber > m.maxRounds) { m.status = 'done'; }
+
+              if (m.roundNumber > m.maxRounds) {
+                m.status = 'done';
+                if (m.modeType === 'TREASURE_HUNT' || m.modeType === 'MOULIN') {
+                  var rankedRoundPlayers = m.players.slice().sort(function (a, b) { return b.score - a.score; });
+                  rankedRoundPlayers.forEach(function (player, index) { player.rank = index === 0 ? 1 : null; });
+                  if (rankedRoundPlayers[0]) { rankedRoundPlayers[0].finished = true; }
+                  m.finCounter = rankedRoundPlayers.length ? 1 : 0;
+                }
+              }
             }
           }
           if (m.status !== 'playing') { recordHistoryIfNeeded(m); }
@@ -3619,6 +3667,9 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
     if (snap.startingPlayerIdx !== undefined) { m.startingPlayerIdx = snap.startingPlayerIdx; }
     if (snap.roundNumber !== undefined) { m.roundNumber = snap.roundNumber; }
     if (snap.turnsInRound !== undefined) { m.turnsInRound = snap.turnsInRound; }
+    if (snap.roundTargets !== undefined) { m.roundTargets = snap.roundTargets; }
+    if (snap.maxRounds !== undefined) { m.maxRounds = snap.maxRounds; }
+    if (snap.treasureFound !== undefined) { m.treasureFound = snap.treasureFound; }
     m.turnDarts = Array.isArray(snap.turnDarts) ? snap.turnDarts : [];
     if (m._recorded && !snap.recorded && m._recordUndo) {
       store.history = m._recordUndo.history;
@@ -3816,6 +3867,12 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
         subVal = 'N° ' + pl.killerNum + (pl.elim ? ' • Éliminé' : (pl.killerMeter >= 3 ? ' • KILLER' : ''));
       } else if (m.modeType === 'AROUND_CLOCK') {
         mainVal = 'Cible ' + Math.min(20, pl.clockTarget);
+      } else if (m.modeType === 'TREASURE_HUNT') {
+        mainVal = pl.score + ' pts';
+        subVal = 'Trésor public : ' + (m.roundTargets[m.roundNumber - 1] || m.roundTargets[m.roundTargets.length - 1]);
+      } else if (m.modeType === 'MOULIN') {
+        mainVal = pl.score + ' pts';
+        subVal = 'Cible commune : ' + (m.roundTargets[m.roundNumber - 1] || m.roundTargets[m.roundTargets.length - 1]);
       } else if (m.modeType === 'X01' && (m.setsToWin > 1 || m.legsToWin > 1)) {
         subVal = (m.setsToWin > 1 ? 'Sets ' + pl.setsWon + ' • ' : '') + 'Manches ' + pl.legsWon;
       }
@@ -4190,6 +4247,11 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
       var tvUrl = new URL(window.location.href); tvUrl.search = ''; tvUrl.hash = '';
       tvUrl.searchParams.set('tv', '1'); tvUrl.searchParams.set('room', room); tvUrl.searchParams.set('relay', url);
       document.getElementById('relayTvLink').value = tvUrl.href;
+      if (/^(localhost|127\.|\[::1\])$/i.test(window.location.hostname)) {
+        document.getElementById('relayStatus').textContent = 'Attention : le lien TV pointe vers ' + window.location.host + ', une adresse locale inaccessible depuis un autre appareil. Publiez en HTTPS ou utilisez une adresse LAN joignable par la TV.';
+      } else if (window.location.protocol !== 'https:') {
+        document.getElementById('relayStatus').textContent = 'Lien TV en HTTP : vérifiez que la TV peut joindre cette adresse. Le relais entre appareils doit rester en HTTPS; aucune détection Cast automatique n’est intégrée.';
+      }
       var quickLink = document.getElementById('tvQuickLink');
       if (quickLink) quickLink.value = tvUrl.href;
       updateRelayComparison();
@@ -4382,9 +4444,13 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
       legSetEl.textContent = isX01 ? ('SET ' + (m.setNumber||1) + ' / ' + (m.sets||1) + '   ·   MANCHE ' + (m.legNumber||1) + ' / ' + (m.legs||1)) : (m.maxRounds ? 'MANCHE ' + Math.min(m.roundNumber,m.maxRounds) + ' / ' + m.maxRounds : matchTitle);
       grid.innerHTML = m.players.map(function (pl, idx) {
         var isAct = idx === m.turnIndex && m.status === 'playing';
-        var val = m.modeType === 'KILLER' ? ((pl.killerMeter > 0 ? '+' : '') + pl.killerMeter) : (m.modeType === 'AROUND_CLOCK' ? 'Cible ' + Math.min(20, pl.clockTarget) : pl.score);
+        var val = m.modeType === 'KILLER' ? ((pl.killerMeter > 0 ? '+' : '') + pl.killerMeter) : (m.modeType === 'AROUND_CLOCK' ? 'Cible ' + Math.min(20, pl.clockTarget) : (m.modeType === 'MOULIN' ? (pl.score + ' pts') : (m.modeType === 'TREASURE_HUNT' ? (pl.score + ' pts') : pl.score)));
         var meta = m.modeType === 'KILLER' ? ('N° ' + pl.killerNum + (pl.elim ? ' • Éliminé' : (pl.killerMeter >= 3 ? ' • KILLER' : ''))) : '';
-        if (m.modeType === 'CRICKET') {
+        if (m.modeType === 'TREASURE_HUNT') {
+          meta = 'Trésor public : ' + (m.roundTargets[m.roundNumber - 1] || m.roundTargets[m.roundTargets.length - 1]);
+        } else if (m.modeType === 'MOULIN') {
+          meta = 'Cible commune : ' + (m.roundTargets[m.roundNumber - 1] || m.roundTargets[m.roundTargets.length - 1]);
+        } else if (m.modeType === 'CRICKET') {
           var cricketMarks = CRICKET_NUMS.map(function (num) { return (pl.marks && pl.marks[num] >= 3) ? (num === 25 ? 'Bull' : num) : ''; }).filter(Boolean);
           meta = 'Fermés : ' + (cricketMarks.length ? cricketMarks.join(' · ') : 'aucun');
         } else if (isX01) {
@@ -4395,11 +4461,11 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
       visitName.textContent = current ? current.name : '—';
       visit.innerHTML = [0,1,2].map(function(i){var d=vDarts[i];return d?'<span>'+escapeHtml(d.label)+'<br>'+Number(d.points||0)+'</span>':'<span class="pending">—</span>';}).join('');
       visitPoints.innerHTML = visitSum + ' <small>points · ' + vDarts.length + '/3 fléchettes</small>';
-      if (isX01 && current && current.score > 0 && current.score <= 170) {
+      if (isX01 && current && current.score > 0 && current.score <= maxCheckoutForMode(m.checkout)) {
         var route = getFinishSuggestion(current.score, m.checkout, Math.max(1,3-(m.dartsInTurn||0)));
         checkout.textContent = route && route.length ? route.join('  →  ') : '—';
         checkoutMeta.textContent = route && route.length ? ('Sortie de ' + current.score + ' · ' + current.name) : ('Reste ' + current.score + ' · pas de sortie en ' + Math.max(1,3-(m.dartsInTurn||0)) + ' fléchette(s)');
-      } else { checkout.textContent = '—'; checkoutMeta.textContent = isX01 ? 'Checkout disponible sous 171' : 'Suggestion disponible en X01'; }
+      } else { checkout.textContent = '—'; checkoutMeta.textContent = isX01 ? ('Checkout disponible jusqu’à ' + maxCheckoutForMode(m.checkout)) : 'Suggestion disponible en X01'; }
       statsEl.innerHTML = '<div class="tv-stat-row tv-stat-heading"><span></span><span class="tv-stat-value tv-stat-head">MOY / 3</span><span class="tv-stat-value tv-stat-head">MEILLEURE</span><span class="tv-stat-value tv-stat-head">180</span></div>' + m.players.map(function(pl,idx){
         var darts=Number(pl.dartsThrownTotal)||0, points=Number(pl.pointsScoredTotal)||0, avg=darts?points/darts*3:0;
         return '<div class="tv-stat-row '+(idx===m.turnIndex&&m.status==='playing'?'active':'')+'"><span class="tv-stat-name">'+escapeHtml(pl.name)+'</span><span class="tv-stat-value"><b>'+avg.toFixed(1)+'</b></span><span class="tv-stat-value"><b>'+(Number(pl.bestTurn)||0)+'</b></span><span class="tv-stat-value"><b>'+(Number(pl.finish180)||0)+'</b></span></div>';

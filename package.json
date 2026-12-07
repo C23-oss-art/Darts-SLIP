@@ -1,13 +1,14 @@
 {
   "name": "darts-slip-android",
-  "version": "1.0.0",
+  "version": "1.3.0",
   "private": true,
   "description": "Emballage Android Capacitor pour Darts SLIP",
   "scripts": {
     "android:add": "cap add android",
     "android:sync": "cap sync android",
     "android:open": "cap open android",
-    "android:build:debug": "cd android && ./gradlew assembleDebug"
+    "android:build:debug": "cd android && ./gradlew assembleDebug",
+    "test": "node --test"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",

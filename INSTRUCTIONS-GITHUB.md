@@ -6,14 +6,14 @@ Ces étapes se font dans un navigateur; aucune ligne de commande n’est nécess
 
 1. Téléchargez le dossier `darts-slip-release` sur votre ordinateur. Si vous avez besoin de déplacer le dossier sous forme d’archive, compressez-le en ZIP, transférez-le, puis extrayez-le avant le téléversement GitHub.
 2. Si vous avez un ZIP, ouvrez-le puis choisissez **Extraire tout**. Entrez dans le dossier `darts-slip-release`.
-3. Vérifiez que vous voyez directement `index.html`, `manifest.json`, `sw.js`, les deux icônes et `README.md`. Ne téléversez pas un dossier contenant un deuxième dossier `darts-slip-release` à l’intérieur : les fichiers du site doivent être à la racine du dépôt.
+3. Vérifiez que vous voyez directement `index.html`, `manifest.json`, `sw.js`, les deux icônes, `moulin.js` et `README.md`. Ne téléversez pas un dossier contenant un deuxième dossier `darts-slip-release` à l’intérieur : les fichiers du site doivent être à la racine du dépôt.
 
 ## 2. Mettre les fichiers dans le dépôt GitHub
 
 1. Connectez-vous à GitHub et ouvrez le dépôt **C23-oss-art/Darts** (vérifiez que c’est bien le dépôt relié au site Darts-SLIP).
 2. Ouvrez la page **Code**. Si l’interface propose **Add file > Upload files**, choisissez cette option. Vous pouvez aussi ouvrir `https://github.com/C23-oss-art/Darts/upload/main` si la branche principale est `main`.
-3. Dans le dossier local décompressé, sélectionnez les fichiers **du contenu** (par exemple `index.html`, `sw.js`, `manifest.json`, `icon-192.png`, `icon-512.png`, `README.md`, `INSTRUCTIONS-GITHUB.md`, `package.json`, `capacitor.config.json`) et déposez-les dans la page GitHub. Ne téléversez ni le dossier parent seul ni les archives ZIP.
-4. GitHub peut garder des anciens fichiers qu’on ne sélectionne pas. Pour une racine propre, supprimez les anciens prototypes/fichiers non utilisés restés à la racine (par exemple anciens `index` renommés, anciens service workers, ressources JS/CSS séparées non référencées), un par un via leur page GitHub (**… > Delete file**). Ne supprimez pas les fichiers inconnus si vous n’êtes pas sûr; demandez de l’aide plutôt que d’effacer du contenu utile. Dans cette release, seul `sw.js` est enregistré par la page.
+3. Dans le dossier local décompressé, sélectionnez les fichiers **du contenu** (par exemple `index.html`, `sw.js`, `manifest.json`, `icon-192.png`, `icon-512.png`, `README.md`, `INSTRUCTIONS-GITHUB.md`, `package.json`, `capacitor.config.json`, `moulin.js`, `CHANGELOG.md`) et déposez-les dans la page GitHub. Ne téléversez ni le dossier parent seul ni les archives ZIP.
+4. GitHub peut garder des anciens fichiers qu’on ne sélectionne pas. Pour une racine propre, supprimez les anciens prototypes/fichiers non utilisés restés à la racine (par exemple anciens `index` renommés, anciens service workers, ressources JS/CSS séparées non référencées), un par un via leur page GitHub (**… > Delete file**). Ne supprimez pas les fichiers inconnus si vous n’êtes pas sûr; demandez de l’aide plutôt que d’effacer du contenu utile. Dans cette release, `index.html` charge `moulin.js` et seul `sw.js` est enregistré comme service worker.
 5. En bas, choisissez **Commit changes**. Vous pouvez mettre un message comme `Publier la version Darts-SLIP` et confirmer.
 
 > Si la page refuse de déposer le contenu d’une archive, décompressez le ZIP sur l’ordinateur et téléversez les fichiers contenus. GitHub ne publie pas automatiquement le contenu d’un ZIP téléversé.
