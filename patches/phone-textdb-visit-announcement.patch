@@ -1,0 +1,75 @@
+--- a/index.html
++++ b/index.html
+@@ -1954,9 +1954,24 @@
+   }
+   async function relayWrite(target, payload, signal) {
+     if (target.type === 'textdb') {
+-      var writeUrl = 'https://api.textdb.online/update/?key=' + encodeURIComponent(target.key) + '&value=' + encodeURIComponent(JSON.stringify(payload));
+-      // POST simple : ne pas ajouter Content-Type, sinon OPTIONS preflight.
+-      return fetch(writeUrl, { method: 'POST', mode: 'cors', cache: 'no-store', signal: signal });
++      // TextDB accepte les champs form-encoded ; les placer dans le corps
++      // évite une URL trop longue et permet de contrôler le statut applicatif.
++      var formBody = 'key=' + encodeURIComponent(target.key) + '&value=' + encodeURIComponent(JSON.stringify(payload));
++      var response = await fetch('https://api.textdb.online/update/', {
++        method: 'POST', mode: 'cors', cache: 'no-store',
++        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
++        body: formBody, signal: signal
++      });
++      if (response.ok) {
++        var responseText = await response.clone().text();
++        var apiResult;
++        try { apiResult = JSON.parse(responseText); }
++        catch (e) { throw new Error('Réponse TextDB non JSON : écriture non confirmée.'); }
++        if (!apiResult || Number(apiResult.status) !== 1) {
++          throw new Error('TextDB n’a pas confirmé l’écriture (status=' + (apiResult && apiResult.status) + ').');
++        }
++      }
++      return response;
+     }
+     return fetch(target.url, { method: 'PUT', mode: 'cors', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: signal });
+   }
+@@ -3461,6 +3476,7 @@
+     var pts = dartPoints;
+     var spoken = '';
+     var turnFinished = false;
++    var completingThirdDart = m.dartsInTurn === 2;
+ 
+     if (m.modeType === 'KILLER') {
+       spoken = applyKillerRule(m, p, seg, multUsed);
+@@ -3558,6 +3574,7 @@
+           }
+         }
+         var cricketLabel = (seg === 25 ? 'Bull' : String(seg)) + ' x' + addMarks;
++        m.turnDarts[m.turnDarts.length - 1].points = scoredPts;
+         m.lastTurnText = p.name + ' : ' + cricketLabel + (scoredPts > 0 ? ' (+' + scoredPts + ')' : '') + ' — score ' + p.score;
+         spoken = scoredPts > 0 ? String(scoredPts) : (p.marks[seg] >= 3 ? 'Fermé' : 'Marque');
+ 
+@@ -3672,6 +3689,20 @@
+     }
+     if (m.status === 'done' && m._soundWinnerPlayed !== true) { m._soundWinnerPlayed = true; playSfx('winner'); }
+ 
++    // Pas d’annonce par fléchette : une seule annonce quand la volée est terminée.
++    // On conserve les annonces prioritaires de bust et de victoire/fin de manche.
++    var visitComplete = turnFinished || completingThirdDart || m.status === 'done';
++    if (visitComplete) {
++      var priorityAnnouncement = /\bbust\b|victoire|game shot|manche pour|set pour/i.test(String(spoken || ''));
++      if (!priorityAnnouncement) {
++        var visitScore = m.modeType === 'X01'
++          ? Math.max(0, Number(p._turnPtsAcc) || 0)
++          : (Array.isArray(m.turnDarts) ? m.turnDarts.reduce(function(total, dart) { return total + (Number(dart.points) || 0); }, 0) : 0);
++        spoken = String(visitScore);
++      }
++    } else {
++      spoken = '';
++    }
+     window.setMultiplier(1);
+     saveStore();
+     renderActiveMatch();
+@@ -4571,6 +4602,6 @@
+   }
+ })();
+ </script>
+-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"8607d2a720d14b038279025b2b5a82e5","spa":2}' crossorigin="anonymous"></script>
++
+ </body>
+ </html>
