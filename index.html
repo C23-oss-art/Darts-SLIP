@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>SLIP-Darts</title>
+<title>S.L.I.P. — Darts</title>
 <style>
   :root {
     --bg: #0b101b;
@@ -775,7 +775,76 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
   .tv-quick-copy{min-width:0}.tv-quick-kicker{font-size:9px;font-weight:900;letter-spacing:.18em;color:var(--accent)}.tv-quick-copy h2{margin:5px 0;font-size:clamp(20px,4vw,29px);letter-spacing:-.04em}.tv-quick-copy p{margin:0;color:var(--muted);font-size:12px;line-height:1.45}.tv-quick-button{min-height:56px;padding:0 22px;border:0;border-radius:var(--radius);background:var(--accent);color:#fff;font:inherit;font-size:16px;font-weight:900;white-space:nowrap;box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 35%,transparent);cursor:pointer}.tv-quick-button span{margin-right:7px;font-size:19px}.tv-quick-button:hover{filter:brightness(1.1);transform:translateY(-1px)}.tv-quick-link-panel{grid-column:1/-1;padding-top:12px;border-top:1px solid var(--border)}.tv-quick-link-panel label{display:block;margin-bottom:7px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.04em}.tv-quick-link-row{display:flex;gap:8px}.tv-quick-link-row input{min-width:0;flex:1;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);color:var(--text);font-size:clamp(13px,2.5vw,17px);font-weight:750;user-select:all}.tv-quick-link-row button{min-width:98px}.tv-quick-link-panel .muted{margin-top:7px;font-size:11px}@media(max-width:520px){.tv-quick-card{grid-template-columns:1fr;gap:12px}.tv-quick-button{width:100%}.tv-quick-link-row{align-items:stretch}.tv-quick-link-row button{min-width:85px;padding:0 12px}}
   @media print{body.stats-printing>*{display:none!important}body.stats-printing #appShell{display:contents!important}body.stats-printing #appShell *{display:none!important}body.stats-printing #tab-stats{display:contents!important}body.stats-printing #statsPrintView{display:block!important;position:fixed;inset:0;background:white;color:#111;padding:20px;font:12px/1.4 sans-serif}#statsPrintView h1{font-size:24px;margin:0 0 4px}#statsPrintView h2{font-size:16px;margin:20px 0 6px;border-bottom:1px solid #999;padding-bottom:4px}#statsPrintView table{width:100%;border-collapse:collapse;margin:6px 0 12px}#statsPrintView th,#statsPrintView td{border:1px solid #bbb;padding:4px 6px;text-align:left}#statsPrintView th{background:#eee}#statsPrintView .print-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#statsPrintView .print-kpis div{border:1px solid #bbb;padding:7px}#statsPrintView .print-kpis b{display:block;font-size:16px}}
 
-  .qr-join-notice{position:fixed;z-index:10000;top:18px;left:50%;transform:translateX(-50%);padding:13px 20px;border:1px solid rgba(197,243,107,.45);border-radius:14px;background:#17231c;color:#d9f99d;box-shadow:0 12px 36px rgba(0,0,0,.4);font-weight:800;text-align:center;max-width:calc(100vw - 24px);animation:qrNoticeIn .25s ease-out}@keyframes qrNoticeIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+  .qr-join-notice{position:fixed;z-index:10000;top:18px;left:50%;transform:translateX(-50%);padding:13px 20px;border:1px solid rgba(243,43,54,.48);border-radius:14px;background:#241214;color:#ffe0dd;box-shadow:0 12px 36px rgba(0,0,0,.4);font-weight:800;text-align:center;max-width:calc(100vw - 24px);animation:qrNoticeIn .25s ease-out}@keyframes qrNoticeIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* S.L.I.P. release polish: readable at narrow phone widths and safe-area aware. */
+#appShell { width:100%; max-width:480px; min-width:0; margin-inline:auto; padding-bottom:calc(76px + env(safe-area-inset-bottom)); }
+#appShell .topbar { min-height:calc(58px + env(safe-area-inset-top)); padding:calc(8px + env(safe-area-inset-top)) 12px 8px; display:flex; align-items:center; gap:8px; }
+#appShell .brand-left { flex:1 1 auto; min-width:0; gap:9px; }
+#appShell .brand-logo { flex:0 0 32px; width:32px; height:32px; }
+#appShell .brand-titles { min-width:0; }
+#appShell .brand-title { font-size:clamp(16px,5vw,20px); }
+#appShell .brand-sub { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#appShell .theme-cycle { position:relative; inset:auto; flex:0 0 30px; width:30px; height:30px; padding:4px; order:0; }
+#appShell .theme-cycle::before { width:17px; height:17px; }
+#appShell .topbar-actions { flex:0 0 auto; gap:0; }
+#appShell #tvSyncBadge { display:none; }
+#appShell #fullscreenToggle { width:34px; height:34px; font-size:19px; }
+#appShell .container { width:100%; max-width:none; min-width:0; padding:10px 15px calc(24px + env(safe-area-inset-bottom)); }
+#appShell .section-intro { gap:8px; align-items:flex-end; margin:4px 0 16px; }
+#appShell .section-intro > div { min-width:0; }
+#appShell .section-intro h1 { max-width:100%; font-size:clamp(26px,8vw,35px); line-height:.98; overflow-wrap:anywhere; }
+#appShell .section-index { flex:0 0 auto; white-space:nowrap; }
+#appShell .home-mode-chooser { grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; padding:4px; margin-bottom:15px; }
+#appShell .home-mode-card { min-width:0; min-height:42px; padding:8px 3px; display:flex; align-items:center; justify-content:center; }
+#appShell .home-mode-card .home-mode-kicker, #appShell .home-mode-card > span:last-child { display:none; }
+#appShell .home-mode-card strong { min-width:0; font:700 clamp(9px,2.8vw,12px)/1.15 var(--body); letter-spacing:0; text-transform:uppercase; overflow-wrap:anywhere; }
+#appShell .mode-tabs { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+#appShell .mode-pill { min-width:0; padding:7px 3px; font-size:clamp(9px,2.8vw,11px); overflow-wrap:anywhere; }
+#appShell .config-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+#appShell .config-box { min-width:0; min-height:76px; display:flex; flex-direction:column; justify-content:center; gap:5px; padding:9px 8px; }
+#appShell .config-box-title { margin:0; line-height:1.25; }
+#appShell .config-val-btn { width:100%; min-width:0; min-height:42px; height:auto; padding:7px 5px; line-height:1.05; white-space:normal; overflow-wrap:anywhere; }
+#appShell .other-game-picker { min-width:0; }
+#appShell .other-game-select { height:auto; min-height:42px; white-space:normal; overflow-wrap:anywhere; }
+#appShell .card, #appShell .player-card, #appShell .stats-section, #appShell .champ-card { min-width:0; }
+#appShell .selected-item, #appShell .row-gap, #appShell .players-toolbar, #appShell .action-row { min-width:0; flex-wrap:wrap; }
+#appShell .selected-item > *, #appShell .row-gap > * { min-width:0; max-width:100%; }
+#appShell .badge, #appShell .dart-detail, #appShell .checkout-dart { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+#appShell .turn-darts { gap:5px; }
+#appShell .bottom-nav { left:0; right:0; bottom:0; transform:none; width:100%; max-width:480px; margin-inline:auto; height:calc(66px + env(safe-area-inset-bottom)); padding:5px 5px max(5px,env(safe-area-inset-bottom)); }
+#appShell .nav-item { min-width:0; gap:4px; }
+#appShell .nav-item > span:last-child { font-size:clamp(8px,2.35vw,10px); white-space:nowrap; }
+#appShell .nav-icon { width:20px; }
+body.game-playing #appShell { padding-bottom:0; }
+@media(max-width:360px) {
+  #appShell .topbar { gap:5px; padding-inline:9px; }
+  #appShell .brand-left { gap:6px; }
+  #appShell .brand-logo { flex-basis:29px; width:29px; height:29px; }
+  #appShell .brand-sub { font-size:7px; }
+  #appShell .container { padding-inline:11px; }
+  #appShell .home-mode-card strong { font-size:9px; }
+  #appShell .bottom-nav { padding-inline:2px; }
+  #appShell .nav-item > span:last-child { font-size:8px; }
+}
+@media(min-width:481px) {
+  #appShell { border-inline:1px solid var(--line); }
+}
+
+/* Club rouge validated direction — brown-black atmosphere, vivid red, narrow scoreboard lettering. */
+html[data-ambiance="tv_pro"] { background:#100b0b; color-scheme:dark; }
+html[data-ambiance="tv_pro"] body { background:radial-gradient(ellipse at 50% -12%,#3b1518 0%,#160d0e 42%,#0c0909 78%) fixed!important; }
+html[data-ambiance="tv_pro"] #appShell { background:radial-gradient(ellipse at 50% 0%,rgba(243,43,54,.10),transparent 45%),transparent!important; }
+#appShell .theme-cycle { margin-left:auto; }
+#appShell .section-intro h1 { font-family:Impact,Haettenschweiler,"Arial Narrow Bold",sans-serif; font-stretch:condensed; letter-spacing:.015em; }
+#appShell .btn-start,#appShell .btn-primary,#appShell .home-mode-card.active { text-shadow:none; }
+html[data-ambiance="tv_pro"] #appShell .card { background:linear-gradient(145deg,#251718,#191112 76%); }
+html[data-ambiance="tv_pro"] #appShell .config-box { background:linear-gradient(145deg,#2b1819,#1b1112); border-color:#482326; }
+html[data-ambiance="tv_pro"] #appShell .config-val-btn { color:#ff4650; }
+html[data-ambiance="tv_pro"] #appShell .section-index { color:#f32b36; }
+html[data-ambiance="tv_pro"] #appShell .mode-pill.active { background:#3b171a; color:#ff4650; }
+#appShell .theme-cycle:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+@media(max-width:480px) { #appShell .topbar { padding-top:calc(8px + env(safe-area-inset-top)); } #appShell .theme-cycle { flex:0 0 34px;width:34px;height:34px; } }
 </style>
 <style id="design-system-v1">
 /* Système visuel SLIP — tableau de précision, pensé d'abord pour le geste. */
@@ -993,10 +1062,10 @@ body.game-playing .num-btn { min-height: 38px; font-size: 14px; border-radius: 1
 body.game-playing .mult-btn, body.game-playing .action-row .btn { min-height: 38px; }
 
 /* SLIP / maquette-navigation — skin fidèle, strictement isolé à l’application mobile. */
-#appShell{--bg:#10120f;--panel:#191c18;--panel-hi:#20241e;--panel-soft:#151814;--line:#30352d;--ink:#f2f3ed;--ink-soft:#d8dccf;--muted:#8d9387;--dim:#60675c;--accent:#d7ff55;--accent-dim:#29351a;--red:#ff645a;--red-dim:#492522;--teal:#62d9c0;--amber:#f4bc59;--on-accent:#171a11;--r-sm:12px;--r-md:18px;--r-lg:24px;--r-pill:999px;--s1:6px;--s2:10px;--s3:14px;--s4:18px;--s5:24px;--s6:32px;--display:Impact,Haettenschweiler,'Arial Narrow Bold',sans-serif;--body:'Avenir Next',Avenir,'Segoe UI',sans-serif;--surface:var(--panel);--surface-2:var(--panel-hi);--text:var(--ink);--border:var(--line);--font:var(--body);--radius:var(--r-md);position:relative;max-width:480px;min-height:100vh;min-height:100dvh;margin:0 auto;padding-bottom:calc(80px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--accent) 8%,var(--panel-hi)),var(--bg) 55%);color:var(--ink);font-family:var(--body);-webkit-font-smoothing:antialiased;isolation:isolate}
+#appShell{--bg:#10120f;--panel:#191c18;--panel-hi:#20241e;--panel-soft:#151814;--line:#30352d;--ink:#f2f3ed;--ink-soft:#d8dccf;--muted:#8d9387;--dim:#60675c;--accent:#f32b36;--accent-dim:#4b171b;--red:#ff645a;--red-dim:#492522;--teal:#62d9c0;--amber:#f4bc59;--on-accent:#171a11;--r-sm:12px;--r-md:18px;--r-lg:24px;--r-pill:999px;--s1:6px;--s2:10px;--s3:14px;--s4:18px;--s5:24px;--s6:32px;--display:Impact,Haettenschweiler,'Arial Narrow Bold',sans-serif;--body:'Avenir Next',Avenir,'Segoe UI',sans-serif;--surface:var(--panel);--surface-2:var(--panel-hi);--text:var(--ink);--border:var(--line);--font:var(--body);--radius:var(--r-md);position:relative;max-width:480px;min-height:100vh;min-height:100dvh;margin:0 auto;padding-bottom:calc(80px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--accent) 8%,var(--panel-hi)),var(--bg) 55%);color:var(--ink);font-family:var(--body);-webkit-font-smoothing:antialiased;isolation:isolate}
 #appShell *{box-sizing:border-box}
 html[data-ambiance="pub"] #appShell{--bg:#17120d;--panel:#211a13;--panel-hi:#2c2117;--panel-soft:#1b160f;--line:#493a29;--ink:#fff4e2;--ink-soft:#e5d2b5;--muted:#b7a386;--dim:#83725a;--accent:#ffb627;--accent-dim:#49300f;--red:#ffb627;--red-dim:#49300f;--on-accent:#241707;--bg:#17120d!important;--panel:#211a13!important;--panel-hi:#2c2117!important;--panel-soft:#1b160f!important;--line:#493a29!important;--ink:#fff4e2!important;--ink-soft:#e5d2b5!important;--muted:#b7a386!important;--dim:#83725a!important;--accent:#ffb627!important;--accent-dim:#49300f!important;--red:#ffb627!important;--red-dim:#49300f!important;--on-accent:#241707!important}
-html[data-ambiance="tv_pro"] #appShell{--bg:#10120f!important;--panel:#191c18!important;--panel-hi:#20241e!important;--panel-soft:#151814!important;--line:#30352d!important;--ink:#f2f3ed!important;--ink-soft:#d8dccf!important;--muted:#8d9387!important;--dim:#60675c!important;--accent:#d7ff55!important;--accent-dim:#29351a!important;--red:#ff645a!important;--red-dim:#492522!important;--on-accent:#171a11!important}
+html[data-ambiance="tv_pro"] #appShell{--bg:#100b0b!important;--panel:#1b1111!important;--panel-hi:#281717!important;--panel-soft:#160d0d!important;--line:#482326!important;--ink:#fff3f0!important;--ink-soft:#ead2cf!important;--muted:#b79c98!important;--dim:#806763!important;--accent:#f32b36!important;--accent-dim:#4b171b!important;--red:#ff514f!important;--red-dim:#4b171b!important;--on-accent:#fff!important}
 html[data-ambiance="carbone"] #appShell{--bg:#140f10!important;--panel:#211718!important;--panel-hi:#2c1d1e!important;--panel-soft:#1b1314!important;--line:#493032!important;--ink:#fff0ef!important;--ink-soft:#e7cecf!important;--muted:#b39a9b!important;--dim:#806c6d!important;--accent:#ef4444!important;--accent-dim:#4b2022!important;--red:#ef4444!important;--red-dim:#4b2022!important;--on-accent:#fff8f7!important}
 html[data-ambiance="neon"] #appShell{--bg:#09141b!important;--panel:#10212a!important;--panel-hi:#172b35!important;--panel-soft:#0d1b23!important;--line:#29424d!important;--ink:#eafaff!important;--ink-soft:#c4e1e9!important;--muted:#8eabb5!important;--dim:#607983!important;--accent:#22d3ee!important;--accent-dim:#103c49!important;--red:#22d3ee!important;--red-dim:#103c49!important;--on-accent:#06212a!important}
 html[data-ambiance="arene"] #appShell{--bg:#f2f1eb!important;--panel:#fffefa!important;--panel-hi:#e9e8e0!important;--panel-soft:#f7f6f0!important;--line:#d3d2c8!important;--ink:#1e2824!important;--ink-soft:#35413b!important;--muted:#66736c!important;--dim:#7d8982!important;--accent:#315f48!important;--accent-dim:#dce9df!important;--red:#315f48!important;--red-dim:#dce9df!important;--on-accent:#fff!important}
@@ -1007,8 +1076,8 @@ html[data-ambiance="arene"] #appShell{--bg:#f2f1eb!important;--panel:#fffefa!imp
 #appShell .brand-title{font:20px/.9 var(--display);letter-spacing:.045em;text-transform:uppercase;color:var(--ink);white-space:normal}
 #appShell .brand-sub{display:block;margin-top:5px;font:700 8px/1.3 var(--body);letter-spacing:.16em;color:var(--muted)}
 #appShell .topbar-actions{gap:6px}#appShell #tvSyncBadge{font-size:8px;padding:4px 6px}
-#appShell .theme-cycle{position:absolute;z-index:8;top:11px;right:9px;width:44px;height:44px;padding:10px;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
-#appShell .theme-cycle::before{content:"";display:block;width:23px;height:23px;border:1px solid color-mix(in srgb,var(--accent) 52%,var(--line));border-radius:50%;background:var(--accent);box-shadow:0 2px 8px color-mix(in srgb,var(--accent) 25%,transparent);transition:transform .18s,box-shadow .18s}
+#appShell .theme-cycle{position:relative;z-index:2;inset:auto;flex:0 0 36px;width:36px;height:36px;padding:7px;margin-right:2px;border:1px solid var(--line);border-radius:50%;background:var(--panel);display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
+#appShell .theme-cycle::before{content:"";display:block;width:19px;height:19px;border:1px solid color-mix(in srgb,var(--accent) 52%,var(--line));border-radius:50%;background:var(--accent);box-shadow:0 2px 8px color-mix(in srgb,var(--accent) 25%,transparent);transition:transform .18s,box-shadow .18s}
 #appShell .theme-cycle:hover::before{transform:scale(1.08);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 16%,transparent)}#appShell .theme-cycle:active::before{transform:scale(.94)}
 #appShell .container{width:100%;max-width:none;margin:0;padding:8px 20px calc(30px + env(safe-area-inset-bottom));overflow:visible}
 #appShell .section-intro{display:flex;align-items:flex-end;justify-content:space-between;margin:4px 0 18px;padding-bottom:2px}
@@ -1143,9 +1212,25 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
   letter-spacing: 0;
 }
 
+
+/* TV widget launch pairing page: visible before app initialization and retained while waiting. */
+body.tv-mode #tvShell { min-height:100vh; }
+.tv-pairing-screen { min-height:100vh; display:flex; align-items:center; justify-content:center; gap:clamp(36px,6vw,92px); padding:clamp(24px,4vw,56px); background:radial-gradient(ellipse at 50% 40%,#19304a 0%,#0b1420 52%,#070b12 100%); }
+.tv-pairing-copy { max-width:610px; }
+.tv-pairing-kicker { color:#5dd7ff; font-size:clamp(12px,1.1vw,18px); font-weight:900; letter-spacing:.2em; }
+.tv-pairing-copy h1 { margin:18px 0; color:#f5f7fb; font-size:clamp(42px,5vw,76px); line-height:1.02; letter-spacing:-.04em; }
+.tv-pairing-copy p { max-width:540px; color:#b8c8d9; font-size:clamp(19px,2vw,28px); line-height:1.4; }
+.tv-pairing-room-label { margin-top:28px; color:#9bb0c7; font-size:13px; font-weight:850; letter-spacing:.2em; }
+.tv-pairing-room { margin-top:5px; color:#fff; font-size:clamp(46px,6vw,78px); font-weight:950; letter-spacing:.18em; font-variant-numeric:tabular-nums; }
+.tv-pairing-hint { margin-top:18px; color:#9bb0c7; font-size:clamp(14px,1.4vw,19px); }
+.tv-pairing-debug { margin-top:8px; color:#718298; font:600 11px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.01em; overflow-wrap:anywhere; }
+.tv-pairing-card { flex:0 0 auto; padding:18px; border-radius:18px; background:#fff; box-shadow:0 20px 70px rgba(0,0,0,.4); }
+.tv-pairing-card canvas { display:block; width:clamp(260px,31vw,370px); height:clamp(260px,31vw,370px); image-rendering:pixelated; }
+.tv-pairing-caption { padding:12px 0 0; color:#142235; text-align:center; font-size:12px; font-weight:900; letter-spacing:.12em; }
+@media(max-width:760px) { .tv-pairing-screen { flex-direction:column; text-align:center; gap:24px; padding:20px; } .tv-pairing-copy p { margin-left:auto; margin-right:auto; } .tv-pairing-card { padding:12px; } .tv-pairing-card canvas { width:min(67vw,300px); height:min(67vw,300px); } }
 </style>
 </head>
-<body class="has-bottom-nav">
+<body class="tv-mode">
 
 <!-- ONBOARDING PREMIER LANCEMENT -->
 <div id="onboardingModal" class="modal-backdrop">
@@ -1183,7 +1268,7 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
 </div>
 
 <!-- VUE APPLICATION MOBILE -->
-<div id="appShell">
+<div id="appShell" style="display:none;">
   <header class="topbar">
     <div class="brand-left">
       <div id="topBrandLogo" class="brand-logo">SL</div>
@@ -1193,7 +1278,7 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
       </div>
     </div>
     <button type="button" class="theme-cycle" aria-label="Changer de thème" title="Changer de thème"
-      onclick="(function(){var s=document.getElementById('ambianceSelect'),order=['tv_pro','pub','carbone','neon','arene'],i=order.indexOf(s.value),next=order[(i+1)%order.length];try{localStorage.setItem('darts-mockup-theme',next)}catch(e){}changeAmbiance(next)})()"></button>
+      onclick="(function(){var s=document.getElementById('ambianceSelect'),order=['tv_pro','carbone','pub','neon','arene'],i=order.indexOf(s.value),next=order[(i+1)%order.length];try{localStorage.setItem('darts-mockup-theme',next)}catch(e){}changeAmbiance(next)})()"></button>
     <div class="topbar-actions">
       <span id="tvSyncBadge" class="badge">TV</span>
       <button type="button" id="fullscreenToggle" class="icon-btn" aria-label="Passer en plein écran" title="Passer en plein écran">
@@ -1208,8 +1293,8 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
       <div class="section-intro"><div><div class="eyebrow">Configurer une partie</div><h1>À vous de jouer</h1></div><span class="section-index">01 <i>/ 05</i></span></div>
 
       <div class="home-mode-chooser" aria-label="Choisir un mode de jeu">
-        <button type="button" id="playMode-training" class="home-mode-card" onclick="selectPlayMode('training')"><span class="home-mode-kicker">01 · LIBRE</span><strong>Solo</strong><span>High Score · sans pression</span></button>
-        <button type="button" id="playMode-friends" class="home-mode-card" onclick="selectPlayMode('friends')"><span class="home-mode-kicker">02 · CONVIVIAL</span><strong>Entre amis</strong><span>X01 501 · Straight Out</span></button>
+        <button type="button" id="playMode-training" class="home-mode-card" onclick="selectPlayMode('training')"><span class="home-mode-kicker">01 · INDIVIDUEL</span><strong>Entraînement</strong><span>High Score · sans pression</span></button>
+        <button type="button" id="playMode-friends" class="home-mode-card" onclick="selectPlayMode('friends')"><span class="home-mode-kicker">02 · CONVIVIAL</span><strong>Amis</strong><span>X01 501 · Straight Out</span></button>
         <button type="button" id="playMode-competition" class="home-mode-card" onclick="selectPlayMode('competition')"><span class="home-mode-kicker">03 · TOURNOI</span><strong>Compétition</strong><span>X01 501 · Double Out</span></button>
       </div>
       <div class="mode-tabs">
@@ -1507,9 +1592,21 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
   </nav>
 </div>
 
-<!-- VUE TV DÉDIÉE (?tv=1) -->
-<div id="tvShell" style="display:none;">
-  <header class="tv-header">
+<!-- TV/QR page is the static launch view; JavaScript only upgrades it to live scores after sync. -->
+<div id="tvShell">
+  <main id="tvPairingScreen" class="tv-pairing-screen" aria-label="Associer le téléphone">
+    <section class="tv-pairing-copy">
+      <div class="tv-pairing-kicker">SLIP DARTS · APPARIEMENT</div>
+      <h1>Scannez pour<br>rejoindre la partie</h1>
+      <p>Ouvrez l’appareil photo de votre téléphone et scannez ce QR code pour rejoindre ce salon.</p>
+      <div class="tv-pairing-room-label">CODE DU SALON</div>
+      <div id="tvPairingRoom" class="tv-pairing-room">------</div>
+      <div id="tvPairingHint" class="tv-pairing-hint">Préparation du code de connexion…</div>
+      <div id="tvPairingDebug" class="tv-pairing-debug" aria-live="polite">room: ------ · last poll: — · last msg: en attente</div>
+    </section>
+    <div class="tv-pairing-card"><canvas id="tvPairingQr" aria-label="QR code de connexion du téléphone"></canvas><div class="tv-pairing-caption">SCANNEZ POUR JOUER</div></div>
+  </main>
+  <header class="tv-header" style="display:none;">
     <div class="brand-left">
       <div id="tvBrandLogo" class="brand-logo" style="width:52px;height:52px;font-size:18px;">SL</div>
       <div class="brand-titles">
@@ -1522,7 +1619,7 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
       <div id="tvClockLabel" class="muted" style="font-size:15px;margin-top:2px;"></div>
     </div>
   </header>
-  <main class="tv-main">
+  <main class="tv-main" style="display:none;">
     <div id="tvSyncStatus" class="tv-sync-status" data-state="waiting" role="status" aria-live="polite">Synchronisation en attente…</div>
     <div class="tv-scoreboard-top"><div id="tvLegSet" class="tv-leg-set">EN ATTENTE</div><button type="button" id="tvFullscreenButton" class="tv-fullscreen" aria-label="Passer en plein écran" title="Passer en plein écran">⛶ <span>Plein écran</span></button></div>
     <section id="tvAmbient" class="tv-ambient" style="display:none;" aria-live="polite"></section>
@@ -1540,6 +1637,7 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
 
 <script src="./moulin.js"></script>
 <script src="./treasure.js"></script>
+<script src="./qr.js"></script>
 <script>
 (function () {
   var STORAGE_KEY = 'slip_darts_v29_state';
@@ -1612,20 +1710,20 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
     },
     tv_pro: {
       id: 'tv_pro',
-      label: 'Tournoi TV Pro',
+      label: 'Club rouge',
       vars: {
-        '--bg': '#0b101b',
-        '--surface': '#131c2e',
-        '--surface-2': '#1a2740',
-        '--text': '#f3f7ff',
-        '--muted': '#8fa4c7',
-        '--accent': '#2563eb',
-        '--accent-2': '#eab308',
-        '--border': 'rgba(148, 163, 184, 0.22)',
-        '--radius': '12px',
-        '--font': 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+        '--bg': '#100b0b',
+        '--surface': '#1b1111',
+        '--surface-2': '#281717',
+        '--text': '#fff3f0',
+        '--muted': '#b79c98',
+        '--accent': '#f32b36',
+        '--accent-2': '#ff5b4e',
+        '--border': 'rgba(243, 43, 54, 0.24)',
+        '--radius': '14px',
+        '--font': 'Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif',
         '--card-padding': '14px',
-        '--active-glow': '0 0 0 2px #eab308'
+        '--active-glow': '0 0 0 2px #f32b36'
       }
     },
     neon: {
@@ -1766,6 +1864,7 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
   var camStream = null;
   var bc = null;
   var isTvView = false;
+  var tvHasReceivedLiveState = false;
   var tvAmbientKey = '';
   var tvAmbientUntil = 0;
   var tvCelebrationKey = '';
@@ -1779,11 +1878,14 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
 
   try {
     var urlParams = new URLSearchParams(window.location.search || '');
+    // The GitHub Pages build is the phone app. The optional ?tv=1 is reserved for previews;
+    // the separately packaged Tizen widget always boots directly into its TV view.
     isTvView = urlParams.get('tv') === '1';
     roomNameFromUrl = urlParams.has('room');
     roomName = urlParams.get('room') || 'pommiers';
   } catch (e) {
-    isTvView = false;
+    // Fail closed to the TV display for this TV-only widget.
+    isTvView = true;
     roomName = 'pommiers';
   }
 
@@ -1844,10 +1946,42 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
     roomName = joinRoomFromQr;
     roomNameFromUrl = true;
     store.relay = Object.assign({}, store.relay || {}, { roomId: joinRoomFromQr });
+    try {
+      var relayFromQr = new URLSearchParams(window.location.search || '').get('relay');
+      if (relayFromQr) store.relay.url = relayFromQr.trim();
+    } catch (relayFromQrError) {}
     try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (joinSaveError) {}
   }
   if (!store.relay || !String(store.relay.url || '').trim()) { store.relay = Object.assign({}, store.relay || {}, { url: 'slip-darts-pommiers' }); }
   if (!roomNameFromUrl && store.relay && store.relay.roomId) { roomName = String(store.relay.roomId).trim() || 'pommiers'; }
+
+  // An unparameterized Tizen launch starts a fresh pairing room; QR join codes are six characters.
+  if (isTvView && !roomNameFromUrl) {
+    var pairingChars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+    roomName = '';
+    for (var pairingIndex = 0; pairingIndex < 6; pairingIndex++) {
+      roomName += pairingChars.charAt(Math.floor(Math.random() * pairingChars.length));
+    }
+    store.relay = Object.assign({}, store.relay || {}, { roomId: roomName });
+    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (pairingSaveError) {}
+  }
+  // Render the QR synchronously at startup; phone app resolves ?join=<room> to the same relay room.
+  try {
+    var pairingCode = document.getElementById('tvPairingRoom');
+    if (pairingCode) pairingCode.textContent = roomName;
+    if (window.SlipQr) {
+      var phoneJoinUrl = new URL('https://c23-oss-art.github.io/Darts-SLIP/');
+      phoneJoinUrl.searchParams.set('join', roomName);
+      var configuredRelay = (new URLSearchParams(window.location.search || '')).get('relay') || (store.relay && store.relay.url) || 'slip-darts-pommiers';
+      if (configuredRelay && configuredRelay !== 'slip-darts-pommiers') phoneJoinUrl.searchParams.set('relay', configuredRelay);
+      window.SlipQr.draw(phoneJoinUrl.href, document.getElementById('tvPairingQr'), 440);
+    }
+    var pairingHint = document.getElementById('tvPairingHint');
+    if (pairingHint) pairingHint.textContent = 'En attente de la connexion du téléphone…';
+  } catch (pairingError) {
+    var pairingHintError = document.getElementById('tvPairingHint');
+    if (pairingHintError) pairingHintError.textContent = 'Code ' + roomName + ' · QR indisponible';
+  }
 
   function saveStore() {
     try {
@@ -1949,29 +2083,20 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
     if (/[\s/?#]/.test(value)) throw new Error('clé invalide : utilisez une clé simple sans espaces ni /, ? ou #.');
     return { type: 'textdb', key: value };
   }
-  function relayReadUrl(target) {
-    return target.type === 'textdb' ? 'https://textdb.online/' + encodeURIComponent(target.key) : target.url;
+  function relayReadUrl(target, alternateHost) {
+    // Rotate to TextDB's API hostname if the CDN hostname is blocked by the TV network.
+    // Unique GET URLs and no-store also avoid stale snapshots on either host.
+    var cacheBust = '_slip_tv_poll=' + Date.now();
+    if (target.type === 'textdb') {
+      return 'https://' + (alternateHost ? 'api.textdb.online/' : 'textdb.online/') + encodeURIComponent(target.key) + '?' + cacheBust;
+    }
+    return target.url + (target.url.indexOf('?') >= 0 ? '&' : '?') + cacheBust;
   }
   async function relayWrite(target, payload, signal) {
     if (target.type === 'textdb') {
-      // TextDB accepte les champs form-encoded ; les placer dans le corps
-      // évite une URL trop longue et permet de contrôler le statut applicatif.
-      var formBody = 'key=' + encodeURIComponent(target.key) + '&value=' + encodeURIComponent(JSON.stringify(payload));
-      var response = await fetch('https://api.textdb.online/update/', {
-        method: 'POST', mode: 'cors', cache: 'no-store',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-        body: formBody, signal: signal
-      });
-      if (response.ok) {
-        var responseText = await response.clone().text();
-        var apiResult;
-        try { apiResult = JSON.parse(responseText); }
-        catch (e) { throw new Error('Réponse TextDB non JSON : écriture non confirmée.'); }
-        if (!apiResult || Number(apiResult.status) !== 1) {
-          throw new Error('TextDB n’a pas confirmé l’écriture (status=' + (apiResult && apiResult.status) + ').');
-        }
-      }
-      return response;
+      var writeUrl = 'https://api.textdb.online/update/?key=' + encodeURIComponent(target.key) + '&value=' + encodeURIComponent(JSON.stringify(payload));
+      // POST simple : ne pas ajouter Content-Type, sinon OPTIONS preflight.
+      return fetch(writeUrl, { method: 'POST', mode: 'cors', cache: 'no-store', signal: signal });
     }
     return fetch(target.url, { method: 'PUT', mode: 'cors', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: signal });
   }
@@ -1983,7 +2108,15 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
     var relayPollTimer = null, relayWriteTimer = null, relayWriteRetryTimer = null;
     var relayWritePending = null, relayWriting = false, relayPolling = false;
     var pollDelay = 1000, writeFailures = 0, lastRelaySuccess = 0, lastRelayError = '';
+    var relayReadAlternate = false, tvLastPollAt = 0, tvLastMessage = 'en attente';
     var tvLastDataTs = 0;
+    function renderTvPairDebug() {
+      if (!isTv) return;
+      var debug = document.getElementById('tvPairingDebug');
+      if (!debug) return;
+      var age = tvLastPollAt ? Math.max(0, Math.floor((Date.now() - tvLastPollAt) / 1000)) + 's' : '—';
+      debug.textContent = 'room: ' + room + ' · last poll: ' + age + ' · last msg: ' + tvLastMessage;
+    }
     var heartbeatTimer = null;
     try {
       var qp = new URLSearchParams(window.location.search || '');
@@ -2010,6 +2143,7 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
     }
     function updateTvStatus() {
       if (!isTv) { return; }
+      renderTvPairDebug();
       if (!relayUrl) {
         tvStatus(lastRelayError || 'Relais non configuré · seule la synchronisation locale BroadcastChannel est disponible.', lastRelayError ? 'error' : 'waiting');
         return;
@@ -2112,30 +2246,48 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
       var controller = typeof AbortController === 'function' ? new AbortController() : null;
       var timeout = controller ? setTimeout(function () { controller.abort(); }, 8000) : null;
       try {
-        var response = await fetch(relayReadUrl(relayTarget), { method: 'GET', mode: 'cors', cache: 'no-store', headers: { 'Accept': 'application/json' }, signal: controller ? controller.signal : undefined });
+        tvLastPollAt = Date.now(); renderTvPairDebug();
+        var response = await fetch(relayReadUrl(relayTarget, relayReadAlternate), { method: 'GET', mode: 'cors', cache: 'no-store', headers: { 'Accept': 'application/json', 'Cache-Control': 'no-cache, no-store', 'Pragma': 'no-cache' }, signal: controller ? controller.signal : undefined });
         if (!response.ok) { throw new Error('HTTP ' + response.status); }
         var responseBody = await response.text();
-        if (!responseBody || !responseBody.trim()) { lastRelayError = ''; updateTvStatus(); return; }
+        if (!responseBody || !responseBody.trim()) { tvLastMessage = 'réponse vide'; lastRelayError = ''; updateTvStatus(); return; }
         var data;
-        try { data = JSON.parse(responseBody); } catch (parseError) { lastRelayError = 'réponse JSON invalide'; updateTvStatus(); return; }
-        // Prise en charge des réponses directes et des enveloppes {record: ...} de certains bins.
-        if (data && data.record && typeof data.record === 'object') { data = data.record; }
-        if (!data || data.app !== 'darts-slip-tv' || data.version !== 1 || data.room !== room || !data.state || typeof data.state !== 'object') {
-          throw new Error('réponse JSON invalide ou ID du salon différent');
+        try { data = JSON.parse(responseBody); } catch (parseError) { tvLastMessage = 'JSON invalide'; lastRelayError = 'réponse JSON invalide'; updateTvStatus(); return; }
+        // Support direct TextDB messages plus {record:...}/{data:...} wrappers and
+        // equivalent gameState/state envelopes. Never accept a different explicit room.
+        for (var unwrap = 0; unwrap < 3 && data && typeof data === 'object'; unwrap++) {
+          if (data.record && typeof data.record === 'object') { data = data.record; continue; }
+          if (data.data && typeof data.data === 'object' && (data.data.state || data.data.gameState || data.data.app)) { data = data.data; continue; }
+          break;
         }
-        lastRelaySuccess = Date.now();
-        lastRelayError = '';
+        var messageRoom = data && (data.room || data.roomId);
+        if (messageRoom && String(messageRoom).toUpperCase() !== String(room).toUpperCase()) {
+          tvLastMessage = 'room mismatch: ' + String(messageRoom).slice(0, 12); lastRelayError = 'ID du salon différent'; updateTvStatus();
+          pollDelay = 1000; return;
+        }
+        var gameState = data && (data.state || data.gameState || (data.activeMatch ? data : null));
+        var appValid = !data || !data.app || data.app === 'darts-slip-tv' || data.app === 'slip-darts';
+        var versionValid = !data || data.version == null || Number(data.version) === 1;
+        if (!data || !appValid || !versionValid || !gameState || typeof gameState !== 'object' || Array.isArray(gameState)) {
+          tvLastMessage = 'message sans état de jeu'; lastRelayError = 'message invalide'; updateTvStatus();
+          pollDelay = 1000; return;
+        }
+        var msgTs = Number(data.ts || data.timestamp) || Date.now();
+        lastRelaySuccess = Date.now(); lastRelayError = '';
         var incomingSignature;
-        try { incomingSignature = JSON.stringify(data.state); } catch (e) { incomingSignature = ''; }
+        try { incomingSignature = JSON.stringify(gameState); } catch (e) { incomingSignature = ''; }
         var stateChanged = !!incomingSignature && incomingSignature !== lastSignature;
-        var applied = applyState(data.state, data.ts, 'relay');
-        if (!applied && Number(data.ts) < lastIncomingTs) { /* réponse plus ancienne, sans régression d’état */ }
+        var match = gameState.activeMatch;
+        tvLastMessage = match && Array.isArray(match.players) && match.players.length ? 'partie ' + String(match.status || 'reçue') : 'état reçu';
+        var applied = applyState(gameState, msgTs, 'relay');
+        if (!applied && msgTs < lastIncomingTs) { tvLastMessage = 'état ancien ignoré'; }
         pollDelay = stateChanged ? 500 : 1000;
         updateTvStatus();
       } catch (e) {
+        if (relayTarget && relayTarget.type === 'textdb') { relayReadAlternate = !relayReadAlternate; }
         pollDelay = Math.min(30000, Math.max(1500, pollDelay * 2));
         lastRelayError = e && e.name === 'AbortError' ? 'délai dépassé (8 s)' : (e.message || 'erreur réseau/CORS');
-        updateTvStatus();
+        tvLastMessage = 'lecture échouée'; updateTvStatus();
       } finally {
         if (timeout) { clearTimeout(timeout); }
         relayPolling = false;
@@ -2202,6 +2354,7 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
 
   function handleSyncedState(nextState, changed) {
     store = nextState;
+    tvHasReceivedLiveState = true;
     try { tvLastRenderedSignature = JSON.stringify(nextState); } catch (e) {}
     if (changed) { renderTvView(); }
   }
@@ -3476,7 +3629,6 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
     var pts = dartPoints;
     var spoken = '';
     var turnFinished = false;
-    var completingThirdDart = m.dartsInTurn === 2;
 
     if (m.modeType === 'KILLER') {
       spoken = applyKillerRule(m, p, seg, multUsed);
@@ -3574,7 +3726,6 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
           }
         }
         var cricketLabel = (seg === 25 ? 'Bull' : String(seg)) + ' x' + addMarks;
-        m.turnDarts[m.turnDarts.length - 1].points = scoredPts;
         m.lastTurnText = p.name + ' : ' + cricketLabel + (scoredPts > 0 ? ' (+' + scoredPts + ')' : '') + ' — score ' + p.score;
         spoken = scoredPts > 0 ? String(scoredPts) : (p.marks[seg] >= 3 ? 'Fermé' : 'Marque');
 
@@ -3689,24 +3840,19 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
     }
     if (m.status === 'done' && m._soundWinnerPlayed !== true) { m._soundWinnerPlayed = true; playSfx('winner'); }
 
-    // Pas d’annonce par fléchette : une seule annonce quand la volée est terminée.
-    // On conserve les annonces prioritaires de bust et de victoire/fin de manche.
-    var visitComplete = turnFinished || completingThirdDart || m.status === 'done';
-    if (visitComplete) {
-      var priorityAnnouncement = /\bbust\b|victoire|game shot|manche pour|set pour/i.test(String(spoken || ''));
-      if (!priorityAnnouncement) {
-        var visitScore = m.modeType === 'X01'
-          ? Math.max(0, Number(p._turnPtsAcc) || 0)
-          : (Array.isArray(m.turnDarts) ? m.turnDarts.reduce(function(total, dart) { return total + (Number(dart.points) || 0); }, 0) : 0);
-        spoken = String(visitScore);
-      }
-    } else {
-      spoken = '';
-    }
     window.setMultiplier(1);
     saveStore();
     renderActiveMatch();
-    speakFR(spoken);
+    // Voice is visit-level only: calculate one total when the volley closes, never on an individual dart.
+    var volleyComplete = !!turnFinished || m.status === 'done' || (Array.isArray(m.turnDarts) && m.turnDarts.length >= 3);
+    if (volleyComplete) {
+      var volleyTotal = m.modeType === 'X01'
+        ? (Number(p && p._turnPtsAcc) || 0)
+        : (Array.isArray(m.turnDarts) ? m.turnDarts : []).reduce(function (sum, dart) {
+            return sum + (Number(dart && dart.points) || 0);
+          }, 0);
+      speakFR(String(volleyTotal));
+    }
   };
 
   window.missDart = function () {
@@ -3716,11 +3862,17 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
   window.nextPlayerTurn = function () {
     var m = store.activeMatch;
     if (!m || m.status !== 'playing') { return; }
+    var endingPlayer = m.players[m.turnIndex];
+    var completedDarts = Array.isArray(m.turnDarts) ? m.turnDarts.slice() : [];
+    var volleyTotal = m.modeType === 'X01'
+      ? (Number(endingPlayer && endingPlayer._turnPtsAcc) || 0)
+      : completedDarts.reduce(function (sum, dart) { return sum + (Number(dart && dart.points) || 0); }, 0);
     pushUndoSnapshot(m);
     advanceTurn(m, true);
     setMultiplier(1);
     saveStore();
     renderActiveMatch();
+    if (completedDarts.length) { speakFR(String(volleyTotal)); }
   };
 
   window.undoDart = function () {
@@ -4455,8 +4607,14 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
       store.tv.showLogo !== false
     );
 
-    var candidateMatch = store && store.activeMatch;
-    var m = candidateMatch && Array.isArray(candidateMatch.players) && candidateMatch.players.length && (candidateMatch.status === 'playing' || candidateMatch.status === 'done') ? candidateMatch : null;
+    var pairingScreen = document.getElementById('tvPairingScreen');
+    var candidateMatch = tvHasReceivedLiveState && store && store.activeMatch;
+    var m = candidateMatch && typeof candidateMatch === 'object' && Array.isArray(candidateMatch.players) && candidateMatch.players.length ? candidateMatch : null;
+    if (pairingScreen) pairingScreen.style.display = m ? 'none' : 'flex';
+    var tvHeader = document.querySelector('#tvShell > .tv-header');
+    if (tvHeader) tvHeader.style.display = m ? 'flex' : 'none';
+    var tvMain = document.querySelector('#tvShell > .tv-main');
+    if (tvMain) tvMain.style.display = m ? '' : 'none';
     var rulesEl = document.getElementById('tvRulesBanner');
     var rulesLabel = m ? ((m.modeType === 'X01') ? ('X01 ' + m.startPoints + ' • ' + (m.doubleIn ? 'Double In · ' : '') + (m.checkout === 'Double' ? 'Double Out' : 'Straight Out')) : (OTHER_MODE_LABELS[m.modeType] || m.modeType)) : 'En attente de partie';
     if (m && m.status === 'playing' && m.modeType === 'X01') {
@@ -4592,7 +4750,11 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
   } catch (e) {
     console.error('Échec de l’initialisation du mode TV/app.', e);
     var safeApp = document.getElementById('appShell');
-    if (safeApp) { safeApp.style.display = 'block'; }
+    var safeTv = document.getElementById('tvShell');
+    var safePairing = document.getElementById('tvPairingScreen');
+    if (safeApp) { safeApp.style.display = 'none'; }
+    if (safeTv) { safeTv.style.display = 'block'; }
+    if (safePairing) { safePairing.style.display = 'flex'; }
   }
 
   if ('serviceWorker' in navigator) {
@@ -4602,6 +4764,6 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
   }
 })();
 </script>
-
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"8607d2a720d14b038279025b2b5a82e5","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>

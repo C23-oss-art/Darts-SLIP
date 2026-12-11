@@ -1,41 +1,45 @@
-# SLIP Darts — application téléphone
+# S.L.I.P. Darts — téléphone + widget Samsung TV
 
-Application web progressive (PWA) en français pour le comptage de fléchettes, avec modes de jeu, carnet/statistiques, son et voix, et synchronisation avec une page TV. L’interface téléphone conserve le thème sombre et citron vert intégré aux sources fournies, adapté à une utilisation tactile.
+Application de score de fléchettes autonome, pensée pour mobile, avec widget Web Tizen pour afficher la partie sur un téléviseur. L’interface mobile adopte une direction « salle de darts » sombre, l’accent rouge vif `#F32B36` et une navigation basse adaptée aux zones de sécurité iPhone.
 
-## Publication sur GitHub Pages
+## Utiliser l’application sur téléphone
 
-1. Créez un dépôt GitHub et ajoutez le contenu de ce dossier à sa racine (notamment `index.html`, `moulin.js`, `treasure.js`, `manifest.json`, les icônes et `sw.js`).
-2. Dans **Settings → Pages**, choisissez **Deploy from a branch**, la branche voulue et **/(root)**, puis enregistrez.
-3. Ouvrez l’URL HTTPS publiée. HTTPS est nécessaire pour le service worker/PWA et requis pour les appels de relais.
-4. Lancez le compteur depuis le téléphone et ouvrez l’onglet **Réglages → Salon & Compétition** pour vérifier la clé et l’ID du salon. La page TV doit utiliser les mêmes valeurs. Le réglage par défaut historique du projet est conservé (`slip-darts-pommiers` / `pommiers`).
+### GitHub Pages / PWA
+1. Publiez le contenu de la racine de ce dépôt (en particulier `index.html`, `manifest.json`, `sw.js`, `qr.js`, `moulin.js`, `treasure.js` et les icônes) sur GitHub Pages en HTTPS.
+2. Ouvrez l’URL Pages sur le téléphone. Sur iPhone, utilisez **Partager > Sur l’écran d’accueil**; sur Android/Chrome, **Installer l’application** ou **Ajouter à l’écran d’accueil**.
+3. Les parties, joueurs, statistiques et réglages sont conservés dans le stockage local du navigateur. Une première ouverture en ligne est nécessaire pour installer/charger les ressources.
 
-Un dépôt de projet peut aussi être publié depuis `/docs` si tous les fichiers présents ici sont déplacés ensemble dans ce répertoire. Ne placez pas `index.html` seul : les deux scripts de règles et les fichiers d’installation font partie de l’application.
+Aucune étape de compilation ni dépendance npm n’est nécessaire pour la PWA. La racine est prévue pour GitHub Pages; `tv-app/` contient séparément le projet TV Tizen.
 
-## Synchronisation téléphone → TV
+## Associer un téléphone au téléviseur
 
-La synchronisation entre onglets/appareils proches utilise `BroadcastChannel`. Pour des appareils distincts, le téléphone publie un instantané (`brand`, `tv`, `activeMatch`) vers TextDB et la TV le lit périodiquement. Les écritures TextDB utilisent le POST form-encoded documenté par le service (`key` et `value` dans le corps) et vérifient son indicateur applicatif `status: 1`, pas seulement le code HTTP. JSONBlob reste accepté par l’app téléphone comme solution de secours historique.
+1. Construisez et installez le widget TV selon la section ci-dessous. Au lancement, le téléviseur affiche un QR code et un code de salle à six caractères.
+2. Scannez le QR code avec l’appareil photo du téléphone. Le lien ouvre la PWA avec `?join=XXXXXX` (et, si nécessaire, `&relay=...`), sélectionne la même salle et publie immédiatement l’état courant sans action supplémentaire; un heartbeat republie ensuite l’état toutes les 10 secondes. Ouvrir simplement la PWA sans scanner ou saisir ce lien ne peut pas connaître le code aléatoire affiché sur la TV.
+3. La TV interroge TextDB toutes les secondes (URL GET unique et `no-store`). Si l’hôte `textdb.online` échoue, elle bascule vers `api.textdb.online`; l’écran affiche `room`, l’âge du dernier poll et le dernier message traité. Dès qu’un état valide avec des joueurs actifs est reçu, l’écran d’appariement est remplacé par le tableau des scores en lecture seule.
+4. Les deux appareils doivent avoir accès au réseau et au service relais. Le relais public par défaut est partagé; les états de jeu y sont transmis. Pour un usage de club ou privé, configurez une clé de relais dédiée dans les réglages de l’application avant la partie. Vérifiez que le navigateur/la TV autorise l’accès CORS au relais.
 
-Dans **Réglages**, comparez bien la clé et l’ID du salon des deux côtés et utilisez **Tester le relais**. L’application renouvelle l’état périodiquement et réessaie en cas d’erreur. Le service TextDB est tiers et public : toute personne disposant de la clé peut accéder au contenu/écrire sur cette clé. N’y stockez pas d’informations confidentielles; choisissez une clé suffisamment spécifique. L’accès depuis un navigateur dépend également des règles CORS du service et du réseau.
+Le QR embarqué pointe vers `https://c23-oss-art.github.io/Darts-SLIP/`. Si vous publiez ailleurs, remplacez cette URL dans `tv-app/index.html` (chaîne `?join=`), puis reconstruisez le WGT.
 
-## Voix
+## Installer / reconstruire le widget Samsung Tizen
 
-La voix française activée annonce le total de la volée, une seule fois quand celle-ci est terminée (ou annonce prioritaire de bust/victoire/fin de manche). Les annonces de test/aperçu des voix dans les réglages restent disponibles. La synthèse neuronale utilise des ressources distantes au premier usage; la voix système est le repli.
+Le paquet préconstruit `SLIP-Darts-TV-v1.0.7-unsigned.wgt` est non signé. Les certificats privés ne sont volontairement pas livrés.
 
-## Développement et validation
+1. Installez **Tizen Studio** depuis le site développeur Samsung/Tizen, puis ouvrez Package Manager et installez l’extension de profil **Samsung TV** correspondant à votre téléviseur. Sélectionnez le profil TV / Tizen 5.0 dans l’IDE.
+2. Dans Certificate Manager, créez/sélectionnez un profil de certificat de développeur compatible Samsung TV. L’installation sur un téléviseur réel peut demander les certificats auteur et distributeur associés au compte/appareil Samsung.
+3. Importez le dossier `tv-app/` comme projet **Web Application** Tizen. `config.xml` conserve l’identifiant de widget `com.dartslip.tv2`, l’ID d’application `comdartssl.app` et le package `comdartssl` du widget existant pour permettre la mise à jour de l’installation antérieure. La version est montée à `1.0.7`.
+4. Lancez **Build > Build Signed Package** avec votre profil. Déployez le WGT signé vers le téléviseur en mode développeur avec l’outil Tizen Studio adapté au modèle. Les modalités de mode développeur varient selon le modèle/région : suivez les instructions Samsung pour votre appareil.
+5. Pour la distribution, utilisez les procédures de validation Samsung. Ne modifiez pas le WGT après signature.
 
-Aucun outil de compilation ni dépendance npm n’est requis : il s’agit de fichiers web statiques. Avec Node.js :
+Le fichier unsigned inclus sert à inspecter/valider les sources; il ne peut pas être installé comme paquet de production tant qu’il n’est pas signé. Ne réutilisez pas le certificat d’un tiers.
 
-```sh
-node scripts/validate.mjs
-```
+## Structure
 
-Ce contrôle vérifie les fichiers référencés, les scripts JavaScript inline et les invariants de synchronisation/annonce. Il ne remplace pas un test sur navigateur, un essai réel de l’API distante, ni un test matériel TV.
+- `index.html` — application mobile complète (HTML/CSS/JavaScript intégré).
+- `moulin.js`, `treasure.js`, `qr.js` — règles et dessin local du QR.
+- `manifest.json`, `sw.js`, `icon-*.png` — installation PWA/service worker.
+- `tv-app/` — projet Web Tizen, avec écran QR/code, scoreboard et relais.
+- `SLIP-Darts-TV-v1.0.7-unsigned.wgt` — archive non signée de la version construite.
 
-## Sources et portée
+## Notes de sécurité / limites
 
-- `index.html` : interface téléphone et mode TV web de la version fournie.
-- `moulin.js`, `treasure.js` : règles pures de ces modes.
-- `manifest.json`, `icon-*.png`, `sw.js` : installation PWA et cache local.
-- `patches/phone-textdb-visit-announcement.patch` : diff des changements fonctionnels par rapport à l’`index.html` fourni.
-
-Aucun fichier WGT neuf n’est inclus : le livrable fourni dans les sources est un paquet TV préexistant, mais aucun build Tizen/émulateur ou test matériel de la version assemblée n’a été effectué ici. La page TV web déjà incluse dans `index.html` reste utilisable avec la même clé et le même salon.
+Les données du jeu sont publiées sur TextDB pour la synchronisation TV. N’y entrez aucune donnée confidentielle. Les téléviseurs Tizen anciens peuvent avoir des restrictions réseau/CORS ou de compatibilité web; testez le paquet signé sur le modèle ciblé. La PWA reste utilisable pour le score local même si le relais est indisponible.

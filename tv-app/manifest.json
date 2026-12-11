@@ -1,0 +1,16 @@
+{
+  "name": "SLIP Darts",
+  "short_name": "SLIP Darts",
+  "description": "Compteur de fléchettes hors ligne avec plusieurs jeux et mode TV.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101714",
+  "theme_color": "#101714",
+  "lang": "fr",
+  "icons": [
+    {"src":"./icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},
+    {"src":"./icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  ]
+}

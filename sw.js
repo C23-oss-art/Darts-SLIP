@@ -1,7 +1,7 @@
 'use strict';
 
-const CACHE_NAME = 'slip-darts-v4.25';
-const PRECACHE_URLS = ['./', './index.html', './moulin.js', './treasure.js', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'slip-darts-v4.26';
+const PRECACHE_URLS = ['./', './index.html', './moulin.js', './treasure.js', './qr.js'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
