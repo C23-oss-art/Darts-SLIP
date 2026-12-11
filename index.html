@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>SLIP-Darts</title>
+<title>S.L.I.P. — Darts</title>
 <style>
   :root {
     --bg: #0b101b;
@@ -776,6 +776,64 @@ body.tv-mode .player-meta { color:#a5bad1; font-size:clamp(15px,1.5vw,21px)!impo
   @media print{body.stats-printing>*{display:none!important}body.stats-printing #appShell{display:contents!important}body.stats-printing #appShell *{display:none!important}body.stats-printing #tab-stats{display:contents!important}body.stats-printing #statsPrintView{display:block!important;position:fixed;inset:0;background:white;color:#111;padding:20px;font:12px/1.4 sans-serif}#statsPrintView h1{font-size:24px;margin:0 0 4px}#statsPrintView h2{font-size:16px;margin:20px 0 6px;border-bottom:1px solid #999;padding-bottom:4px}#statsPrintView table{width:100%;border-collapse:collapse;margin:6px 0 12px}#statsPrintView th,#statsPrintView td{border:1px solid #bbb;padding:4px 6px;text-align:left}#statsPrintView th{background:#eee}#statsPrintView .print-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#statsPrintView .print-kpis div{border:1px solid #bbb;padding:7px}#statsPrintView .print-kpis b{display:block;font-size:16px}}
 
   .qr-join-notice{position:fixed;z-index:10000;top:18px;left:50%;transform:translateX(-50%);padding:13px 20px;border:1px solid rgba(197,243,107,.45);border-radius:14px;background:#17231c;color:#d9f99d;box-shadow:0 12px 36px rgba(0,0,0,.4);font-weight:800;text-align:center;max-width:calc(100vw - 24px);animation:qrNoticeIn .25s ease-out}@keyframes qrNoticeIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* S.L.I.P. release polish: readable at narrow phone widths and safe-area aware. */
+html[data-ambiance] #appShell {
+  --accent:#D7FF55 !important; --accent-dim:#29351a !important; --on-accent:#171a11 !important;
+}
+#appShell { width:100%; max-width:480px; min-width:0; margin-inline:auto; padding-bottom:calc(76px + env(safe-area-inset-bottom)); }
+#appShell .topbar { min-height:calc(58px + env(safe-area-inset-top)); padding:calc(8px + env(safe-area-inset-top)) 12px 8px; display:flex; align-items:center; gap:8px; }
+#appShell .brand-left { flex:1 1 auto; min-width:0; gap:9px; }
+#appShell .brand-logo { flex:0 0 32px; width:32px; height:32px; }
+#appShell .brand-titles { min-width:0; }
+#appShell .brand-title { font-size:clamp(16px,5vw,20px); }
+#appShell .brand-sub { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#appShell .theme-cycle { position:relative; inset:auto; flex:0 0 30px; width:30px; height:30px; padding:4px; order:0; }
+#appShell .theme-cycle::before { width:17px; height:17px; }
+#appShell .topbar-actions { flex:0 0 auto; gap:0; }
+#appShell #tvSyncBadge { display:none; }
+#appShell #fullscreenToggle { width:34px; height:34px; font-size:19px; }
+#appShell .container { width:100%; max-width:none; min-width:0; padding:10px 15px calc(24px + env(safe-area-inset-bottom)); }
+#appShell .section-intro { gap:8px; align-items:flex-end; margin:4px 0 16px; }
+#appShell .section-intro > div { min-width:0; }
+#appShell .section-intro h1 { max-width:100%; font-size:clamp(26px,8vw,35px); line-height:.98; overflow-wrap:anywhere; }
+#appShell .section-index { flex:0 0 auto; white-space:nowrap; }
+#appShell .home-mode-chooser { grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; padding:4px; margin-bottom:15px; }
+#appShell .home-mode-card { min-width:0; min-height:42px; padding:8px 3px; display:flex; align-items:center; justify-content:center; }
+#appShell .home-mode-card .home-mode-kicker, #appShell .home-mode-card > span:last-child { display:none; }
+#appShell .home-mode-card strong { min-width:0; font:700 clamp(9px,2.8vw,12px)/1.15 var(--body); letter-spacing:0; text-transform:uppercase; overflow-wrap:anywhere; }
+#appShell .mode-tabs { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+#appShell .mode-pill { min-width:0; padding:7px 3px; font-size:clamp(9px,2.8vw,11px); overflow-wrap:anywhere; }
+#appShell .config-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+#appShell .config-box { min-width:0; min-height:76px; display:flex; flex-direction:column; justify-content:center; gap:5px; padding:9px 8px; }
+#appShell .config-box-title { margin:0; line-height:1.25; }
+#appShell .config-val-btn { width:100%; min-width:0; min-height:42px; height:auto; padding:7px 5px; line-height:1.05; white-space:normal; overflow-wrap:anywhere; }
+#appShell .other-game-picker { min-width:0; }
+#appShell .other-game-select { height:auto; min-height:42px; white-space:normal; overflow-wrap:anywhere; }
+#appShell .card, #appShell .player-card, #appShell .stats-section, #appShell .champ-card { min-width:0; }
+#appShell .selected-item, #appShell .row-gap, #appShell .players-toolbar, #appShell .action-row { min-width:0; flex-wrap:wrap; }
+#appShell .selected-item > *, #appShell .row-gap > * { min-width:0; max-width:100%; }
+#appShell .badge, #appShell .dart-detail, #appShell .checkout-dart { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+#appShell .turn-darts { gap:5px; }
+#appShell .bottom-nav { left:0; right:0; bottom:0; transform:none; width:100%; max-width:480px; margin-inline:auto; height:calc(66px + env(safe-area-inset-bottom)); padding:5px 5px max(5px,env(safe-area-inset-bottom)); }
+#appShell .nav-item { min-width:0; gap:4px; }
+#appShell .nav-item > span:last-child { font-size:clamp(8px,2.35vw,10px); white-space:nowrap; }
+#appShell .nav-icon { width:20px; }
+body.game-playing #appShell { padding-bottom:0; }
+@media(max-width:360px) {
+  #appShell .topbar { gap:5px; padding-inline:9px; }
+  #appShell .brand-left { gap:6px; }
+  #appShell .brand-logo { flex-basis:29px; width:29px; height:29px; }
+  #appShell .brand-sub { font-size:7px; }
+  #appShell .container { padding-inline:11px; }
+  #appShell .home-mode-card strong { font-size:9px; }
+  #appShell .bottom-nav { padding-inline:2px; }
+  #appShell .nav-item > span:last-child { font-size:8px; }
+}
+@media(min-width:481px) {
+  #appShell { border-inline:1px solid var(--line); }
+}
+
 </style>
 <style id="design-system-v1">
 /* Système visuel SLIP — tableau de précision, pensé d'abord pour le geste. */
@@ -1143,9 +1201,24 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
   letter-spacing: 0;
 }
 
+
+/* TV widget launch pairing page: visible before app initialization and retained while waiting. */
+body.tv-mode #tvShell { min-height:100vh; }
+.tv-pairing-screen { min-height:100vh; display:flex; align-items:center; justify-content:center; gap:clamp(36px,6vw,92px); padding:clamp(24px,4vw,56px); background:radial-gradient(ellipse at 50% 40%,#19304a 0%,#0b1420 52%,#070b12 100%); }
+.tv-pairing-copy { max-width:610px; }
+.tv-pairing-kicker { color:#5dd7ff; font-size:clamp(12px,1.1vw,18px); font-weight:900; letter-spacing:.2em; }
+.tv-pairing-copy h1 { margin:18px 0; color:#f5f7fb; font-size:clamp(42px,5vw,76px); line-height:1.02; letter-spacing:-.04em; }
+.tv-pairing-copy p { max-width:540px; color:#b8c8d9; font-size:clamp(19px,2vw,28px); line-height:1.4; }
+.tv-pairing-room-label { margin-top:28px; color:#9bb0c7; font-size:13px; font-weight:850; letter-spacing:.2em; }
+.tv-pairing-room { margin-top:5px; color:#fff; font-size:clamp(46px,6vw,78px); font-weight:950; letter-spacing:.18em; font-variant-numeric:tabular-nums; }
+.tv-pairing-hint { margin-top:18px; color:#9bb0c7; font-size:clamp(14px,1.4vw,19px); }
+.tv-pairing-card { flex:0 0 auto; padding:18px; border-radius:18px; background:#fff; box-shadow:0 20px 70px rgba(0,0,0,.4); }
+.tv-pairing-card canvas { display:block; width:clamp(260px,31vw,370px); height:clamp(260px,31vw,370px); image-rendering:pixelated; }
+.tv-pairing-caption { padding:12px 0 0; color:#142235; text-align:center; font-size:12px; font-weight:900; letter-spacing:.12em; }
+@media(max-width:760px) { .tv-pairing-screen { flex-direction:column; text-align:center; gap:24px; padding:20px; } .tv-pairing-copy p { margin-left:auto; margin-right:auto; } .tv-pairing-card { padding:12px; } .tv-pairing-card canvas { width:min(67vw,300px); height:min(67vw,300px); } }
 </style>
 </head>
-<body class="has-bottom-nav">
+<body class="tv-mode">
 
 <!-- ONBOARDING PREMIER LANCEMENT -->
 <div id="onboardingModal" class="modal-backdrop">
@@ -1183,7 +1256,7 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
 </div>
 
 <!-- VUE APPLICATION MOBILE -->
-<div id="appShell">
+<div id="appShell" style="display:none;">
   <header class="topbar">
     <div class="brand-left">
       <div id="topBrandLogo" class="brand-logo">SL</div>
@@ -1208,8 +1281,8 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
       <div class="section-intro"><div><div class="eyebrow">Configurer une partie</div><h1>À vous de jouer</h1></div><span class="section-index">01 <i>/ 05</i></span></div>
 
       <div class="home-mode-chooser" aria-label="Choisir un mode de jeu">
-        <button type="button" id="playMode-training" class="home-mode-card" onclick="selectPlayMode('training')"><span class="home-mode-kicker">01 · LIBRE</span><strong>Solo</strong><span>High Score · sans pression</span></button>
-        <button type="button" id="playMode-friends" class="home-mode-card" onclick="selectPlayMode('friends')"><span class="home-mode-kicker">02 · CONVIVIAL</span><strong>Entre amis</strong><span>X01 501 · Straight Out</span></button>
+        <button type="button" id="playMode-training" class="home-mode-card" onclick="selectPlayMode('training')"><span class="home-mode-kicker">01 · INDIVIDUEL</span><strong>Entraînement</strong><span>High Score · sans pression</span></button>
+        <button type="button" id="playMode-friends" class="home-mode-card" onclick="selectPlayMode('friends')"><span class="home-mode-kicker">02 · CONVIVIAL</span><strong>Amis</strong><span>X01 501 · Straight Out</span></button>
         <button type="button" id="playMode-competition" class="home-mode-card" onclick="selectPlayMode('competition')"><span class="home-mode-kicker">03 · TOURNOI</span><strong>Compétition</strong><span>X01 501 · Double Out</span></button>
       </div>
       <div class="mode-tabs">
@@ -1507,9 +1580,20 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
   </nav>
 </div>
 
-<!-- VUE TV DÉDIÉE (?tv=1) -->
-<div id="tvShell" style="display:none;">
-  <header class="tv-header">
+<!-- TV/QR page is the static launch view; JavaScript only upgrades it to live scores after sync. -->
+<div id="tvShell">
+  <main id="tvPairingScreen" class="tv-pairing-screen" aria-label="Associer le téléphone">
+    <section class="tv-pairing-copy">
+      <div class="tv-pairing-kicker">SLIP DARTS · APPARIEMENT</div>
+      <h1>Scannez pour<br>rejoindre la partie</h1>
+      <p>Ouvrez l’appareil photo de votre téléphone et scannez ce QR code pour rejoindre ce salon.</p>
+      <div class="tv-pairing-room-label">CODE DU SALON</div>
+      <div id="tvPairingRoom" class="tv-pairing-room">------</div>
+      <div id="tvPairingHint" class="tv-pairing-hint">Préparation du code de connexion…</div>
+    </section>
+    <div class="tv-pairing-card"><canvas id="tvPairingQr" aria-label="QR code de connexion du téléphone"></canvas><div class="tv-pairing-caption">SCANNEZ POUR JOUER</div></div>
+  </main>
+  <header class="tv-header" style="display:none;">
     <div class="brand-left">
       <div id="tvBrandLogo" class="brand-logo" style="width:52px;height:52px;font-size:18px;">SL</div>
       <div class="brand-titles">
@@ -1522,7 +1606,7 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
       <div id="tvClockLabel" class="muted" style="font-size:15px;margin-top:2px;"></div>
     </div>
   </header>
-  <main class="tv-main">
+  <main class="tv-main" style="display:none;">
     <div id="tvSyncStatus" class="tv-sync-status" data-state="waiting" role="status" aria-live="polite">Synchronisation en attente…</div>
     <div class="tv-scoreboard-top"><div id="tvLegSet" class="tv-leg-set">EN ATTENTE</div><button type="button" id="tvFullscreenButton" class="tv-fullscreen" aria-label="Passer en plein écran" title="Passer en plein écran">⛶ <span>Plein écran</span></button></div>
     <section id="tvAmbient" class="tv-ambient" style="display:none;" aria-live="polite"></section>
@@ -1540,6 +1624,7 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
 
 <script src="./moulin.js"></script>
 <script src="./treasure.js"></script>
+<script src="./qr.js"></script>
 <script>
 (function () {
   var STORAGE_KEY = 'slip_darts_v29_state';
@@ -1766,6 +1851,7 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
   var camStream = null;
   var bc = null;
   var isTvView = false;
+  var tvHasReceivedLiveState = false;
   var tvAmbientKey = '';
   var tvAmbientUntil = 0;
   var tvCelebrationKey = '';
@@ -1779,11 +1865,14 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
 
   try {
     var urlParams = new URLSearchParams(window.location.search || '');
+    // The GitHub Pages build is the phone app. The optional ?tv=1 is reserved for previews;
+    // the separately packaged Tizen widget always boots directly into its TV view.
     isTvView = urlParams.get('tv') === '1';
     roomNameFromUrl = urlParams.has('room');
     roomName = urlParams.get('room') || 'pommiers';
   } catch (e) {
-    isTvView = false;
+    // Fail closed to the TV display for this TV-only widget.
+    isTvView = true;
     roomName = 'pommiers';
   }
 
@@ -1848,6 +1937,28 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
   }
   if (!store.relay || !String(store.relay.url || '').trim()) { store.relay = Object.assign({}, store.relay || {}, { url: 'slip-darts-pommiers' }); }
   if (!roomNameFromUrl && store.relay && store.relay.roomId) { roomName = String(store.relay.roomId).trim() || 'pommiers'; }
+
+  // An unparameterized Tizen launch starts a fresh pairing room; QR join codes are six characters.
+  if (isTvView && !roomNameFromUrl) {
+    var pairingChars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+    roomName = '';
+    for (var pairingIndex = 0; pairingIndex < 6; pairingIndex++) {
+      roomName += pairingChars.charAt(Math.floor(Math.random() * pairingChars.length));
+    }
+    store.relay = Object.assign({}, store.relay || {}, { roomId: roomName });
+    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (pairingSaveError) {}
+  }
+  // Render the QR synchronously at startup; phone app resolves ?join=<room> to the same relay room.
+  try {
+    var pairingCode = document.getElementById('tvPairingRoom');
+    if (pairingCode) pairingCode.textContent = roomName;
+    if (window.SlipQr) window.SlipQr.draw('https://c23-oss-art.github.io/Darts-SLIP/?join=' + encodeURIComponent(roomName), document.getElementById('tvPairingQr'), 440);
+    var pairingHint = document.getElementById('tvPairingHint');
+    if (pairingHint) pairingHint.textContent = 'En attente de la connexion du téléphone…';
+  } catch (pairingError) {
+    var pairingHintError = document.getElementById('tvPairingHint');
+    if (pairingHintError) pairingHintError.textContent = 'Code ' + roomName + ' · QR indisponible';
+  }
 
   function saveStore() {
     try {
@@ -1950,7 +2061,14 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
     return { type: 'textdb', key: value };
   }
   function relayReadUrl(target) {
-    return target.type === 'textdb' ? 'https://textdb.online/' + encodeURIComponent(target.key) : target.url;
+    // TextDB is fronted by a CDN and documents that reads can be cached. The TV is a
+    // continuously updated scoreboard, so use a unique GET URL per poll to prevent
+    // a cached pre-game snapshot from masking later phone writes.
+    var cacheBust = '_slip_tv_poll=' + Date.now();
+    if (target.type === 'textdb') {
+      return 'https://textdb.online/' + encodeURIComponent(target.key) + '?' + cacheBust;
+    }
+    return target.url + (target.url.indexOf('?') >= 0 ? '&' : '?') + cacheBust;
   }
   async function relayWrite(target, payload, signal) {
     if (target.type === 'textdb') {
@@ -2097,7 +2215,7 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
       var controller = typeof AbortController === 'function' ? new AbortController() : null;
       var timeout = controller ? setTimeout(function () { controller.abort(); }, 8000) : null;
       try {
-        var response = await fetch(relayReadUrl(relayTarget), { method: 'GET', mode: 'cors', cache: 'no-store', headers: { 'Accept': 'application/json' }, signal: controller ? controller.signal : undefined });
+        var response = await fetch(relayReadUrl(relayTarget), { method: 'GET', mode: 'cors', cache: 'no-store', headers: { 'Accept': 'application/json', 'Cache-Control': 'no-cache, no-store', 'Pragma': 'no-cache' }, signal: controller ? controller.signal : undefined });
         if (!response.ok) { throw new Error('HTTP ' + response.status); }
         var responseBody = await response.text();
         if (!responseBody || !responseBody.trim()) { lastRelayError = ''; updateTvStatus(); return; }
@@ -2187,6 +2305,7 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
 
   function handleSyncedState(nextState, changed) {
     store = nextState;
+    tvHasReceivedLiveState = true;
     try { tvLastRenderedSignature = JSON.stringify(nextState); } catch (e) {}
     if (changed) { renderTvView(); }
   }
@@ -3675,7 +3794,16 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
     window.setMultiplier(1);
     saveStore();
     renderActiveMatch();
-    speakFR(spoken);
+    // Voice is visit-level only: calculate one total when the volley closes, never on an individual dart.
+    var volleyComplete = !!turnFinished || m.status === 'done' || (Array.isArray(m.turnDarts) && m.turnDarts.length >= 3);
+    if (volleyComplete) {
+      var volleyTotal = m.modeType === 'X01'
+        ? (Number(p && p._turnPtsAcc) || 0)
+        : (Array.isArray(m.turnDarts) ? m.turnDarts : []).reduce(function (sum, dart) {
+            return sum + (Number(dart && dart.points) || 0);
+          }, 0);
+      speakFR(String(volleyTotal));
+    }
   };
 
   window.missDart = function () {
@@ -3685,11 +3813,17 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
   window.nextPlayerTurn = function () {
     var m = store.activeMatch;
     if (!m || m.status !== 'playing') { return; }
+    var endingPlayer = m.players[m.turnIndex];
+    var completedDarts = Array.isArray(m.turnDarts) ? m.turnDarts.slice() : [];
+    var volleyTotal = m.modeType === 'X01'
+      ? (Number(endingPlayer && endingPlayer._turnPtsAcc) || 0)
+      : completedDarts.reduce(function (sum, dart) { return sum + (Number(dart && dart.points) || 0); }, 0);
     pushUndoSnapshot(m);
     advanceTurn(m, true);
     setMultiplier(1);
     saveStore();
     renderActiveMatch();
+    if (completedDarts.length) { speakFR(String(volleyTotal)); }
   };
 
   window.undoDart = function () {
@@ -4424,8 +4558,14 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
       store.tv.showLogo !== false
     );
 
-    var candidateMatch = store && store.activeMatch;
+    var pairingScreen = document.getElementById('tvPairingScreen');
+    var candidateMatch = tvHasReceivedLiveState && store && store.activeMatch;
     var m = candidateMatch && Array.isArray(candidateMatch.players) && candidateMatch.players.length && (candidateMatch.status === 'playing' || candidateMatch.status === 'done') ? candidateMatch : null;
+    if (pairingScreen) pairingScreen.style.display = m ? 'none' : 'flex';
+    var tvHeader = document.querySelector('#tvShell > .tv-header');
+    if (tvHeader) tvHeader.style.display = m ? 'flex' : 'none';
+    var tvMain = document.querySelector('#tvShell > .tv-main');
+    if (tvMain) tvMain.style.display = m ? '' : 'none';
     var rulesEl = document.getElementById('tvRulesBanner');
     var rulesLabel = m ? ((m.modeType === 'X01') ? ('X01 ' + m.startPoints + ' • ' + (m.doubleIn ? 'Double In · ' : '') + (m.checkout === 'Double' ? 'Double Out' : 'Straight Out')) : (OTHER_MODE_LABELS[m.modeType] || m.modeType)) : 'En attente de partie';
     if (m && m.status === 'playing' && m.modeType === 'X01') {
@@ -4561,7 +4701,11 @@ html[data-ambiance="arene"] #onboardingModal .modal-card {
   } catch (e) {
     console.error('Échec de l’initialisation du mode TV/app.', e);
     var safeApp = document.getElementById('appShell');
-    if (safeApp) { safeApp.style.display = 'block'; }
+    var safeTv = document.getElementById('tvShell');
+    var safePairing = document.getElementById('tvPairingScreen');
+    if (safeApp) { safeApp.style.display = 'none'; }
+    if (safeTv) { safeTv.style.display = 'block'; }
+    if (safePairing) { safePairing.style.display = 'flex'; }
   }
 
   if ('serviceWorker' in navigator) {
