@@ -1,0 +1,154 @@
+--- a/SLIP-equipes-v4_6.html
++++ b/index.html
+@@ -517,6 +517,85 @@
+     }
+   } catch (e) {}
+ 
++  // TextDB relay is used between separate phone and TV devices; MQTT and the
++  // local BroadcastChannel remain available as existing transports.
++  function relaySettings() {
++    var q = new URLSearchParams(location.search || '');
++    var saved = {};
++    try { saved = JSON.parse(localStorage.getItem('slip_relay_settings') || '{}') || {}; } catch (e) {}
++    var key = q.get('relay') || saved.key || 'slip-darts-pommiers';
++    var room = q.get('room') || saved.room || 'pommiers';
++    return { key: String(key).trim(), room: String(room).trim() };
++  }
++  var relayConfig = relaySettings();
++  var relayPollTimer = null;
++  var relayLastPublished = '';
++  var relayWriteQueue = Promise.resolve();
++  var relayPollBusy = false;
++  var relayLastIncomingTs = 0;
++  function relayStatus(text, isError) {
++    var el = document.getElementById('relayStatus');
++    if (el) { el.textContent = text; el.style.color = isError ? 'var(--danger, #ef4444)' : ''; }
++  }
++  function relayReadUrl() { return 'https://textdb.online/' + encodeURIComponent(relayConfig.key); }
++  async function relayWrite(payload) {
++    var body = 'key=' + encodeURIComponent(relayConfig.key) + '&value=' + encodeURIComponent(JSON.stringify(payload));
++    var response = await fetch('https://api.textdb.online/update/', {
++      method: 'POST', mode: 'cors', cache: 'no-store',
++      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' }, body: body
++    });
++    if (!response.ok) throw new Error('HTTP ' + response.status);
++    var text = await response.text(), result;
++    try { result = JSON.parse(text); } catch (e) { throw new Error('Réponse TextDB non JSON'); }
++    if (!result || Number(result.status) !== 1) throw new Error('TextDB n’a pas confirmé l’écriture (status=' + (result && result.status) + ')');
++    return response;
++  }
++  function publishTextDb() {
++    if (!relayConfig.key || isTV) return;
++    var state; try { state = JSON.parse(pubState()); } catch (e) { return; }
++    var payload = { app: 'darts-slip-tv', version: 1, room: relayConfig.room, ts: Date.now(), state: state };
++    var signature; try { signature = JSON.stringify(state); } catch (e) { return; }
++    // Heartbeat renews timestamp even when the match is unchanged.
++    if (signature === relayLastPublished && !publishTextDb.heartbeat) return;
++    publishTextDb.heartbeat = false;
++    // Serialize commits so an older request cannot complete after a newer state.
++    relayWriteQueue = relayWriteQueue.catch(function () {}).then(function () { return relayWrite(payload); }).then(function () {
++      relayLastPublished = signature; relayStatus('TextDB prêt · publication confirmée pour « ' + relayConfig.room + ' ».', false);
++    }).catch(function (e) { relayStatus('TextDB indisponible : ' + (e.message || 'erreur réseau/CORS') + ' · nouvelle tentative automatique.', true); });
++  }
++  publishTextDb.heartbeat = false;
++  async function pollTextDb() {
++    if (!isTV || !relayConfig.key || relayPollBusy) return;
++    relayPollBusy = true;
++    try {
++      var response = await fetch(relayReadUrl(), { method: 'GET', mode: 'cors', cache: 'no-store', headers: { 'Accept': 'application/json' } });
++      if (!response.ok) throw new Error('HTTP ' + response.status);
++      var text = await response.text();
++      if (!text.trim()) throw new Error('aucun état publié');
++      var data = JSON.parse(text);
++      if (data && data.record && typeof data.record === 'object') data = data.record;
++      if (!data || data.app !== 'darts-slip-tv' || Number(data.version) !== 1 || data.room !== relayConfig.room || !data.state || typeof data.state !== 'object' || Number(data.ts) <= relayLastIncomingTs) throw new Error('état absent ou ID du salon différent');
++      relayLastIncomingTs = Number(data.ts);
++      applyTV(JSON.stringify(data.state));
++      setConn(true, 'TextDB · ' + relayConfig.room);
++    } catch (e) { setConn(false, e.message || 'TextDB indisponible'); }
++    finally { relayPollBusy = false; relayPollTimer = setTimeout(pollTextDb, 1500); }
++  }
++  window.saveRelaySettings = function () {
++    var k = document.getElementById('relayKeyInput'), r = document.getElementById('relayRoomInput');
++    var key = k ? k.value.trim() : '', room = r ? r.value.trim() : '';
++    if (!key || /[\s/?#]/.test(key) || !room || /[\s]/.test(room)) { relayStatus('Saisissez une clé sans espace / ? # et un ID de salon sans espace.', true); return; }
++    relayConfig = { key: key, room: room };
++    try { localStorage.setItem('slip_relay_settings', JSON.stringify(relayConfig)); } catch (e) {}
++    relayLastPublished = ''; publishTextDb();
++    relayStatus('Réglages enregistrés · partagez les mêmes valeurs avec la TV.', false);
++  };
++  window.openRelayTv = function () {
++    var k = document.getElementById('relayKeyInput'), r = document.getElementById('relayRoomInput');
++    var key = k ? k.value.trim() : relayConfig.key, room = r ? r.value.trim() : relayConfig.room;
++    location.href = '?tv=1&relay=' + encodeURIComponent(key) + '&room=' + encodeURIComponent(room);
++  };
++
+   function utf8Bytes(s) {
+     var b = [];
+     for (var i = 0; i < s.length; i++) {
+@@ -1269,6 +1348,7 @@
+   }
+   function doPublish() {
+     var payload = pubState();
++    publishTextDb();
+     if (localBus) {
+       try { localBus.postMessage({ topic: activeTopic(), payload: payload }); } catch (e) {}
+     }
+@@ -1697,9 +1777,18 @@
+     }
+     r = r || {};
+     var done = r.end || S.turn.length >= 3 || p.finished;
++    var visitTotal = 0;
+     if (done) {
+       r = closeTurn(p, r);
++      visitTotal = sum(S.turn);
++      var priorityVoice = /bust|dépassement|terminé|terminée|victoire|gagné|gagnée|game[ -]?shot|shanghai|éliminé/i.test(String(r.say || ''));
+       advance(r);
++      // finishGame() may have announced the final recap during advance(). Do not
++      // replace that higher-priority game-end announcement with the visit total.
++      if (S.status === 'done') r.say = '';
++      else if (!priorityVoice) r.say = String(visitTotal) + '.';
++    } else {
++      r.say = '';
+     }
+     if (r.ev) {
+       setEv(r.ev[0], r.ev[2] !== undefined ? r.ev[2] : p.name, r.ev[1]);
+@@ -2141,6 +2230,11 @@
+          togBtn('Voix (FR)', 'Annonce des scores et classements', 'setvoice', !!S.voice) +
+          volumeHtml() +
+          '<div style="margin-top:8px"><button class="btn sm" data-act="testsound">🔊 Tester l’audio</button></div>' +
++         '<div class="live-box"><div class="lab">Relais téléphone → TV (TextDB)</div>' +
++         '<label class="plabel">Clé TextDB<input id="relayKeyInput" autocomplete="off" value="' + esc(relayConfig.key) + '"></label>' +
++         '<label class="plabel">ID du salon<input id="relayRoomInput" autocomplete="off" value="' + esc(relayConfig.room) + '"></label>' +
++         '<div class="live-grid2"><button class="btn sm" data-act="saveRelaySettings">Enregistrer le relais</button><button class="btn sm" data-act="openRelayTv">Lien TV (?tv=1)</button></div>' +
++         '<div id="relayStatus" class="small">Même clé et salon requis sur téléphone et TV. Relais public tiers.</div></div>' +
+          '</div></details>';
+ 
+     h += '<details class="secbox"><summary><span>Aperçu TV, Simulation & Raccourcis</span></summary><div class="secbody">' +
+@@ -2669,6 +2763,8 @@
+       if (S.snd) { ac(); }
+       commit(); return;
+     }
++    if (name === 'saveRelaySettings') { window.saveRelaySettings(); return; }
++    if (name === 'openRelayTv') { window.saveRelaySettings(); window.openRelayTv(); return; }
+     if (name === 'testsound') {
+       var testVol = (typeof S.vol === 'number' && S.vol > 0) ? S.vol : 80;
+       sound('finish', true, testVol);
+@@ -3175,6 +3271,8 @@
+       };
+     }
+     connectMQTT(applyTV, setConn);
++    if (relayPollTimer) clearTimeout(relayPollTimer);
++    pollTextDb();
+     document.addEventListener('click', tvGesture);
+     document.addEventListener('keydown', tvGesture);
+     document.addEventListener('fullscreenchange', fsChanged);
+@@ -3208,6 +3306,8 @@
+     });
+     render();
+     connectMQTT(null, setSync);
++    publishTextDb();
++    setInterval(function () { publishTextDb.heartbeat = true; publishTextDb(); }, 10000);
+   }
+ 
+   setInterval(function () {

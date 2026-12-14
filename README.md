@@ -1,45 +1,17 @@
-# S.L.I.P. Darts — téléphone + widget Samsung TV
+# SLIP Darts — téléphone + Samsung Tizen TV
 
-Application de score de fléchettes autonome, pensée pour mobile, avec widget Web Tizen pour afficher la partie sur un téléviseur. L’interface mobile adopte une direction « salle de darts » sombre, l’accent rouge vif `#F32B36` et une navigation basse adaptée aux zones de sécurité iPhone.
+Ce dépôt GitHub Pages reprend l’interface et le comportement de `SLIP-equipes-v4_6.html` (source téléversée), intégrés à la page `index.html` pour le téléphone et le mode TV. Les scripts des jeux, les icônes, le manifeste et le service worker complètent les sources statiques. La page `index.html` contenue dans le WGT est cette même application et son URL d’entrée force `?tv=1`.
 
-## Utiliser l’application sur téléphone
+## Publication GitHub Pages
+1. Importez le contenu de `GitHub-Repository/` à la racine d’un dépôt GitHub.
+2. Dans **Settings → Pages**, choisissez le déploiement depuis la branche principale et le dossier `/(root)`.
+3. Utilisez l’URL HTTPS publiée; elle est requise pour l’installation PWA et les appels du relais.
 
-### GitHub Pages / PWA
-1. Publiez le contenu de la racine de ce dépôt (en particulier `index.html`, `manifest.json`, `sw.js`, `qr.js`, `moulin.js`, `treasure.js` et les icônes) sur GitHub Pages en HTTPS.
-2. Ouvrez l’URL Pages sur le téléphone. Sur iPhone, utilisez **Partager > Sur l’écran d’accueil**; sur Android/Chrome, **Installer l’application** ou **Ajouter à l’écran d’accueil**.
-3. Les parties, joueurs, statistiques et réglages sont conservés dans le stockage local du navigateur. Une première ouverture en ligne est nécessaire pour installer/charger les ressources.
+## Relais téléphone → TV
+Dans **Réglages → Écran TV, Audio & Réglages fins**, configurez une clé TextDB et un ID de salon. Enregistrez, puis ouvrez le lien TV généré (ou installez le WGT préconfiguré avec `slip-darts-pommiers` / `pommiers`). Les deux appareils doivent employer les mêmes valeurs. Les mises à jour utilisent un POST `application/x-www-form-urlencoded` (champs `key` et `value`) et le téléphone vérifie la réponse JSON applicative `status: 1`; la TV interroge le relais régulièrement. BroadcastChannel et MQTT restent des moyens supplémentaires existants. TextDB est un service public tiers: les données peuvent être lues/modifiées par quiconque connaît la clé; n’y publiez aucune donnée confidentielle. La disponibilité dépend de son service, du réseau et de CORS.
 
-Aucune étape de compilation ni dépendance npm n’est nécessaire pour la PWA. La racine est prévue pour GitHub Pages; `tv-app/` contient séparément le projet TV Tizen.
+## Installation / publication WGT
+`TV-WGT/SLIP-Darts-TV-v103.wgt` est l’archive WGT générée ici; `TV-WGT/config.xml` en est le manifeste source. Installez un WGT signé avec **Tizen Studio / Device Manager** ou le mécanisme développeur Samsung/Tizen prévu pour le modèle. Pour republier via Seller Office, ouvrez le projet correspondant dans Tizen Studio, mettez à jour les identifiants selon votre compte, créez/choisissez le profil de certificats Samsung, signez et vérifiez la conformité du profil TV et des droits avant soumission. Les certificats de développement et de distribution sont spécifiques au compte; aucun certificat privé n’est inclus.
 
-## Associer un téléphone au téléviseur
-
-1. Construisez et installez le widget TV selon la section ci-dessous. Au lancement, le téléviseur affiche un QR code et un code de salle à six caractères.
-2. Scannez le QR code avec l’appareil photo du téléphone. Le lien ouvre la PWA avec `?join=XXXXXX` (et, si nécessaire, `&relay=...`), sélectionne la même salle et publie immédiatement l’état courant sans action supplémentaire; un heartbeat republie ensuite l’état toutes les 10 secondes. Ouvrir simplement la PWA sans scanner ou saisir ce lien ne peut pas connaître le code aléatoire affiché sur la TV.
-3. La TV interroge TextDB toutes les secondes (URL GET unique et `no-store`). Si l’hôte `textdb.online` échoue, elle bascule vers `api.textdb.online`; l’écran affiche `room`, l’âge du dernier poll et le dernier message traité. Dès qu’un état valide avec des joueurs actifs est reçu, l’écran d’appariement est remplacé par le tableau des scores en lecture seule.
-4. Les deux appareils doivent avoir accès au réseau et au service relais. Le relais public par défaut est partagé; les états de jeu y sont transmis. Pour un usage de club ou privé, configurez une clé de relais dédiée dans les réglages de l’application avant la partie. Vérifiez que le navigateur/la TV autorise l’accès CORS au relais.
-
-Le QR embarqué pointe vers `https://c23-oss-art.github.io/Darts-SLIP/`. Si vous publiez ailleurs, remplacez cette URL dans `tv-app/index.html` (chaîne `?join=`), puis reconstruisez le WGT.
-
-## Installer / reconstruire le widget Samsung Tizen
-
-Le paquet préconstruit `SLIP-Darts-TV-v1.0.7-unsigned.wgt` est non signé. Les certificats privés ne sont volontairement pas livrés.
-
-1. Installez **Tizen Studio** depuis le site développeur Samsung/Tizen, puis ouvrez Package Manager et installez l’extension de profil **Samsung TV** correspondant à votre téléviseur. Sélectionnez le profil TV / Tizen 5.0 dans l’IDE.
-2. Dans Certificate Manager, créez/sélectionnez un profil de certificat de développeur compatible Samsung TV. L’installation sur un téléviseur réel peut demander les certificats auteur et distributeur associés au compte/appareil Samsung.
-3. Importez le dossier `tv-app/` comme projet **Web Application** Tizen. `config.xml` conserve l’identifiant de widget `com.dartslip.tv2`, l’ID d’application `comdartssl.app` et le package `comdartssl` du widget existant pour permettre la mise à jour de l’installation antérieure. La version est montée à `1.0.7`.
-4. Lancez **Build > Build Signed Package** avec votre profil. Déployez le WGT signé vers le téléviseur en mode développeur avec l’outil Tizen Studio adapté au modèle. Les modalités de mode développeur varient selon le modèle/région : suivez les instructions Samsung pour votre appareil.
-5. Pour la distribution, utilisez les procédures de validation Samsung. Ne modifiez pas le WGT après signature.
-
-Le fichier unsigned inclus sert à inspecter/valider les sources; il ne peut pas être installé comme paquet de production tant qu’il n’est pas signé. Ne réutilisez pas le certificat d’un tiers.
-
-## Structure
-
-- `index.html` — application mobile complète (HTML/CSS/JavaScript intégré).
-- `moulin.js`, `treasure.js`, `qr.js` — règles et dessin local du QR.
-- `manifest.json`, `sw.js`, `icon-*.png` — installation PWA/service worker.
-- `tv-app/` — projet Web Tizen, avec écran QR/code, scoreboard et relais.
-- `SLIP-Darts-TV-v1.0.7-unsigned.wgt` — archive non signée de la version construite.
-
-## Notes de sécurité / limites
-
-Les données du jeu sont publiées sur TextDB pour la synchronisation TV. N’y entrez aucune donnée confidentielle. Les téléviseurs Tizen anciens peuvent avoir des restrictions réseau/CORS ou de compatibilité web; testez le paquet signé sur le modèle ciblé. La PWA reste utilisable pour le score local même si le relais est indisponible.
+## Vérification et état
+Exécutez `node scripts/validate.mjs` dans le dossier du dépôt. Les contrôles statiques de l’archive et des scripts passent (résultat à la livraison). Le WGT est un ZIP applicatif assemblé avec `config.xml`, la page d’entrée et une icône; ce n’est **pas** un package Tizen Studio construit ni signé avec un certificat Samsung. Aucun test sur émulateur ou téléviseur physique n’a été effectué. Il faut signer puis installer/tester sur le modèle cible avant usage ou publication.
